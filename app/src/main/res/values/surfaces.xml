@@ -1,0 +1,21 @@
+<resources>
+<attr name="surfacePanel" format="reference"/>
+<attr name="surfacePill" format="reference"/>
+<attr name="surfaceRow" format="reference"/>
+<attr name="surfaceChoice" format="reference"/>
+<attr name="surfaceTile" format="reference"/>
+<style name="FrostedSurfaces">
+<item name="surfacePanel">@drawable/glass_panel</item>
+<item name="surfacePill">@drawable/pill_bg</item>
+<item name="surfaceRow">@drawable/input_row_bg</item>
+<item name="surfaceChoice">@drawable/settings_choice_bg</item>
+<item name="surfaceTile">@drawable/tile_bg</item>
+</style>
+<style name="LiquidSurfaces">
+<item name="surfacePanel">@drawable/liquid_panel</item>
+<item name="surfacePill">@drawable/liquid_pill</item>
+<item name="surfaceRow">@drawable/liquid_row</item>
+<item name="surfaceChoice">@drawable/liquid_choice</item>
+<item name="surfaceTile">@drawable/liquid_tile</item>
+</style>
+</resources>

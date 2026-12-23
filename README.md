@@ -1,0 +1,45 @@
+# Astra Launcher
+
+![Astra Launcher](docs/banner.png)
+
+A remote-first Home screen for Android TV and Google TV, built on [CleanYourTV](https://github.com/Gathin23/cleanyourtv). This repository contains the standalone launcher module. TV Hub and the upstream device management scripts are separate projects.
+
+## Installation
+
+Download the APK from **Releases** if available, transfer it to your TV and open it with an installer you trust. Astra supports Android 8.0 (API 26) and later. It targets Android 14 (API 34).
+
+On first launch, set a greeting, choose a weather city, preview wallpapers, glass styles and icon packs, review optional permissions and choose a Home app. Some TVs restrict default Home selection. Keep the existing launcher available as a fallback.
+
+To repeat setup, open **Settings → Launcher settings → Setup wizard**.
+
+## Using Astra
+
+- Press Down from the dock to reach more apps. Hold OK on an app for its menu.
+- Choose Original, Spotlight or Studio independently for Now Playing and Continue Watching.
+- Automatic source selection looks for Nuvio apps with Android TV listings. Select a publisher manually for renamed forks.
+- Select the weather pill for a forecast summary. Press Back on Home for the clock screensaver.
+- Review optional access under **Launcher settings → Permissions and access**.
+
+## Building from source
+
+Use JDK 17, Android SDK Platform 34 and Build Tools 34.0.0. Set ANDROID_HOME to the SDK directory or open the repository root in Android Studio. Gradle 8.9 is included through the wrapper. The first build needs internet access to resolve dependencies.
+
+On Windows, run
+
+    .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
+
+On macOS or Linux, run
+
+    bash ./gradlew :app:testDebugUnitTest :app:assembleDebug
+
+The debug APK is written to app/build/outputs/apk/debug/app-debug.apk. To install on a paired test TV, run
+
+    adb -s DEVICE_SERIAL install -r app/build/outputs/apk/debug/app-debug.apk
+
+For a release, use Android Studio's signed APK wizard or set ASTRA_KEYSTORE (absolute path), ASTRA_ALIAS, ASTRA_STORE_PASSWORD and ASTRA_KEY_PASSWORD in your local environment. Run the wrapper with :app:assembleRelease. Without signing credentials the release is unsigned. Keep a private backup of your signing key outside the repository.
+
+The application ID remains com.gathin.tvhome. Android requires the same signing certificate for in-place updates. Builds signed with another key cannot update an existing installation. Choose a unique application ID before distributing an independent fork and review references to the original package.
+
+## Credits and privacy
+
+See [notices](NOTICE.md), the [MIT license](LICENSE) and [privacy notes](PRIVACY.md). Astra is an independent customization of CleanYourTV.

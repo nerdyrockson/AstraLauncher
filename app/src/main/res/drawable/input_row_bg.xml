@@ -1,0 +1,9 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:drawable="@drawable/liquid_row" />
+    <item android:state_pressed="true" android:drawable="@drawable/liquid_row" />
+    <item ><shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#0FF0F9FF" android:centerColor="#030B1638" android:endColor="#08BBDEFF" />
+            <stroke android:width="0.6dp" android:color="#14D6E4FF" />
+            <corners android:radius="13dp" />
+        </shape></item>
+</selector>
