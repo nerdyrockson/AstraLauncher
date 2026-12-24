@@ -6,13 +6,13 @@ A remote-first Home screen for Android TV and Google TV, built on [CleanYourTV](
 
 ## Screenshots
 
-### Home screen
+### Home screen with Christmas Pine
 
-![Astra Home with Christmas lights, falling snow, Now Playing, Continue Watching and a five-app glass dock](docs/home-screen.png)
+![Astra Home with Christmas Pine wallpaper, festive lights, falling snow and a glass dock](docs/home-screen.png)
 
-### Launcher settings
+### Daily update checks in System settings
 
-![Appearance settings with the six-section sidebar, Amber sunset wallpaper, Soft Glass style and Glass icon pack](docs/launcher-settings.png)
+![System settings in Astra v3.9.14 with Daily update checks enabled](docs/launcher-settings.png)
 
 ## Installation
 
