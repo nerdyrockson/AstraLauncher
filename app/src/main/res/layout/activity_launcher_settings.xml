@@ -90,6 +90,7 @@
     </LinearLayout>
     <LinearLayout android:id="@+id/systemPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Astra Launcher"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/updateChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="Check for updates"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/setupChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="Setup wizard"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/accessChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="Permissions and access"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Android TV"/>

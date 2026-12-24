@@ -75,6 +75,7 @@ public final class LauncherSettingsActivity extends Activity {
             showStep(true);
             return;
         }
+        new LauncherUpdater(this).bind(findViewById(R.id.updateChoice));
         findViewById(R.id.snowChoice).setOnClickListener(v->{
             choices.edit().putBoolean(DockSnow.KEY,!choices.getBoolean(DockSnow.KEY,true)).apply();
             changed();refresh();
@@ -375,7 +376,7 @@ public final class LauncherSettingsActivity extends Activity {
      * A choice was saved. Home rebuilds when it next resumes because the change count moved, whether these
      * settings are left with Back or with the remote's Home button (which cancels the activity result).
      */
-    private void showGlass(AlertDialog dialog) {
+    void showGlass(AlertDialog dialog) {
         dialog.show();
 
         int pad=Math.round(16*getResources().getDisplayMetrics().density);
@@ -452,8 +453,14 @@ public final class LauncherSettingsActivity extends Activity {
         if(sidebar!=null)out.putInt("pane",sidebar.page);
         out.putInt("step",step);
     }
+    Runnable pendingUpdate;
     @Override protected void onResume(){
         super.onResume();
+        if (pendingUpdate != null) {
+            Runnable resume = pendingUpdate;
+            pendingUpdate = null;
+            resume.run();
+        }
         if(wizard)showStep(false);
     }
     @Override public void onBackPressed(){
