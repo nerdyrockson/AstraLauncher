@@ -72,6 +72,7 @@ public final class LauncherSettingsActivity extends Activity {
                 if(step==LAST_STEP)finishSetup();
                 else{step++;showStep(true);}
             });
+            setupRail=new SetupRail(this,index->{step=index;showStep(false);});
             showStep(true);
             return;
         }
@@ -444,8 +445,10 @@ public final class LauncherSettingsActivity extends Activity {
     private static final String[] STYLES={"Liquid Glass","Frosted Glass","Soft Glass"};
     private static final String[] PACKS={"Original","Aurora","Glass","Smoked Glass","Aurora Flux","Aurora Labels"};
     private SettingsSidebar sidebar;
+    private SetupRail setupRail;
     private boolean wizard;
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent event){
+        if(setupRail!=null && setupRail.key(event))return true;
         if(sidebar!=null && sidebar.key(event))return true;
         return super.dispatchKeyEvent(event);
     }
@@ -538,33 +541,36 @@ public final class LauncherSettingsActivity extends Activity {
     }
     private void showStep(boolean focus){
         String title,help,button;
-        TextView action=findViewById(R.id.stepAction);
+        setupRail.update(step);
+        PreferenceRow action=findViewById(R.id.stepAction);
+        action.wallpaper(step==2?BlueWaves.index(choices.getString(Config.WALLPAPER_CHOICE_KEY,null)):-1);
         android.widget.ImageView tile=findViewById(R.id.packPreview);
         findViewById(R.id.stepLogo).setVisibility(step==4?View.GONE:View.VISIBLE);
         tile.setVisibility(step==4?View.VISIBLE:View.GONE);
         switch(step){
             case 0:
                 title="Welcome to Astra";
-                help="Choose the name shown on Home and the clock screensaver. Leave it blank for a simple greeting.";
+                help="How should Astra greet you on Home and the clock screensaver? You can leave your name blank.";
                 String name=Config.load(this).greetingName;
-                button=name.isEmpty()?"Add a greeting name":"Edit name  \u00b7  "+name;
+                button=name.isEmpty()?"Add your name":"Greeting name  \u00b7  "+name;
                 action.setOnClickListener(v->editPersonal(false));
                 break;
             case 1:
                 title="Local weather";
-                help="Search for a city for Home and the screensaver. Open-Meteo uses the city you choose for forecasts.";
-                button="Choose city  \u00b7  "+WeatherPill.city(this)+", "+WeatherPill.region(this);
+                help="Choose a city for the weather on Home and the screensaver. Forecasts come from Open-Meteo.";
+                String city=WeatherPill.city(this),region=WeatherPill.region(this);
+                button=city.isEmpty()?"Choose a city":"Location  ·  "+city+(region.isEmpty()?"":", "+region);
                 action.setOnClickListener(v->editPersonal(true));
                 break;
             case 2:
                 title="Wallpaper";
-                help="Pick a background for Home. You can try different colors before continuing.";
+                help="Choose a background for Home. Your selection appears behind this window.";
                 button="Wallpaper  \u00b7  "+BlueWaves.label(choices.getString(Config.WALLPAPER_CHOICE_KEY,null));
                 action.setOnClickListener(v->showWallpaperPicker());
                 break;
             case 3:
                 title="Glass style";
-                help="Choose the finish for your panels, menus and dock. The buttons here show your selection.";
+                help="Choose the finish for your panels, menus and dock. The window previews your selection.";
                 button="Glass style  \u00b7  "+STYLES[Liquid.style(this)];
                 action.setOnClickListener(v->appearancePicker(true));
                 break;
@@ -577,25 +583,28 @@ public final class LauncherSettingsActivity extends Activity {
                 break;
             case 5:
                 title="Permissions and access";
-                help="Review location for Wi-Fi, TV listings for Continue Watching and notification access for Now Playing. Remote helpers are optional.";
+                help="Enable Wi-Fi details, Continue Watching and Now Playing. You can review each permission or leave it for later.";
                 int count=(granted(LOCATION)?1:0)+(granted(LISTINGS)?1:0)+(playbackAllowed()?1:0);
                 button="Review permissions  \u00b7  "+count+" of 3 granted";
                 action.setOnClickListener(v->showAccess(0));
                 break;
             default:
-                title="Your Home button";
                 boolean home=isHome();
+                title=home?"You’re all set":"Make Astra your Home";
                 help=home?"Astra Launcher is already your default Home app.":"Choose Astra Launcher in the Android prompt. If your TV limits Home selection, you can still finish setup.";
                 button=home?"Manage default Home":"Set Astra as default Home";
                 action.setOnClickListener(v->homePicker(!home));
         }
-        ((TextView)findViewById(R.id.stepLabel)).setText("ASTRA LAUNCHER    /    "+(step+1)+" OF "+(LAST_STEP+1));
+        ((TextView)findViewById(R.id.stepLabel)).setText( "STEP  "+(step+1)+" OF "+(LAST_STEP+1));
         ((TextView)findViewById(R.id.stepTitle)).setText(title);
         ((TextView)findViewById(R.id.stepHelp)).setText(help);
         action.setText(button);
         ((TextView)findViewById(R.id.stepBack)).setText(step==0?"Skip setup":"Back");
         ((TextView)findViewById(R.id.stepNext)).setText(step==LAST_STEP?"Finish":"Continue");
-        if(focus)action.requestFocus();
+        if(focus){
+            if(step==LAST_STEP && isHome())findViewById(R.id.stepNext).requestFocus();
+            else action.requestFocus();
+        }
     }
 
     private void editPersonal(boolean city){

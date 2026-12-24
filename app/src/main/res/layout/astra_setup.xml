@@ -1,19 +1,42 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
- android:id="@+id/settingsGlassRoot" android:layout_width="match_parent" android:layout_height="match_parent">
- <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="30dp" android:fillViewport="true">
- <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-  android:gravity="center" android:orientation="vertical" android:paddingHorizontal="130dp">
-  <ImageView android:id="@+id/stepLogo" android:layout_width="64dp" android:layout_height="64dp" android:src="@mipmap/astra_icon" android:importantForAccessibility="no"/>
-  <ImageView android:id="@+id/packPreview" android:layout_width="144dp" android:layout_height="81dp"
-   android:visibility="gone" android:scaleType="fitXY" android:importantForAccessibility="no"/>
-  <TextView android:id="@+id/stepLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:letterSpacing=".14" android:textColor="#DEFFFFFF" android:textSize="14sp" android:fontFamily="@font/outfit_medium"/>
-  <TextView android:id="@+id/stepTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="#FFFFFFFF" android:textSize="32sp" android:fontFamily="@font/header_bold"/>
-  <TextView android:id="@+id/stepHelp" android:layout_width="match_parent" android:layout_height="wrap_content" android:minLines="2" android:gravity="center" android:layout_marginTop="10dp" android:textColor="#EEFFFFFF" android:textSize="17sp" android:fontFamily="@font/outfit_regular"/>
-  <TextView android:id="@+id/stepAction" style="@style/SettingsRow" android:gravity="center" android:paddingHorizontal="12dp" android:singleLine="true" android:ellipsize="end" android:layout_marginTop="24dp"/>
-  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="14dp">
-   <TextView android:id="@+id/stepBack" style="@style/SettingsColumnChoice" android:text="Back" android:gravity="center"/>
-   <TextView android:id="@+id/stepNext" style="@style/SettingsColumnChoice" android:layout_marginEnd="0dp" android:gravity="center"/>
-  </LinearLayout>
- </LinearLayout>
- </ScrollView>
+    android:id="@+id/settingsGlassRoot" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:layout_marginHorizontal="32dp" android:layout_marginVertical="16dp" android:orientation="horizontal">
+        <LinearLayout android:id="@+id/setupRail" android:layout_width="244dp" android:layout_height="match_parent"
+            android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="22dp"/>
+        <View android:layout_width="1dp" android:layout_height="match_parent" android:background="#25FFFFFF"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:orientation="vertical" android:paddingHorizontal="36dp" android:paddingVertical="28dp">
+            <TextView android:id="@+id/stepLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:letterSpacing=".14" android:textColor="#DFFFFFFF" android:textSize="13sp" android:fontFamily="@font/outfit_medium"/>
+            <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+                android:fillViewport="true" android:focusable="false" android:scrollbars="none">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:gravity="center" android:paddingVertical="12dp">
+                    <ImageView android:id="@+id/stepLogo" android:layout_width="88dp" android:layout_height="88dp"
+                        android:importantForAccessibility="no"/>
+                    <ImageView android:id="@+id/packPreview" android:layout_width="178dp" android:layout_height="100dp"
+                        android:visibility="gone" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+                    <TextView android:id="@+id/stepTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:gravity="center" android:layout_marginTop="17dp" android:textColor="#FFFFFF"
+                        android:textSize="32sp" android:fontFamily="@font/header_bold"/>
+                    <TextView android:id="@+id/stepHelp" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:gravity="center" android:paddingHorizontal="24dp" android:layout_marginTop="9dp"
+                        android:textColor="#EEFFFFFF" android:textSize="17sp" android:fontFamily="@font/outfit_regular"/>
+                    <com.gathin.tvhome.PreferenceRow android:id="@+id/stepAction" style="@style/SettingsRow"
+                        android:layout_marginHorizontal="28dp" android:layout_marginTop="25dp"
+                        android:nextFocusDown="@id/stepNext"/>
+                </LinearLayout>
+            </ScrollView>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#38FFFFFF"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginTop="19dp">
+                <TextView android:id="@+id/stepBack" style="@style/SettingsRow" android:layout_width="152dp"
+                    android:layout_height="46dp" android:gravity="center" android:nextFocusUp="@id/stepAction"/>
+                <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp"/>
+                <TextView android:id="@+id/stepNext" style="@style/SettingsRow" android:layout_width="168dp"
+                    android:layout_height="46dp" android:gravity="center" android:nextFocusUp="@id/stepAction"/>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
 </FrameLayout>

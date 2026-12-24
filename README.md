@@ -20,6 +20,8 @@ Download the APK from **Releases** if available, transfer it to your TV and open
 
 On first launch, set a greeting, choose a weather city, preview wallpapers, glass styles and icon packs, review optional permissions and choose a Home app. Some TVs restrict default Home selection. Keep the existing launcher available as a fallback.
 
+In the setup wizard, press Left from the current setting to browse all seven steps. Use Up and Down to select a step, then Right or OK to edit it. Press Down from the setting to reach Continue.
+
 To repeat setup, open **Settings → Launcher settings → System → Setup wizard**.
 
 ## Updating Astra
