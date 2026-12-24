@@ -13,6 +13,18 @@ final class Motion {
     /** The spring stops once it is within this many pixels of its target. */
     static final float REDUCED_MIN_CHANGE = 2f;
 
+    // Curves are reused across focus events. Avoid constructing a new interpolator per tile.
+    static final android.view.animation.Interpolator GLIDE =
+            new android.view.animation.PathInterpolator(.18f,.76f,.24f,1f);
+    static final android.view.animation.Interpolator LIFT =
+            new android.view.animation.PathInterpolator(.18f,.86f,.29f,1.10f);
+    static final android.view.animation.Interpolator RELEASE =
+            new android.view.animation.PathInterpolator(.28f,.12f,.34f,1f);
+
+    static float lift(boolean dock, float density) {
+        return (dock ? -5f : -4f) * density;
+    }
+
     private Motion() {
     }
 

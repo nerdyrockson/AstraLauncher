@@ -40,8 +40,20 @@ final class Dashboard extends View {
     final NowPlaying media;
     boolean mediaFocus;
     boolean loaded;
-    Dashboard(Activity a){
+    private final boolean animatePaging;
+    private final android.animation.ValueAnimator page = android.animation.ValueAnimator.ofFloat(1f,0f);
+    private float offset;
+    private int direction;
+    private long lastMove;
+
+    Dashboard(Activity a, boolean animatePaging){
         super(a);host=a;
+        this.animatePaging=animatePaging;
+        page.setInterpolator(Motion.GLIDE);
+        page.addUpdateListener(anim -> {
+            offset=direction*(1f-anim.getAnimatedFraction());
+            invalidate();
+        });
         WidgetStyle style=WidgetStyle.read(a.getSharedPreferences(Config.SETTINGS_NAME,0),SPOTLIGHT);
         spotlight=style==WidgetStyle.SPOTLIGHT;
         studio=style==WidgetStyle.STUDIO;
@@ -186,6 +198,14 @@ final class Dashboard extends View {
             int count=items.size();
             if(count<2)return true;
             int step=k==KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1;
+            if(spotlight && animatePaging){
+                long now=SystemClock.uptimeMillis();
+                page.cancel();
+                direction=step;
+                page.setDuration(now-lastMove<155 ? 95 : 195);
+                lastMove=now;
+                page.start();
+            }
             index=(index+step+count)%count;
             display();
             return true;
@@ -282,7 +302,15 @@ final class Dashboard extends View {
     private void poster(Canvas c,Item item,int x,int y,int width,int height,int radius,Shader shade){
         c.save();
         c.translate(0,y);
-        artwork(c,item,x,0,width,height,radius,false);
+        if(offset!=0){
+            artRect.set(x,0,x+width,height);
+            artClip.rewind();
+            artClip.addRoundRect(artRect,radius,radius,Path.Direction.CW);
+            c.clipPath(artClip);
+            float bleed=width*.045f*Math.abs(offset);
+            artwork(c,item,x-bleed+width*.04f*offset,-bleed*.55f,
+                    width+2*bleed,height+bleed*1.1f,0,false);
+        }else artwork(c,item,x,0,width,height,radius,false);
         p.setColor(Color.WHITE);
         p.setShader(shade);
         c.drawRoundRect(x,0,x+width,height,radius,radius,p);
@@ -292,12 +320,16 @@ final class Dashboard extends View {
     void drawSpotlight(Canvas c){
         int n=items.size(),width=n==1?573:355;
         Item hero=items.get(index);
+        // Keep the frame still. Move the artwork under it and let the caption follow.
         poster(c,hero,271,5,width,212,21,cinema);
         if(hasFocus()&&!mediaFocus)selector.render(c,269,3,273+width,219,23,1);
+        c.save();
+        c.translate(12*offset,0);
         label(c,hero.title,289,159,23,width-36,true);
         String detail=hero.sub;
         if(hero.duration>hero.position)detail+="  ·  "+((hero.duration-hero.position+59999)/60000)+" min left";
         label(c,detail,290,181,14,width-38,false);
+        c.restore();
         progressBar(c,hero,290,193,width-38);
         if(n==1)return;
         String position=(index+1)+" / "+n;
@@ -325,6 +357,7 @@ final class Dashboard extends View {
     }
     @Override public void onVisibilityAggregated(boolean visible){
         super.onVisibilityAggregated(visible);
+        if(!visible && page!=null){page.cancel();offset=0;}
         if(!visible && media!=null)media.spin.pause();
         if(visible && studio)invalidate();
     }

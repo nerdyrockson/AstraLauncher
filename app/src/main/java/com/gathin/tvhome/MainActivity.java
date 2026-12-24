@@ -581,7 +581,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // dock_title false: the name above the dock (and the cinematic lines under it) never shows; the glow
         // still follows the dock.
         hero.setVisibility(View.GONE);
-        dashboard = new Dashboard(this);
+        dashboard = new Dashboard(this, animations && !reducedMotion);
         dashboard.setLayerType(View.LAYER_TYPE_HARDWARE,null);
         FrameLayout.LayoutParams panels = new FrameLayout.LayoutParams(-1,Math.round(222*density));
         final int homeOffset = cfg.rowsBelowDock == 0 && cfg.dockRow && !cfg.singleRow ? 20 : 0;
@@ -722,7 +722,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     else dx = 0;
                     if (dx == 0) return false;
                     if (immediate || reducedMotion || !animations) parent.scrollBy(dx, 0);
-                    else parent.smoothScrollBy(dx, 0, null, 130);
+                    else parent.smoothScrollBy(dx, 0, Motion.GLIDE, 160);
                     return true;
                 }
                 if (dockRow && getPosition(child) < COLUMNS) return false;
@@ -738,7 +738,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 else dy = Math.min(top, bottom - limitBottom);
                 if (dy == 0) return false;
                 if (immediate || reducedMotion || !animations) parent.scrollBy(0, dy);
-                else parent.smoothScrollBy(0, dy, null, 130);
+                else parent.smoothScrollBy(0, dy, Motion.GLIDE, 160);
                 return true;
             }
         });
@@ -900,10 +900,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 Motion.reduce(s);
             } else if (!focusOvershoot) {
                 // Critically damped: glides straight onto the tile without swinging past it.
-                s.setSpring(new SpringForce().setStiffness(3400f).setDampingRatio(1f));
+                s.setSpring(new SpringForce().setStiffness(4100f).setDampingRatio(1f));
             } else {
-                s.setSpring(new SpringForce().setStiffness(3200f)
-                        .setDampingRatio(0.93f));
+                s.setSpring(new SpringForce().setStiffness(3900f)
+                        .setDampingRatio(0.88f));
             }
         }
 
@@ -1045,9 +1045,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             pills.addAll(topAppButtons);
             for (View button : pills) {
                 if(button==null)continue;
-                button.setOnFocusChangeListener((view, focused) -> view.animate()
-                        .scaleX(focused ? 1.04f : 1f).scaleY(focused ? 1.04f : 1f)
-                        .setDuration(reducedMotion ? Motion.REDUCED_MS : 90).start());
+                button.setOnFocusChangeListener((view, focused) -> {
+                    view.animate().cancel();
+                    float size = focused ? 1.055f : 1f;
+                    view.animate().scaleX(size).scaleY(size)
+                            .translationY(focused && !reducedMotion ? -2*density : 0f)
+                            .setInterpolator(focused ? Motion.GLIDE : Motion.RELEASE)
+                            .setDuration(reducedMotion ? Motion.REDUCED_MS : focused ? 145 : 95).start();
+                });
             }
         }
         if (festive) applyFestiveSkin((TextView) btnInputs, (TextView) btnSettings);
@@ -2013,9 +2018,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         float w = card.getWidth() * scale + 2 * pad;
         float h = card.getHeight() * scale + 2 * pad;
         float x = r.exactCenterX() - w / 2f;
-        // advanced_effects lifts a focused grid tile by 4dp and the glass follows it; dock tiles stay put (#2135).
-        boolean lifted = advancedEffects && !DockSlots.inDockRow(dockRow, singleRow, position, COLUMNS);
-        float y = r.exactCenterY() - h / 2f - (lifted ? 4f * density : 0f);
+        boolean dockTile = DockSlots.inDockRow(dockRow, singleRow, position, COLUMNS);
+        float y = r.exactCenterY() - h / 2f + (advancedEffects ? Motion.lift(dockTile, density) : 0f);
 
         ViewGroup.LayoutParams lp = glass.getLayoutParams();
         if (lp.width != (int) w || lp.height != (int) h || card.getWidth() != glassCardW) {
@@ -2065,7 +2069,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             boolean scroll = !singleRow && Math.abs(dy) > (int) (8 * density);
             if (scroll) {
                 if (!animations || reducedMotion) grid.scrollBy(0, dy);
-                else grid.smoothScrollBy(0, dy, null, 130);
+                else grid.smoothScrollBy(0, dy, Motion.GLIDE, 160);
             }
             if (hero.getVisibility()!=View.GONE || ambientGlow || cinematic) showHero(position, scroll ? r.top - dy : r.top);
         } else {
@@ -3985,13 +3989,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** Drop in: fade and unfold from the top edge, hanging under the anchor pill. */
     private void dropIn(PopupWindow popup, View panel, View anchor, int gravity) {
-        panel.setAlpha(0f);
-        panel.setPivotY(0f);
-        panel.setScaleY(0.92f);
-        panel.setTranslationY(-8 * density);
         popup.showAsDropDown(anchor, 0, (int) (10 * density), gravity);
-        panel.animate().alpha(1f).scaleY(1f).translationY(0f).setDuration(reducedMotion ? Motion.REDUCED_MS : 110)
-                .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
+        revealMenu(panel, popup.isAboveAnchor(), gravity);
+    }
+
+    private void revealMenu(View panel, boolean above, int gravity) {
+        if (!animations) return;
+        panel.setAlpha(0f);
+        if (!reducedMotion) {
+            boolean right = (gravity == Gravity.END) != (panel.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL);
+            panel.setPivotX(right ? panel.getMeasuredWidth() : 0);
+            panel.setPivotY(above ? panel.getMeasuredHeight() : 0);
+            panel.setScaleX(.95f);
+            panel.setScaleY(.95f);
+            panel.setTranslationY((above ? 7 : -7) * density);
+        }
+        panel.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
+                .setDuration(reducedMotion ? Motion.REDUCED_MS : 165)
+                .setInterpolator(Motion.GLIDE).start();
     }
 
     private View addSeparator(LinearLayout rows) {
@@ -4244,13 +4259,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (at[1] + card.getHeight() + gap + height <= root.getHeight()) {
             dropIn(popup, panel, card, Gravity.START);
         } else {
-            panel.setAlpha(0f);
-            panel.setPivotY(height);
-            panel.setScaleY(0.92f);
-            panel.setTranslationY(8 * density);
             popup.showAtLocation(root, Gravity.NO_GRAVITY, at[0], Math.max(0, at[1] - gap - height));
-            panel.animate().alpha(1f).scaleY(1f).translationY(0f).setDuration(110)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
+            revealMenu(panel, true, Gravity.START);
         }
         rows.getChildAt(0).requestFocus();
     }

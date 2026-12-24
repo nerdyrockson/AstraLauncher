@@ -25,7 +25,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
+
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -485,17 +485,15 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         h.card.setVisibility(View.VISIBLE);
         h.card.setFocusable(true);
         h.name.setText(e.name);
-        // Reveal the focused app name unless the pack already labels the artwork.
-        // In a single row every tile is the dock's kind: the big title above names it.
+        // A focused dock tile uses the glass outline alone unless a theme explicitly pins labels.
         boolean dockKind = DockSlots.inDockRow(dockRow, singleRow, position, dockSize);
-        h.name.setVisibility(dockKind && restNameAlpha == 0f && (singleRow || pack.includesName())
-                ? View.INVISIBLE : View.VISIBLE);
+        h.name.setVisibility(dockKind && restNameAlpha == 0f ? View.INVISIBLE : View.VISIBLE);
         h.inDock = dockKind;
         boolean focused = h.card.isFocused();   // a rebind after reload() can hit the focused tile
         h.name.setAlpha(focused ? 1f : restNameAlpha);
         h.card.setScaleX(focused && animations ? focusScale() : 1f);
         h.card.setScaleY(focused && animations ? focusScale() : 1f);
-        h.card.setTranslationY(focused && advancedEffects ? (dockKind ? -5f : -4f) * ctx.getResources().getDisplayMetrics().density : 0f);
+        h.card.setTranslationY(focused && advancedEffects ? Motion.lift(dockKind,ctx.getResources().getDisplayMetrics().density) : 0f);
         h.card.setTranslationZ(focused && advancedEffects ? 12f * ctx.getResources().getDisplayMetrics().density : 0f);
         h.banner.setScaleX(focused && advancedEffects && !pack.includesName() ? 1.035f : 1f);
         h.banner.setScaleY(focused && advancedEffects && !pack.includesName() ? 1.035f : 1f);
@@ -948,7 +946,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         /** Alpha of the name while the tile is not focused (always_show_names). */
         final float restNameAlpha;
         final boolean overshoot;
-        /** A dock tile: it grows in place without advanced_effects' lift, which reads as off-centre in the band (#2135). */
+        // Match the glass selector's vertical offset.
         boolean inDock;
 
         Holder(View v, TileListener listener, boolean animations, boolean advancedEffects,
@@ -1005,7 +1003,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     // A short zoom with no hardware layer: building a layer for so short an animation costs more
                     // frames than it saves. The name just appears instead of fading.
                     view.animate().scaleX(s).scaleY(s)
-                            .translationY(focused && advancedEffects ? (inDock ? -5f : -4f) * density : 0f)
+                            .translationY(focused && advancedEffects ? Motion.lift(inDock,density) : 0f)
                             .translationZ(focused && advancedEffects ? 12f * density : 0f)
                             .setDuration(focused ? Motion.REDUCED_MS : 60)
                             .setInterpolator(new DecelerateInterpolator())
@@ -1017,19 +1015,18 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     if (focused) name.setTranslationY(density * 4f);
                 } else {
                     view.animate().scaleX(s).scaleY(s)
-                            .translationY(focused && advancedEffects ? (inDock ? -5f : -4f) * density : 0f)
+                            .translationY(focused && advancedEffects ? Motion.lift(inDock,density) : 0f)
                             .translationZ(focused && advancedEffects ? 12f * density : 0f)
-                            .setDuration(focused ? 105 : 85)
-                            .setInterpolator(focused && !overshoot ? new DecelerateInterpolator(1.5f)
-                                    : new OvershootInterpolator(focused ? (advancedEffects ? 0.28f : 0.12f) : 0f))
+                            .setDuration(focused ? 155 : 105)
+                            .setInterpolator(!focused ? Motion.RELEASE : overshoot ? Motion.LIFT : Motion.GLIDE)
                             .start();
                     if (advancedEffects) {
                         banner.animate().scaleX(focused && !includesName ? 1.035f : 1f).scaleY(focused && !includesName ? 1.035f : 1f)
-                                .setDuration(105).start();
+                                .setInterpolator(Motion.GLIDE).setDuration(focused ? 185 : 100).start();
                     }
                     name.animate().alpha(focused ? 1f : restNameAlpha)
                             .translationY(focused ? density * 4f : -density * 6f)
-                            .setDuration(90).start();
+                            .setInterpolator(Motion.GLIDE).setDuration(focused ? 145 : 80).start();
                 }
                 int pos = getBindingAdapterPosition();
                 if (focused && listener != null && pos != RecyclerView.NO_POSITION) {
