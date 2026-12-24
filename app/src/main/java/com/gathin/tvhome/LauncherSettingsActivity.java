@@ -75,6 +75,14 @@ public final class LauncherSettingsActivity extends Activity {
             showStep(true);
             return;
         }
+        findViewById(R.id.snowChoice).setOnClickListener(v->{
+            choices.edit().putBoolean(DockSnow.KEY,!choices.getBoolean(DockSnow.KEY,true)).apply();
+            changed();refresh();
+        });
+        findViewById(R.id.lightsChoice).setOnClickListener(v->{
+            choices.edit().putBoolean(ChristmasLights.KEY,!choices.getBoolean(ChristmasLights.KEY,true)).apply();
+            changed();refresh();
+        });
         findViewById(R.id.setupChoice).setOnClickListener(v->startActivityForResult(
             new Intent(this,LauncherSettingsActivity.class).putExtra(SETUP,true),5900));
         Config config = Config.load(this);
@@ -186,9 +194,13 @@ public final class LauncherSettingsActivity extends Activity {
         followThemeChoice = findViewById(R.id.followThemeChoice);
         followThemeChoice.setOnClickListener(v -> {
             if (!hasOnTvChoices()) return;
+            showGlass(new AlertDialog.Builder(this,R.style.GlassDialog)
+                .setTitle("Restore theme defaults?")
+                .setMessage("This resets your wallpaper, name, city, widgets, clock, motion, seasonal effects and dock settings. Glass style and icon pack stay selected.")
+                .setNegativeButton("Cancel",null).setPositiveButton("Restore",(dialog,which)->{
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
-                    .remove(Config.DOCK_OPACITY_KEY).remove(NowPlaying.SPOTLIGHT).remove(NowPlaying.SPOTLIGHT+"_style").remove(Dashboard.SOURCE).remove(Dashboard.SPOTLIGHT).remove(Dashboard.SPOTLIGHT+"_style").remove("custom_greeting").remove("weather_city").remove("weather_region").remove("weather_coords").remove(AstraSplash.KEY).remove(ClockScene.DIM_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).commit();
+                    .remove(Config.DOCK_OPACITY_KEY).remove(NowPlaying.SPOTLIGHT).remove(NowPlaying.SPOTLIGHT+"_style").remove(Dashboard.SOURCE).remove(Dashboard.SPOTLIGHT).remove(Dashboard.SPOTLIGHT+"_style").remove("custom_greeting").remove("weather_city").remove("weather_region").remove("weather_coords").remove(DockSnow.KEY).remove(ChristmasLights.KEY).remove(AstraSplash.KEY).remove(ClockScene.DIM_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).commit();
             Config current = Config.load(this);
             columns = current.columns;
             rowsBelowDock = current.rowsBelowDock;
@@ -197,7 +209,8 @@ public final class LauncherSettingsActivity extends Activity {
             animations = current.animations;
             advancedEffects = current.animations && current.advancedEffects;
             changed();
-            refresh();
+            recreate();
+            }).create());
         });
         findViewById(R.id.defaultHomeChoice).setOnClickListener(v ->
                 open(new Intent(this, HomeSettingsActivity.class)));
@@ -236,7 +249,7 @@ public final class LauncherSettingsActivity extends Activity {
             if(style==choice)button.setText("✓  "+button.getText());
             button.setOnClickListener(v->chooseStyle(choice));
         }
-        findViewById(styleIds[style]).requestFocus();
+        sidebar=new SettingsSidebar(this,state==null?0:state.getInt("pane",0));
     }
 
     private void reverseRow(TextView[] views) {
@@ -288,14 +301,14 @@ public final class LauncherSettingsActivity extends Activity {
                                 images.get(which).getName()).apply();
                     }
                     changed();
-                    if(wizard){recreate();return;}
+                    if(wizard || sidebar!=null){recreate();return;}
                     Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
                     refresh();
                 })
                 .setNeutralButton(R.string.wallpaper_theme_default, (dialog, which) -> {
                     choices.edit().remove(Config.WALLPAPER_CHOICE_KEY).apply();
                     changed();
-                    if(wizard){recreate();return;}
+                    if(wizard || sidebar!=null){recreate();return;}
                     refresh();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
@@ -425,12 +438,18 @@ public final class LauncherSettingsActivity extends Activity {
     private static final int LAST_STEP=6;
     private static final String[] STYLES={"Liquid Glass","Frosted Glass","Soft Glass"};
     private static final String[] PACKS={"Original","Aurora","Glass","Smoked Glass","Aurora Flux","Aurora Labels"};
+    private SettingsSidebar sidebar;
     private boolean wizard;
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent event){
+        if(sidebar!=null && sidebar.key(event))return true;
+        return super.dispatchKeyEvent(event);
+    }
     private int step;
     private static final int HOME_PICK=5901;
 
     @Override protected void onSaveInstanceState(Bundle out){
         super.onSaveInstanceState(out);
+        if(sidebar!=null)out.putInt("pane",sidebar.page);
         out.putInt("step",step);
     }
     @Override protected void onResume(){
@@ -438,7 +457,9 @@ public final class LauncherSettingsActivity extends Activity {
         if(wizard)showStep(false);
     }
     @Override public void onBackPressed(){
-        if(wizard)previousStep();else super.onBackPressed();
+        if(wizard)previousStep();
+        else if(sidebar!=null && !sidebar.rail.hasFocus())sidebar.tabs[sidebar.page].requestFocus();
+        else super.onBackPressed();
     }
     private void previousStep(){
         if(step==0)finishSetup();
@@ -521,7 +542,7 @@ public final class LauncherSettingsActivity extends Activity {
             case 1:
                 title="Local weather";
                 help="Search for a city for Home and the screensaver. Open-Meteo uses the city you choose for forecasts.";
-                button=WeatherPill.city(this).isEmpty()?"Choose city":"Choose city  \u00b7  "+WeatherPill.city(this)+", "+WeatherPill.region(this);
+                button="Choose city  \u00b7  "+WeatherPill.city(this)+", "+WeatherPill.region(this);
                 action.setOnClickListener(v->editPersonal(true));
                 break;
             case 2:
@@ -777,11 +798,15 @@ public final class LauncherSettingsActivity extends Activity {
 
     private void refresh() {
         if(wizard){showStep(false);return;}
+        ((TextView)findViewById(R.id.snowChoice)).setText("Falling snow  \u00b7  "+
+                (choices.getBoolean(DockSnow.KEY,true)?"On":"Off"));
+        ((TextView)findViewById(R.id.lightsChoice)).setText("Christmas lights  \u00b7  "+
+                (choices.getBoolean(ChristmasLights.KEY,true)?"On":"Off"));
         String source=choices.getString(Dashboard.SOURCE,"");
         ((TextView)findViewById(R.id.continueSource)).setText("Continue Watching source  \u00b7  "+(source.isEmpty()?"Automatic":source));
         String name=Config.load(this).greetingName;
         ((TextView)findViewById(R.id.greetingChoice)).setText("Greeting name  \u00b7  "+(name.isEmpty()?"Hidden":name));
-        ((TextView)findViewById(R.id.cityChoice)).setText("Weather location  \u00b7  "+(WeatherPill.city(this).isEmpty()?"Not set":WeatherPill.city(this)));
+        ((TextView)findViewById(R.id.cityChoice)).setText("Weather location  \u00b7  "+WeatherPill.city(this));
         ((TextView)findViewById(R.id.splashChoice)).setText("Splash animation  \u00b7  "+
                 (choices.getBoolean(AstraSplash.KEY,true)?"On":"Off"));
         ((TextView)findViewById(R.id.nowLayout)).setText("Now Playing  ·  "+
@@ -808,6 +833,7 @@ public final class LauncherSettingsActivity extends Activity {
         advancedChoice.setEnabled(animations);
         advancedChoice.setAlpha(animations ? 1f : 0.5f);
         String wallpaperCurrent = choices.getString(Config.WALLPAPER_CHOICE_KEY, null);
+        ((PreferenceRow)wallpaperChoice).wallpaper(BlueWaves.index(wallpaperCurrent));
         wallpaperChoice.setText(getString(R.string.wallpaper_state,
                 BlueWaves.label(wallpaperCurrent)));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
@@ -818,7 +844,7 @@ public final class LauncherSettingsActivity extends Activity {
         return choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
-                || choices.contains(NowPlaying.SPOTLIGHT) || choices.contains(NowPlaying.SPOTLIGHT+"_style") || choices.contains(Dashboard.SOURCE) || choices.contains(Dashboard.SPOTLIGHT) || choices.contains(Dashboard.SPOTLIGHT+"_style") || choices.contains("custom_greeting") || choices.contains("weather_city") || choices.contains(AstraSplash.KEY) || choices.contains(ClockScene.DIM_KEY) || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);
+                || choices.contains(NowPlaying.SPOTLIGHT) || choices.contains(NowPlaying.SPOTLIGHT+"_style") || choices.contains(Dashboard.SOURCE) || choices.contains(Dashboard.SPOTLIGHT) || choices.contains(Dashboard.SPOTLIGHT+"_style") || choices.contains("custom_greeting") || choices.contains("weather_city") || choices.contains(DockSnow.KEY) || choices.contains(ChristmasLights.KEY) || choices.contains(AstraSplash.KEY) || choices.contains(ClockScene.DIM_KEY) || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);
     }
 
     private void open(Intent intent) {

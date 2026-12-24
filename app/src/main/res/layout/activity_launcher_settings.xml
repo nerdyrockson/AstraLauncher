@@ -1,244 +1,105 @@
-<?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/settingsGlassRoot"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
-<ScrollView
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:layout_marginTop="22dp"
-    android:layout_marginBottom="22dp"
-    android:scrollbars="none"
-    android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="72dp"
-        android:paddingEnd="72dp"
-        android:paddingTop="22dp"
-        android:paddingBottom="38dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/launcher_settings"
-            android:textColor="#FFFFFFFF"
-            android:fontFamily="@font/header_bold" android:textSize="34sp" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="18dp" android:text="Glass style" android:textSize="20sp"
-            android:fontFamily="@font/outfit_medium" android:textColor="#FFFFFFFF"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:orientation="horizontal">
-            <TextView android:id="@+id/liquidStyle" style="@style/SettingsColumnChoice" android:text="Liquid Glass"/>
-            <TextView android:id="@+id/frostedStyle" style="@style/SettingsColumnChoice" android:text="Frosted Glass"/>
-            <TextView android:id="@+id/softStyle" style="@style/SettingsColumnChoice" android:text="Soft Glass"/>
+    android:id="@+id/settingsGlassRoot" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:layout_marginHorizontal="32dp" android:layout_marginVertical="16dp" android:orientation="horizontal">
+        <LinearLayout android:id="@+id/sideRail" android:layout_width="244dp" android:layout_height="match_parent"
+            android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="22dp"/>
+        <View android:layout_width="1dp" android:layout_height="match_parent" android:background="#25FFFFFF"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:paddingHorizontal="27dp" android:paddingTop="22dp" android:paddingBottom="14dp" android:orientation="vertical">
+            <TextView android:id="@+id/paneTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:fontFamily="@font/outfit_medium" android:textSize="29sp" android:textColor="#FFFFFF"/>
+            <ScrollView android:id="@+id/paneScroll" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:scrollbars="none" android:overScrollMode="never" android:focusable="false">
+                <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:id="@+id/appearancePage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Background"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/wallpaperChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Glass style"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp">
+            <TextView android:id="@+id/liquidStyle" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="Liquid Glass"/>
+            <TextView android:id="@+id/frostedStyle" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="Frosted Glass"/>
+            <TextView android:id="@+id/softStyle" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="Soft Glass"/>
         </LinearLayout>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="18dp" android:text="Icon pack" android:textSize="20sp"
-            android:fontFamily="@font/outfit_medium" android:textColor="#FFFFFFFF"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:orientation="horizontal">
-            <TextView android:id="@+id/originalPack" style="@style/SettingsColumnChoice" android:text="Original"/>
-            <TextView android:id="@+id/auroraPack" style="@style/SettingsColumnChoice" android:text="Aurora"/>
-            <TextView android:id="@+id/glassPack" style="@style/SettingsColumnChoice" android:text="Glass"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Icon pack"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp">
+            <TextView android:id="@+id/originalPack" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="Original"/>
+            <TextView android:id="@+id/auroraPack" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="Aurora"/>
+            <TextView android:id="@+id/glassPack" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="Glass"/>
         </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="6dp" android:orientation="horizontal">
-            <TextView android:id="@+id/smokedPack" style="@style/SettingsColumnChoice" android:text="Smoked Glass" android:textSize="15sp"/>
-            <TextView android:id="@+id/fluxPack" style="@style/SettingsColumnChoice" android:text="Aurora Flux" android:textSize="15sp"/>
-            <TextView android:id="@+id/labeledPack" style="@style/SettingsColumnChoice" android:text="Aurora Labels" android:textSize="15sp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp">
+            <TextView android:id="@+id/smokedPack" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="Smoked Glass"/>
+            <TextView android:id="@+id/fluxPack" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="Aurora Flux"/>
+            <TextView android:id="@+id/labeledPack" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="Aurora Labels"/>
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/setupChoice"
-            style="@style/SettingsRow"
-            android:text="Setup wizard"
-            android:layout_marginTop="16dp" />
-        <TextView
-            android:id="@+id/accessChoice"
-            style="@style/SettingsRow"
-            android:text="Permissions and access"
-            android:layout_marginTop="16dp" />
-        <TextView
-            android:id="@+id/nowLayout"
-            style="@style/SettingsRow"
-            android:layout_marginTop="16dp" />
-        <TextView
-            android:id="@+id/continueLayout"
-            style="@style/SettingsRow"
-            android:layout_marginTop="16dp" />
-
-        <TextView
-            android:id="@+id/continueSource"
-            style="@style/SettingsRow" android:layout_marginTop="16dp" />
-        <TextView
-            android:id="@+id/greetingChoice"
-            style="@style/SettingsRow" android:layout_marginTop="16dp" />
-        <TextView
-            android:id="@+id/cityChoice"
-            style="@style/SettingsRow" android:layout_marginTop="16dp" />
-        <TextView
-            android:id="@+id/splashChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="16dp" />
-
-        <TextView
-            android:id="@+id/reorderChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="28dp"
-            android:text="@string/reorder"
-            android:visibility="gone" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="@string/columns_label"
-            android:textColor="#FFFFFFFF"
-            android:fontFamily="@font/outfit_medium" android:textSize="20sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <TextView android:id="@+id/columns4" style="@style/SettingsColumnChoice" android:text="4" />
-            <TextView android:id="@+id/columns5" style="@style/SettingsColumnChoice" android:text="5" />
-            <TextView android:id="@+id/columns6" style="@style/SettingsColumnChoice" android:text="6" />
-            <TextView android:id="@+id/columns7" style="@style/SettingsColumnChoice" android:text="7" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:text="@string/rows_below_dock_label"
-            android:textColor="#FFFFFFFF"
-            android:fontFamily="@font/outfit_medium" android:textSize="20sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <TextView android:id="@+id/rows0" style="@style/SettingsColumnChoice" android:text="0" />
-            <TextView android:id="@+id/rows1" style="@style/SettingsColumnChoice" android:text="1" />
-            <TextView android:id="@+id/rows2" style="@style/SettingsColumnChoice" android:text="2" />
-            <TextView android:id="@+id/rows3" style="@style/SettingsColumnChoice" android:text="3" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:text="@string/dock_opacity_label"
-            android:textColor="#FFFFFFFF"
-            android:fontFamily="@font/outfit_medium" android:textSize="20sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <TextView android:id="@+id/dock100" style="@style/SettingsColumnChoice" android:text="100%" />
-            <TextView android:id="@+id/dock70" style="@style/SettingsColumnChoice" android:text="70%" />
-            <TextView android:id="@+id/dock50" style="@style/SettingsColumnChoice" android:text="50%" />
-            <TextView android:id="@+id/dock30" style="@style/SettingsColumnChoice" android:text="30%" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:text="@string/dream_name"
-            android:textColor="#FFFFFFFF"
-            android:fontFamily="@font/outfit_medium" android:textSize="20sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <TextView android:id="@+id/clockSystem" style="@style/SettingsColumnChoice" android:text="@string/clock_format_system" />
-            <TextView android:id="@+id/clock12" style="@style/SettingsColumnChoice" android:text="@string/clock_format_12" />
-            <TextView android:id="@+id/clock24" style="@style/SettingsColumnChoice" android:text="@string/clock_format_24" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/saverBrightness"
-            style="@style/SettingsRow"
-            android:layout_marginTop="10dp" />
-
-        <TextView
-            android:id="@+id/wallpaperChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="28dp" />
-
-        <TextView
-            android:id="@+id/animationsChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="28dp" />
-
-        <TextView
-            android:id="@+id/advancedChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="10dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/advanced_effects_warning"
-            android:textColor="#FFE0EBFF"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/openOnStartChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="28dp"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/followThemeChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="18dp"
-            android:text="@string/follow_theme" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
-            android:text="@string/follow_theme_hint"
-            android:textColor="#FFE0EBFF"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/defaultHomeChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="28dp"
-            android:text="@string/home_settings" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
-            android:text="@string/home_settings_help"
-            android:textColor="#FFE0EBFF"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/tvSettingsChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="18dp"
-            android:text="@string/tv_settings" />
     </LinearLayout>
-</ScrollView>
+    <LinearLayout android:id="@+id/personalPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Personalization"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/greetingChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/cityChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Clock format"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp">
+            <TextView android:id="@+id/clockSystem" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="@string/clock_format_system"/>
+            <TextView android:id="@+id/clock12" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="@string/clock_format_12"/>
+            <TextView android:id="@+id/clock24" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="@string/clock_format_24"/>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Screensaver"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/saverBrightness" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/dockPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/columns_label"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp">
+            <TextView android:id="@+id/columns4" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="4"/>
+            <TextView android:id="@+id/columns5" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="5"/>
+            <TextView android:id="@+id/columns6" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="6"/>
+            <TextView android:id="@+id/columns7" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="7"/>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/rows_below_dock_label"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp">
+            <TextView android:id="@+id/rows0" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="0"/>
+            <TextView android:id="@+id/rows1" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="1"/>
+            <TextView android:id="@+id/rows2" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="2"/>
+            <TextView android:id="@+id/rows3" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="3"/>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/dock_opacity_label"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp">
+            <TextView android:id="@+id/dock100" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="100%"/>
+            <TextView android:id="@+id/dock70" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="70%"/>
+            <TextView android:id="@+id/dock50" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="50%"/>
+            <TextView android:id="@+id/dock30" style="@style/SettingsColumnChoice" android:layout_height="45dp" android:textSize="15sp" android:layout_marginEnd="5dp" android:gravity="center" android:paddingHorizontal="3dp" android:singleLine="true" android:text="30%"/>
+        </LinearLayout>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/reorderChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="@string/reorder" android:visibility="gone"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/openOnStartChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp"  android:visibility="gone"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/widgetsPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Widget layouts"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/nowLayout" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/continueLayout" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Viewing history"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/continueSource" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Press OK on a layout to cycle through Studio, Original and Spotlight."/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/effectsPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Seasonal effects"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/lightsChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/snowChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Motion"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/splashChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/animationsChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/advancedChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/systemPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Astra Launcher"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/setupChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="Setup wizard"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/accessChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="Permissions and access"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Android TV"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/defaultHomeChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="@string/home_settings"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/tvSettingsChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="@string/tv_settings"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Reset"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/followThemeChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="Restore theme defaults"/>
+    </LinearLayout>
+                </FrameLayout>
+            </ScrollView>
+        </LinearLayout>
+    </LinearLayout>
 </FrameLayout>

@@ -10,15 +10,17 @@ Download the APK from **Releases** if available, transfer it to your TV and open
 
 On first launch, set a greeting, choose a weather city, preview wallpapers, glass styles and icon packs, review optional permissions and choose a Home app. Some TVs restrict default Home selection. Keep the existing launcher available as a fallback.
 
-To repeat setup, open **Settings → Launcher settings → Setup wizard**.
+To repeat setup, open **Settings → Launcher settings → System → Setup wizard**.
 
 ## Using Astra
+
+Use Up and Down to browse the six settings sections. Press Right or OK to enter a section and Back to return to the sidebar. In **Launcher settings → Effects**, switch Christmas lights and falling snow on or off independently. Snow settles along the dock, and the header moves back up when the lights are off.
 
 - Press Down from the dock to reach more apps. Hold OK on an app for its menu.
 - Choose Original, Spotlight or Studio independently for Now Playing and Continue Watching.
 - Automatic source selection looks for Nuvio apps with Android TV listings. Select a publisher manually for renamed forks.
 - Select the weather pill for a forecast summary. Press Back on Home for the clock screensaver.
-- Review optional access under **Launcher settings → Permissions and access**.
+- Review optional access under **Launcher settings → System → Permissions and access**.
 
 ## Building from source
 

@@ -22,6 +22,7 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
     private final float density;
     private final Paint band = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+    final RectF snowBounds=new RectF();
     private final RectF rect = new RectF();
 
     /** Extra band below the tiles for their names (always_show_names), in px. */
@@ -91,6 +92,7 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
 
     @Override
     public void onDraw(@NonNull Canvas c, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+        snowBounds.setEmpty();
         if (!bandVisible) return;
         boolean any = false;
         int cardWidth = 0;
@@ -143,6 +145,7 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
             rect.right = Math.min(rect.right, parent.getWidth() - density);
         }
         rect.bottom += namesRoom;
+        snowBounds.set(rect);
         if(liquid==null) liquid=Liquid.active(parent.getContext());
         if (lightGlass || liquid) {
             // Cache the stationary shelf. Scrolling changes the wallpaper sample.
