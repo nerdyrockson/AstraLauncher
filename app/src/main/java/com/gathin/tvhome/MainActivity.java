@@ -1217,6 +1217,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             recreate();
             return;
         }
+        updates.resume();
         restartIdleClock();
         promptsPaused = false;
         if (grid.getAdapter() == null) grid.setAdapter(adapter);   // dropped by onTrimMemory
@@ -1419,6 +1420,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     @Override
     protected void onPause() {
+        updates.pause();
         dismissSplash();
         if(dashboard!=null)dashboard.media.stop();
         WeatherPill.close(this);
@@ -4037,11 +4039,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         rows.getChildAt(0).requestFocus();
     }
 
+    private final HomeUpdates updates = new HomeUpdates(this);
+
     private void showSettingsMenu() {
         View anchor = findViewById(R.id.btnSettings);
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
         PopupWindow popup = glassPopup(panel, (int) (200 * density));
+        if (updates.available != null) {
+            addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
+                    new Intent(this, LauncherSettingsActivity.class).putExtra(HomeUpdates.REVIEW, true),
+                    LAUNCHER_SETTINGS_REQUEST));
+            ((TextView) rows.getChildAt(0).findViewById(R.id.title)).setText("Update to v" + updates.available);
+        }
         addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
                 new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));
         addSettingsMenuRow(rows, popup, R.string.system_settings, () -> open(systemIntent(Settings.ACTION_SETTINGS)));

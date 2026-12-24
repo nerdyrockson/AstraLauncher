@@ -30,7 +30,7 @@ public final class PreferenceRow extends TextView {
         if(split<0)split=label.indexOf(": ");
         String value=split<0?"":label.substring(split+1).trim();
         if(split>=0)label=label.substring(0,split).trim();
-        boolean toggle=getId()==R.id.lightsChoice || getId()==R.id.snowChoice || getId()==R.id.splashChoice
+        boolean toggle=getId()==R.id.autoUpdateChoice || getId()==R.id.lightsChoice || getId()==R.id.snowChoice || getId()==R.id.splashChoice
             || getId()==R.id.animationsChoice || getId()==R.id.advancedChoice;
         boolean on=value.equals("On") || value.equals(getResources().getString(R.string.on));
         float left=16*d,right=getWidth()-16*d,y=getHeight()/2f;

@@ -75,7 +75,9 @@ public final class LauncherSettingsActivity extends Activity {
             showStep(true);
             return;
         }
-        new LauncherUpdater(this).bind(findViewById(R.id.updateChoice));
+        LauncherUpdater updater = new LauncherUpdater(this);
+        updater.bind(findViewById(R.id.updateChoice));
+        HomeUpdates.bind(this, findViewById(R.id.autoUpdateChoice));
         findViewById(R.id.snowChoice).setOnClickListener(v->{
             choices.edit().putBoolean(DockSnow.KEY,!choices.getBoolean(DockSnow.KEY,true)).apply();
             changed();refresh();
@@ -250,7 +252,9 @@ public final class LauncherSettingsActivity extends Activity {
             if(style==choice)button.setText("✓  "+button.getText());
             button.setOnClickListener(v->chooseStyle(choice));
         }
-        sidebar=new SettingsSidebar(this,state==null?0:state.getInt("pane",0));
+        boolean review = state == null && getIntent().getBooleanExtra(HomeUpdates.REVIEW, false);
+        sidebar=new SettingsSidebar(this,state==null?(review ? 5 : 0):state.getInt("pane",0));
+        if (review) updater.check();
     }
 
     private void reverseRow(TextView[] views) {

@@ -15,7 +15,7 @@ import java.net.*;
 import java.security.MessageDigest;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Manual, foreground-only checks against Astra's stable GitHub releases. */
+/** Foreground checks against Astra's stable GitHub releases. */
 final class LauncherUpdater {
     private static final String REPO = "nerdyrockson/AstraLauncher";
     private static final String CERT = "4b17ba544a6ff32f46ac8bda096982d965ec1407d53a8d28b9d0547e46b7af4d";
@@ -72,38 +72,54 @@ final class LauncherUpdater {
         }, "AstraUpdate").start();
     }
 
-    private void check() {
-        run("Checking GitHub for a stable release…", canceled -> {
-            ByteArrayOutputStream data = new ByteArrayOutputStream();
-            fetch("https://api.github.com/repos/" + REPO + "/releases/latest",
-                    data, 1024 * 1024, canceled);
-            JSONObject release = new JSONObject(data.toString("UTF-8"));
-            String tag = release.getString("tag_name");
-            if (!tag.startsWith("v") || release.getBoolean("draft") || release.getBoolean("prerelease"))
-                throw new SecurityException();
-            String version = tag.substring(1);
-            boolean newer = ReleaseVersion.newer(version, current.versionName);
-            String summary = "Installed  v" + current.versionName + "\nGitHub  " + tag;
+    static final class Release {
+        final String version, url, digest;
+        final long size;
+
+        Release(String version, String name, JSONObject asset) {
+            this.version = version;
+            url = "https://github.com/" + REPO + "/releases/download/v" + version + "/" + name;
+            digest = asset == null ? "" : asset.optString("digest");
+            size = asset == null ? 0 : asset.optLong("size");
+        }
+
+        boolean ready() {
+            return digest.matches("sha256:[a-f0-9]{64}") && size > 0 && size <= 100 * 1024 * 1024;
+        }
+    }
+
+    static Release latest(AtomicBoolean canceled) throws Exception {
+        ByteArrayOutputStream data = new ByteArrayOutputStream();
+        fetch("https://api.github.com/repos/" + REPO + "/releases/latest",
+                data, 1024 * 1024, canceled);
+        JSONObject release = new JSONObject(data.toString("UTF-8"));
+        String tag = release.getString("tag_name");
+        if (!tag.startsWith("v") || release.getBoolean("draft") || release.getBoolean("prerelease"))
+            throw new SecurityException();
+        String version = tag.substring(1);
+        String name = "AstraLauncher-" + version + ".apk";
+        JSONArray assets = release.getJSONArray("assets");
+        for (int i = 0; i < assets.length(); i++) {
+            JSONObject asset = assets.getJSONObject(i);
+            if (name.equals(asset.getString("name"))) return new Release(version, name, asset);
+        }
+        return new Release(version, name, null);
+    }
+
+    void check() {
+        run("Checking GitHub for a stable release...", canceled -> {
+            Release r = latest(canceled);
+            boolean newer = ReleaseVersion.newer(r.version, current.versionName);
+            String summary = "Installed  v" + current.versionName + "\nGitHub  v" + r.version;
             if (!official(current))
                 return () -> notice("Different signing key", summary +
                         "\nThis build cannot install GitHub updates in place. Your settings are unchanged.");
             if (!newer) return () -> notice("You're up to date", summary);
-            String name = "AstraLauncher-" + version + ".apk";
-            JSONArray assets = release.getJSONArray("assets");
-            for (int i = 0; i < assets.length(); i++) {
-                JSONObject asset = assets.getJSONObject(i);
-                if (!name.equals(asset.getString("name"))) continue;
-                String digest = asset.optString("digest");
-                long size = asset.getLong("size");
-                if (!digest.matches("sha256:[a-f0-9]{64}") || size <= 0 || size > 100 * 1024 * 1024)
-                    throw new SecurityException();
-                String url = "https://github.com/" + REPO + "/releases/download/" + tag + "/" + name;
-                return () -> host.showGlass(dialog("Update available", summary +
-                        "\nDownload from GitHub? Android will ask before installing.")
-                        .setNegativeButton("Later", null)
-                        .setPositiveButton("Download", (d,w) -> download(url, version, digest, size)).create());
-            }
-            return () -> notice("APK unavailable", "The " + tag + " release has no matching Astra APK yet.");
+            if (!r.ready()) return () -> notice("APK unavailable", "No verified release asset is available yet.");
+            return () -> host.showGlass(dialog("Update available", summary +
+                    "\nDownload from GitHub? Android will ask before installing.")
+                    .setNegativeButton("Later", null)
+                    .setPositiveButton("Download", (d,w) -> download(r.url, r.version, r.digest, r.size)).create());
         });
     }
 
@@ -163,7 +179,7 @@ final class LauncherUpdater {
         notice("Installer unavailable", "Use the ADB instructions on the Astra GitHub release page.");
     }
 
-    private static boolean official(PackageInfo info) throws Exception {
+    static boolean official(PackageInfo info) throws Exception {
         return info != null && "com.gathin.tvhome".equals(info.packageName)
                 && info.signatures != null && info.signatures.length == 1
                 && CERT.equals(hex(MessageDigest.getInstance("SHA-256").digest(info.signatures[0].toByteArray())));

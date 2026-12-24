@@ -89,15 +89,16 @@
         <com.gathin.tvhome.PreferenceRow android:id="@+id/advancedChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
     </LinearLayout>
     <LinearLayout android:id="@+id/systemPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Astra Launcher"/>
-        <com.gathin.tvhome.PreferenceRow android:id="@+id/updateChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="Check for updates"/>
-        <com.gathin.tvhome.PreferenceRow android:id="@+id/setupChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="Setup wizard"/>
-        <com.gathin.tvhome.PreferenceRow android:id="@+id/accessChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="Permissions and access"/>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Android TV"/>
-        <com.gathin.tvhome.PreferenceRow android:id="@+id/defaultHomeChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="@string/home_settings"/>
-        <com.gathin.tvhome.PreferenceRow android:id="@+id/tvSettingsChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="@string/tv_settings"/>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Reset"/>
-        <com.gathin.tvhome.PreferenceRow android:id="@+id/followThemeChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="Restore theme defaults"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Astra Launcher"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/updateChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="Check for updates"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/autoUpdateChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="Daily update checks"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/setupChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="Setup wizard"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/accessChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="Permissions and access"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Android TV"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/defaultHomeChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="@string/home_settings"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/tvSettingsChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="@string/tv_settings"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Reset"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/followThemeChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="Restore theme defaults"/>
     </LinearLayout>
                 </FrameLayout>
             </ScrollView>

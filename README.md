@@ -26,11 +26,15 @@ To repeat setup, open **Settings → Launcher settings → System → Setup wiza
 
 Install the signed GitHub APK for v3.9.13 or later once. Open **Launcher settings → System → Check for updates** to check the latest stable GitHub release. Select **Download**, allow installs from Astra if prompted, then confirm the update in Android. If your TV blocks installation, use the ADB instructions on the release page.
 
+Starting with v3.9.14, enable **Launcher settings → System → Daily update checks** to check GitHub while Home is active. A new release shows a one-time notice and a red badge on Settings. Open the Settings pill and choose **Update to v…** to review it. Downloads and installation still require confirmation.
+
 Updates require the same package and signing key. Debug builds cannot switch to the GitHub key in place. Uninstalling clears launcher data. Keep a working fallback Home app.
 
 For maintainers, publish a stable vMAJOR.MINOR.PATCH tag with a higher Android version code and a signed AstraLauncher-MAJOR.MINOR.PATCH.apk asset. The updater checks the GitHub SHA-256 digest and the original Astra signing certificate.
 
 ## Using Astra
+
+Christmas pine is the default wallpaper. Select **Launcher settings → Appearance → Wallpaper** to choose another background.
 
 Use Up and Down to browse the six settings sections. Press Right or OK to enter a section and Back to return to the sidebar. In **Launcher settings → Effects**, switch Christmas lights and falling snow on or off independently. Snow settles along the dock, and the header moves back up when the lights are off.
 
