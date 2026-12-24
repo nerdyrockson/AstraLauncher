@@ -153,6 +153,7 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
                 if (shelf==null) {
                     shelf=new android.graphics.RenderNode("Dock glass");
                     shelf.setUseCompositingLayer(true,null);
+                    shelf.setAlpha(.76f);
                 }
                 if (!shelf.hasDisplayList() || !rect.equals(shelfBounds)) {
                     shelfBounds.set(rect);

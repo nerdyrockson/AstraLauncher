@@ -19,7 +19,8 @@ final class Dashboard extends View {
     static final ExecutorService pool=Executors.newFixedThreadPool(3);
     static final android.util.LruCache<String,Bitmap> images=new android.util.LruCache<>(12);
     final TextPaint p=new TextPaint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
-    final Typeface bold=Typeface.create("sans-serif-medium",0);
+    final Typeface bold=getResources().getFont(R.font.outfit_medium);
+    final Typeface body=getResources().getFont(R.font.outfit_regular);
     final Set<String> pending=new HashSet<>();
     final Activity host;
     private final Liquid selector=new Liquid(Liquid.FOCUS);
@@ -212,7 +213,7 @@ final class Dashboard extends View {
         (x<2?leftLens:rightLens).panel(c,this,x,2,w,218,getWidth()/848f,liquid);
     }
     void label(Canvas c,String s,float x,float y,float size,float width,boolean strong){
-        p.setTextSize(size);p.setTypeface(strong?bold:Typeface.DEFAULT);p.setColor(strong?Color.WHITE:0xffe2e8f4);
+        p.setTextSize(size);p.setTypeface(strong?bold:body);p.setColor(strong?Color.WHITE:0xfff0f3fa);
         c.drawText(TextUtils.ellipsize(s,p,width,TextUtils.TruncateAt.END).toString(),x,y,p);
     }
     void focusPanel(boolean left){
@@ -241,7 +242,7 @@ final class Dashboard extends View {
     void progressBar(Canvas c,Item item,int x,int y,int width){
         if(item.duration<=0)return;
         box(c,x,y,width,4,2,0x50ffffff);
-        box(c,x,y,width*Math.max(0,Math.min(1,item.position/(float)item.duration)),4,2,0xff91f2d5);
+        box(c,x,y,width*Math.max(0,Math.min(1,item.position/(float)item.duration)),4,2,0xfff4f9ff);
     }
     void drawStudio(Canvas c){
         int n=items.size(),count=Math.min(3,n),width=(553/count)-12;
@@ -272,27 +273,55 @@ final class Dashboard extends View {
             progressBar(c,item,x+12,187,width-24);
         }
     }
+    // Keep contrast over bright artwork without a second image or per-frame blur.
+    private final Shader cinema=new LinearGradient(0,4,0,218,
+            new int[]{0xd009101d,0x3409101d,0x0809101d,0xe809101d,0xf509101d},
+            new float[]{0,.26f,.39f,.79f,1},Shader.TileMode.CLAMP);
+    private final Shader queueShade=new LinearGradient(0,0,0,94,
+            new int[]{0x0807101e,0x9907101e,0xf807101e},new float[]{0,.36f,1},Shader.TileMode.CLAMP);
+    private void poster(Canvas c,Item item,int x,int y,int width,int height,int radius,Shader shade){
+        c.save();
+        c.translate(0,y);
+        artwork(c,item,x,0,width,height,radius,false);
+        p.setColor(Color.WHITE);
+        p.setShader(shade);
+        c.drawRoundRect(x,0,x+width,height,radius,radius,p);
+        p.setShader(null);
+        c.restore();
+    }
     void drawSpotlight(Canvas c){
-        boolean focused=hasFocus()&&!mediaFocus;
-        int n=items.size(),width=n==1?541:297;
+        int n=items.size(),width=n==1?573:355;
         Item hero=items.get(index);
-        label(c,(index+1)+" / "+n,769,32,13,65,false);
-        artwork(c,hero,286,50,width,154,14,true);
-        if(focused)selector.render(c,283,47,289+width,207,17,1);
-        label(c,hero.title,301,155,19,width-30,true);
+        poster(c,hero,271,5,width,212,21,cinema);
+        if(hasFocus()&&!mediaFocus)selector.render(c,269,3,273+width,219,23,1);
+        label(c,hero.title,289,159,23,width-36,true);
         String detail=hero.sub;
         if(hero.duration>hero.position)detail+="  ·  "+((hero.duration-hero.position+59999)/60000)+" min left";
-        label(c,detail,301,177,13,width-30,false);
-        progressBar(c,hero,301,187,width-30);
+        label(c,detail,290,181,14,width-38,false);
+        progressBar(c,hero,290,193,width-38);
+        if(n==1)return;
+        String position=(index+1)+" / "+n;
+        box(c,545,15,66,25,12.5f,0x99081322);
+        p.setTextSize(13);p.setTypeface(bold);
+        label(c,position,578-p.measureText(position)/2,32,13,64,true);
+        if(n==2){
+            Item next=items.get((index+1)%n);
+            label(c,"Up next",646,34,18,176,true);
+            artwork(c,next,636,47,200,105,14,false);
+            label(c,next.title,643,175,16,186,true);
+            label(c,next.sub,643,195,13,186,false);
+            progressBar(c,next,646,139,180);
+            return;
+        }
         for(int k=1;k<Math.min(n,3);k++){
             Item item=items.get((index+k)%n);
-            int y=50+82*(k-1);
-            box(c,595,y,232,72,12,0x44081324);
-            artwork(c,item,602,y+7,93,58,8,false);
-            label(c,item.title,704,y+25,14,115,true);
-            label(c,item.sub,704,y+45,12,115,false);
-            progressBar(c,item,704,y+55,110);
+            int y=12+(k-1)*102;
+            poster(c,item,636,y,200,94,15,queueShade);
+            label(c,item.title,648,y+55,15,176,true);
+            label(c,item.sub,648,y+73,13,176,false);
+            progressBar(c,item,648,y+81,176);
         }
+
     }
     @Override public void onVisibilityAggregated(boolean visible){
         super.onVisibilityAggregated(visible);
@@ -303,11 +332,12 @@ final class Dashboard extends View {
         c.scale(getWidth()/848f,getHeight()/222f);
         panel(c,1,245);panel(c,268,579);
         media.draw(c);
+        if(spotlight && !items.isEmpty())drawSpotlight(c);
         headers.draw(c,false);
         label(c,"Continue Watching",316,34,19,358,true);
         if(items.isEmpty()){label(c,loaded?emptyLabel():"Loading Nuvio…",291,116,17,460,true);}
         if(studio && !items.isEmpty()){drawStudio(c);return;}
-        if(spotlight && !items.isEmpty()){drawSpotlight(c);return;}
+        if(spotlight && !items.isEmpty())return;
         if(hasFocus()&&!mediaFocus&&!items.isEmpty())label(c,(index+1)+" / "+items.size(),771,33,13,65,false);
         for(int i=first;i<Math.min(items.size(),first+3);i++){
             Item a=items.get(i);int x=286+185*(i-first);

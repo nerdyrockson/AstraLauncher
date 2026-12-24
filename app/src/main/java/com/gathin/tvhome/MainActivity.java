@@ -1004,6 +1004,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 R.drawable.ic_home_settings_pill : R.drawable.ic_settings,null);
         View weather = findViewById(R.id.btnWeather);
         if (weather != null) weather.setOnKeyListener(pillKeys);
+        // Secondary status pills recede until focused, leaving the artwork prominent.
+        for(View item:new View[]{weather,btnSettings,btnWifi}){
+            if(!(item instanceof TextView))continue;
+            TextView pill=(TextView)item;
+            pill.setTypeface(getResources().getFont(R.font.outfit_medium));
+            pill.setTextSize(15);
+            if(!BlueWaves.white(this) && pill.getBackground()!=null){
+                Drawable glass=pill.getBackground().mutate();
+                android.graphics.drawable.StateListDrawable bg=new android.graphics.drawable.StateListDrawable();
+                bg.addState(new int[]{android.R.attr.state_focused},glass);
+                android.graphics.drawable.GradientDrawable rest=new android.graphics.drawable.GradientDrawable();
+                rest.setCornerRadius(40*density);
+                rest.setColor(Liquid.tone(0x63182439));
+                rest.setStroke(Math.max(1,Math.round(.7f*density)),0x38ffffff);
+                bg.addState(new int[]{},rest);
+                pill.setBackground(bg);
+            }
+        }
         if(BlueWaves.white(this)){
             List<View> header=new ArrayList<>(Arrays.asList(weather,btnInputs,btnWifi,btnVpn,btnReorder,btnLibraryTop,btnSettings));
             header.addAll(topAppButtons);
@@ -1023,9 +1041,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnLibraryTop.setOnKeyListener(pillKeys);
         for (View button : topAppButtons) button.setOnKeyListener(pillKeys);
         if (advancedEffects) {
-            List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings));
+            List<View> pills = new ArrayList<>(Arrays.asList(weather, btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings));
             pills.addAll(topAppButtons);
             for (View button : pills) {
+                if(button==null)continue;
                 button.setOnFocusChangeListener((view, focused) -> view.animate()
                         .scaleX(focused ? 1.04f : 1f).scaleY(focused ? 1.04f : 1f)
                         .setDuration(reducedMotion ? Motion.REDUCED_MS : 90).start());

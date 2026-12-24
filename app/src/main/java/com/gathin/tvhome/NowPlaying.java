@@ -335,18 +335,18 @@ final class NowPlaying {
         "M-7,-8 Q-7,-12 -3.5,-10 L10,-2 Q13,0 10,2 L-3.5,10 Q-7,12 -7,8 Z");
     private final Path bubble=androidx.core.graphics.PathParser.createPathFromPathData(
         "M-7,-9 H7 Q11,-9 11,-5 V3 Q11,7 7,7 H0 L-5,11 V7 H-7 Q-11,7 -11,3 V-5 Q-11,-9 -7,-9 Z");
-    private final Shader surface=new LinearGradient(0,-21,0,21,0x52ffffff,0x0effffff,Shader.TileMode.CLAMP);
+    private final Shader surface=new LinearGradient(0,-21,0,21,0x30ffffff,0x0affffff,Shader.TileMode.CLAMP);
     private final Shader edge=new LinearGradient(-19,-20,19,20,
-        new int[]{0xcaffffff,0x30ffffff,0x2fffffff,0x9fffffff},null,Shader.TileMode.CLAMP);
+        new int[]{0x80ffffff,0x20ffffff,0x12ffffff,0x56ffffff},null,Shader.TileMode.CLAMP);
     private void drawControl(Canvas c,int i){
         boolean selected=view.hasFocus() && view.mediaFocus && button==i;
         boolean active=i==3 && lyrics!=null;
         float half=i==1?23:20;
-        float r=i==1?16:13;
+        float r=half;
         c.save();c.translate(41+55*i,175);
         Paint p=control;
         p.setShader(null);p.setStyle(Paint.Style.FILL);
-        p.setColor(selected?0xfff6fbff:active?Liquid.tone(0x99569cca):i==1?0x45ffffff:0x32102135);
+        p.setColor(selected?0xfff6fbff:active?Liquid.tone(0x99569cca):i==1?0x65ffffff:0x21102135);
         c.drawRoundRect(-half,-half,half,half,r,r,p);
         p.setColor(Color.WHITE);
         if(!selected){
