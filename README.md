@@ -14,6 +14,20 @@ A remote-first Home screen for Android TV and Google TV, built on [CleanYourTV](
 
 ![System settings in Astra v3.9.14 with Daily update checks enabled](docs/launcher-settings.png)
 
+### Setup wizard
+
+Use the sidebar to jump to any of the seven steps. The screenshots use a sample name and location.
+
+![Step 1. Set the greeting name to Alex](docs/setup/step-1.png)
+
+| 2. Weather | 3. Wallpaper |
+| :---: | :---: |
+| ![Weather location set to London, England, UK](docs/setup/step-2.png) | ![Christmas Pine wallpaper preview](docs/setup/step-3.png) |
+| **4. Glass style** | **5. Icon pack** |
+| ![Liquid Glass selected](docs/setup/step-4.png) | ![Glass icon pack preview](docs/setup/step-5.png) |
+| **6. Permissions** | **7. Default Home** |
+| ![Review permissions and access](docs/setup/step-6.png) | ![Astra set as the default Home app](docs/setup/step-7.png) |
+
 ## Installation
 
 Download the APK from **Releases** if available, transfer it to your TV and open it with an installer you trust. Astra supports Android 8.0 (API 26) and later. It targets Android 14 (API 34).
