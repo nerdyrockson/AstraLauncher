@@ -12,6 +12,7 @@ final class ControlCenter extends LinearLayout {
     static final String WIFI="M2 9 Q12 0 22 9 M5 12 Q12 6 19 12 M8 15 Q12 12 16 15 M11.5 18 H12.5";
     static final String BT="M6 6 L18 16 L12 21 V3 L18 8 L6 18";
     static final String APPS="M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H20 V20 H14 Z";
+    static final String OUTPUT="M3 9 H7 L12 5 V19 L7 15 H3 Z M16 9 Q19 12 16 15 M19 6 Q25 12 19 18";
     static final String INPUT="M3 6 H21 V14 L17 19 H7 L3 14 Z M7 10 H17 M9 10 V13 M12 10 V13 M15 10 V13";
     static final String DOCK="M2 6 H22 V18 H2 Z M7 11 V14 M12 11 V14 M17 11 V14";
     static final String ORDER="M3 8 H20 L16 4 M21 16 H4 L8 20";
@@ -115,9 +116,10 @@ final class ControlCenter extends LinearLayout {
         Drawable icon=path==null?host.getDrawable(R.mipmap.astra_icon):SettingsSidebar.badge(host,dp(29),color,path);
         icon.setBounds(0,0,dp(29),dp(29));
         t.setCompoundDrawablesRelative(icon,null,null,null);t.setCompoundDrawablePadding(dp(9));
-        button(t,action,!BT.equals(path)&&!WIFI.equals(path),17);
+        button(t,action,!BT.equals(path)&&!WIFI.equals(path)&&!OUTPUT.equals(path),17);
         if(BT.equals(path))bluetoothTile=t;
         if(WIFI.equals(path))wifiTile=t;
+        if(OUTPUT.equals(path))outputTile=t;
         t.setPaddingRelative(dp(11),0,dp(6),0);
         pending.addView(t,cell(50));
         if(first==null)first=t;
@@ -129,41 +131,48 @@ final class ControlCenter extends LinearLayout {
     private BluetoothPane devices;
     private View bluetoothTile;
     boolean inBluetooth(){return devices!=null;}
-    private TextView wifiTile;
-    private LinearLayout networks;
+    private TextView wifiTile,outputTile;
+    private LinearLayout detailRows;
     private Runnable showNetworks;
     private boolean joining;
-    boolean inWifi(){return networks!=null;}
+    boolean inDetail(){return detailRows!=null;}
     void focusWifi(){wifiTile.requestFocus();}
-    LinearLayout networkPage(boolean join){
+    private boolean audioPage;
+    boolean inAudio(){return audioPage;}
+    void focusOutput(){if(outputTile!=null)outputTile.requestFocus();}
+    LinearLayout networkPage(boolean join){return detailPage(join,false);}
+    LinearLayout outputPage(){return detailPage(false,true);}
+    private LinearLayout detailPage(boolean join,boolean audio){
+        audioPage=audio;
         removeCallbacks(sync);
-        if(networks!=null)body.removeView(networks);
+        if(detailRows!=null)body.removeView(detailRows);
         joining=join;
-        ((TextView)header.getChildAt(0)).setText(join?"Join network":"Wi-Fi");
+        ((TextView)header.getChildAt(0)).setText(audio?"Audio output":join?"Join network":"Wi-Fi");
         for(int i=0;i<body.getChildCount();i++)body.getChildAt(i).setVisibility(GONE);
-        networks=new LinearLayout(host);
-        networks.setOrientation(VERTICAL);
-        body.addView(networks,-1,-2);
+        detailRows=new LinearLayout(host);
+        detailRows.setOrientation(VERTICAL);
+        body.addView(detailRows,-1,-2);
         TextView back=text("‹  "+(join?"Wi-Fi":"Control Center"),15);
-        button(back,this::wifiBack,false,14);
+        button(back,this::detailBack,false,14);
         back.setPaddingRelative(dp(14),0,0,0);
-        networks.addView(back,-1,dp(42));
+        detailRows.addView(back,-1,dp(42));
         ((ScrollView)body.getParent()).scrollTo(0,0);
-        return networks;
+        return detailRows;
     }
-    void wifiBack(){
+    void detailBack(){
         if(joining){showNetworks.run();return;}
-        body.removeView(networks);
-        networks=null;
+        body.removeView(detailRows);
+        detailRows=null;
         ((TextView)header.getChildAt(0)).setText("Control Center");
         for(int i=0;i<body.getChildCount();i++)body.getChildAt(i).setVisibility(VISIBLE);
-        focusWifi();
+        if(audioPage)focusOutput();else focusWifi();
+        audioPage=false;
         post(sync);
     }
-    void leaveWifi(){networks=null;popup.dismiss();}
-    void wifi(Runnable networks,Runnable settings){
-        showNetworks=networks;
-        tile("Wi-Fi",WIFI,0xff208aff,networks);
+    void leaveDetail(){detailRows=null;popup.dismiss();}
+    void wifi(Runnable detailRows,Runnable settings){
+        showNetworks=detailRows;
+        tile("Wi-Fi",WIFI,0xff208aff,detailRows);
         wifiTile.setSingleLine(false);
         wifiTile.setMaxLines(2);
         wifiTile.setOnLongClickListener(v->{popup.dismiss();settings.run();return true;});

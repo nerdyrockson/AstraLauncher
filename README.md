@@ -56,6 +56,10 @@ Continue Watching’s **Spotlight** layout puts the selected title beside wide a
 
 Wi-Fi has moved from Home to **Control Center → Wi-Fi**. Select the tile to see nearby networks and connection options. Hold OK for Android network settings. The tile shows your network name when Android allows it.
 
+For a previously joined network, choose **Saved networks** or **Use saved network**, then select the saved Wi-Fi name in Android settings. Android manages the password. For a new network, use the password field in Control Center.
+
+**Control Center → Audio output** lists enabled audio routes when Android exposes more than one. Otherwise it opens system sound settings where available. Devices with neither option hide the tile.
+
 On supported TVs, **Control Center → Inputs** opens the source picker for HDMI, AV or Live TV. The tile stays hidden when no sources are available.
 
 Open **Control Center → Bluetooth** to view paired devices. Allow Nearby devices when prompted, put the accessory in pairing mode and select **Search for accessories**. Select a result to request pairing. Android handles confirmation. If the device does not appear, use the Android TV pairing option where available.

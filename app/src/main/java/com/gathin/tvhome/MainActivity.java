@@ -3410,7 +3410,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             scans.addAll(wm.getScanResults());
         } catch(SecurityException e) { denied=true; }
         if(current!=null) addInputRow(rows,null,R.drawable.ic_wifi,current,
-                TvInputManager.INPUT_STATE_CONNECTED,()->{center.leaveWifi();wifiSettings();});
+                TvInputManager.INPUT_STATE_CONNECTED,()->{center.leaveDetail();wifiSettings();});
+        // Android owns the saved profiles. Let the system select one even if scan results are unavailable.
+        if(enabled)addInputRow(rows,null,R.drawable.ic_wifi,"Saved networks",-1,
+                ()->{center.leaveDetail();wifiSettings();});
         scans.sort((a,b)->Integer.compare(b.level,a.level));
         java.util.Set<String> seen=new java.util.HashSet<>();
         for(android.net.wifi.ScanResult ap:scans) {
@@ -3424,16 +3427,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             detail.setText((secure?"Secured":"Open")+"  ·  "+(ap.level>=-60?"Strong":ap.level>=-75?"Fair":"Weak"));
             if(seen.size()==5)break;
         }
-        if(seen.isEmpty()) addInputRow(rows,null,R.drawable.ic_wifi,!enabled?"Turn on Wi-Fi":denied?"Location access needed":"Search for networks",-1,()->{center.leaveWifi();wifiSettings();});
-        addInputRow(rows,null,R.drawable.ic_settings,"All networks & settings",-1,()->{center.leaveWifi();wifiSettings();});
-        if(!vpnPill && vpnAppIntent()!=null) addInputRow(rows,null,R.drawable.ic_settings,"VPN",-1,()->{center.leaveWifi();openNetworkPill();});
+        if(seen.isEmpty()) addInputRow(rows,null,R.drawable.ic_wifi,!enabled?"Turn on Wi-Fi":denied?"Location access needed":"Search for networks",-1,()->{center.leaveDetail();wifiSettings();});
+        addInputRow(rows,null,R.drawable.ic_settings,"All networks & settings",-1,()->{center.leaveDetail();wifiSettings();});
+        if(!vpnPill && vpnAppIntent()!=null) addInputRow(rows,null,R.drawable.ic_settings,"VPN",-1,()->{center.leaveDetail();openNetworkPill();});
         rows.getChildAt(1).requestFocus();
     }
 
     private void joinWifi(android.net.wifi.ScanResult ap,boolean secure,ControlCenter center,PopupWindow popup) {
         String caps=ap.capabilities;
         if(android.os.Build.VERSION.SDK_INT<30 || (secure && !caps.contains("PSK") && !caps.contains("SAE"))) {
-            center.leaveWifi();wifiSettings();
+            center.leaveDetail();wifiSettings();
             return;
         }
         LinearLayout rows=center.networkPage(true);
@@ -3444,6 +3447,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         title.setTextSize(17);
         title.setPadding((int)(12*density),(int)(8*density),0,(int)(8*density));
         rows.addView(title);
+        View saved=addInputRow(rows,null,R.drawable.ic_wifi,"Use saved network",-1,()->{
+            center.leaveDetail();
+            wifiSettings();
+            Toast.makeText(this,"Select "+ap.SSID+" in Network & Internet",Toast.LENGTH_LONG).show();
+        });
         android.widget.EditText password=new android.widget.EditText(this);
         if(secure) {
             password.setHint("Wi-Fi password");
@@ -3471,20 +3479,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 list.add(builder.build());
                 Intent request=new Intent(Settings.ACTION_WIFI_ADD_NETWORKS).setPackage("com.android.tv.settings")
                     .putParcelableArrayListExtra(Settings.EXTRA_WIFI_NETWORK_LIST,list);
-                center.leaveWifi();
+                center.leaveDetail();
                 startActivityForResult(request,7331);
             } catch(IllegalArgumentException e) {
                 password.setError("Check the Wi-Fi password");
                 password.requestFocus();
             } catch(ActivityNotFoundException | SecurityException e) { wifiSettings(); }
         });
-        addInputRow(rows,null,R.drawable.ic_settings,"Use Wi-Fi settings",-1,()->{center.leaveWifi();wifiSettings();});
         password.setOnEditorActionListener((v,action,event)->{
             if(action!=android.view.inputmethod.EditorInfo.IME_ACTION_DONE)return false;
             connect.requestFocus();
             return false;
         });
-        (secure?password:connect).requestFocus();
+        saved.requestFocus();
     }
  
     private void openNetworkPill() {
@@ -4060,6 +4067,47 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         },250);
     }
 
+    private List<android.media.MediaRouter.RouteInfo> audioRoutes(){
+        List<android.media.MediaRouter.RouteInfo> routes=new ArrayList<>();
+        android.media.MediaRouter router=getSystemService(android.media.MediaRouter.class);
+        if(router!=null)for(int i=0;i<router.getRouteCount();i++){
+            android.media.MediaRouter.RouteInfo route=router.getRouteAt(i);
+            if(route.isEnabled() && (route.getSupportedTypes() & android.media.MediaRouter.ROUTE_TYPE_LIVE_AUDIO)!=0)
+                routes.add(route);
+        }
+        return routes;
+    }
+
+    private void chooseOutput(ControlCenter panel,Intent settings){
+        List<android.media.MediaRouter.RouteInfo> routes=audioRoutes();
+        if(routes.size()<2){
+            panel.leaveDetail();
+            if(settings!=null)open(settings);
+            else Toast.makeText(this,R.string.not_available,Toast.LENGTH_SHORT).show();
+            return;
+        }
+        LinearLayout rows=panel.outputPage();
+        android.media.MediaRouter.RouteInfo selected=getSystemService(android.media.MediaRouter.class)
+                .getSelectedRoute(android.media.MediaRouter.ROUTE_TYPE_LIVE_AUDIO);
+        for(android.media.MediaRouter.RouteInfo route:routes){
+            View row=addInputRow(rows,null,android.R.drawable.ic_lock_silent_mode_off,
+                    route.getName().toString(),route==selected?TvInputManager.INPUT_STATE_CONNECTED:-1,()->{
+                try{
+                    if(!audioRoutes().contains(route))throw new IllegalStateException();
+                    getSystemService(android.media.MediaRouter.class).selectRoute(
+                            android.media.MediaRouter.ROUTE_TYPE_LIVE_AUDIO,route);
+                    panel.detailBack();
+                }catch(RuntimeException unavailable){
+                    Toast.makeText(this,R.string.not_available,Toast.LENGTH_SHORT).show();
+                }
+            });
+            if(route==selected)row.requestFocus();
+        }
+        if(settings!=null)addInputRow(rows,null,R.drawable.ic_settings,"Sound settings",-1,
+                ()->{panel.leaveDetail();open(settings);});
+        if(!rows.hasFocus())rows.getChildAt(1).requestFocus();
+    }
+
     private void showSettingsMenu(boolean reopenBluetooth) {
         ControlCenter panel=new ControlCenter(this,dashboard.media,advancedEffects && !reducedMotion);
         FrameLayout shade=new FrameLayout(this);
@@ -4078,11 +4126,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         panel.attach(popup);
         popup.setOnDismissListener(()->{
             if(openPopup==popup)openPopup=null;
-            if(resumed && panel.inWifi())root.post(()->{
+            if(resumed && panel.inDetail())root.post(()->{
                 if(resumed && openPopup==null && !isFinishing()){
                     showSettingsMenu();
                     ControlCenter restored=networkPanel.get();
-                    if(restored!=null)restored.focusWifi();
+                    if(restored!=null){if(panel.inAudio())restored.focusOutput();else restored.focusWifi();}
                 }
             });
             if(resumed && panel.inBluetooth())root.post(()->{
@@ -4102,8 +4150,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         updateWifiLabel();
         panel.bluetooth();
         panel.player();
-        if(hasInputSources())panel.full(getString(R.string.inputs),ControlCenter.INPUT,0xff5682cc,
-                ()->root.post(()->showInputs(true)));
+        // A generic Settings fallback does not imply audio routing support.
+        Intent audio=new Intent(Settings.ACTION_SOUND_SETTINGS);
+        boolean soundSettings=audio.resolveActivity(getPackageManager())!=null;
+        boolean output=soundSettings || audioRoutes().size()>1;
+        Runnable pickOutput=()->chooseOutput(panel,soundSettings?audio:null);
+        boolean inputs=hasInputSources();
+        Runnable pickInput=()->root.post(()->showInputs(true));
+        if(inputs && output){
+            panel.tile(getString(R.string.inputs),ControlCenter.INPUT,0xff5682cc,pickInput);
+            panel.tile("Audio output",ControlCenter.OUTPUT,0xff3976df,pickOutput);
+        }else if(inputs){
+            panel.full(getString(R.string.inputs),ControlCenter.INPUT,0xff5682cc,pickInput);
+        }else if(output){
+            panel.full("Audio output",ControlCenter.OUTPUT,0xff3976df,pickOutput);
+        }
         panel.tile("Screensaver",ControlCenter.MOON,0xff946bfa,showIdleClock);
         panel.tile("Apps",ControlCenter.APPS,0xff22b196,()->open(systemIntent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)));
         if(dockRow)panel.tile(getString(R.string.dock_edit),ControlCenter.DOCK,0xfffc8b3d,this::startDockEdit);
