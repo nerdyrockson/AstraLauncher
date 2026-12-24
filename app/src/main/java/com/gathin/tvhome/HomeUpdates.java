@@ -116,7 +116,7 @@ final class HomeUpdates {
         dot.setBounds(x - r, r, x + r, 3 * r);
         gear.getOverlay().add(dot);
         if (!version.equals(p.getString("announced", ""))) {
-            Toast.makeText(home, "Astra v" + version + " is available. Open Settings to update.",
+            Toast.makeText(home, "Astra v" + version + " is available. Open Control Center to update.",
                     Toast.LENGTH_LONG).show();
             p.edit().putString("announced", version).apply();
         }

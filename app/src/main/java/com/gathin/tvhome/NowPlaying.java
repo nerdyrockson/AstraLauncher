@@ -175,6 +175,10 @@ final class NowPlaying {
             describe();
             return true;
         }
+        transport(button);
+        return true;
+    }
+    void transport(int button){
         int code=button==0?KeyEvent.KEYCODE_MEDIA_PREVIOUS:button==2?KeyEvent.KEYCODE_MEDIA_NEXT:KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
         if(current!=null){
             MediaController.TransportControls controls=current.getTransportControls();
@@ -186,7 +190,7 @@ final class NowPlaying {
             audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,code));
             audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,code));
         }
-        return true;
+
     }
     private final Paint wavePaint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path wavePath=new Path();

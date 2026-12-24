@@ -955,7 +955,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             ((TextView) btnSettings).setText(R.string.settings);
             ((TextView) btnSettings).setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_settings, 0, 0, 0);
             if (!iconOnlyButtons) makeIconOnly((TextView) btnSettings);
-            btnSettings.setOnClickListener(v -> showTopMenu());
+            btnSettings.setOnClickListener(v -> showSettingsMenu());
             // The lone gear sits at the header's middle, not on its bottom line like the row of pills.
             LinearLayout topButtons = findViewById(R.id.topButtons);
             RelativeLayout.LayoutParams tlp = (RelativeLayout.LayoutParams) topButtons.getLayoutParams();
@@ -1000,8 +1000,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         };
         btnInputs.setOnKeyListener(pillKeys);
         btnWifi.setOnKeyListener(pillKeys);
-        WidgetIcons.pill((TextView)btnSettings,launcherSettingsButton && !topMenu ?
-                R.drawable.ic_home_settings_pill : R.drawable.ic_settings,null);
+        makeIconOnly((TextView)btnSettings);
+        btnSettings.setContentDescription("Control Center");
+        WidgetIcons.pill((TextView)btnSettings,R.drawable.ic_control_center,null);
         View weather = findViewById(R.id.btnWeather);
         if (weather != null) weather.setOnKeyListener(pillKeys);
         // Secondary status pills recede until focused, leaving the artwork prominent.
@@ -4047,68 +4048,62 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     // ---- launcher settings and module cards -------------------------------------------------------
 
-    /** top_menu: the gear's dropdown, standing in for the Inputs, Wi-Fi and Settings pills. */
-    private void showTopMenu() {
-        View anchor = findViewById(R.id.btnSettings);
-        View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
-        LinearLayout rows = panel.findViewById(R.id.rows);
-        PopupWindow popup = glassPopup(panel, (int) (220 * density));
-        // Inputs opens its own list once this one has closed.
-        if (showInputsMenuRow) addInputRow(rows, popup, R.drawable.ic_input, getString(R.string.inputs), -1, () -> root.post(this::showInputs));
-        addInputRow(rows, popup, R.drawable.ic_wifi, getString(R.string.quick_network), -1, this::openNetworkPill);
-        CharSequence network = wifiIconOnly ? btnWifi.getContentDescription() : btnWifi.getText();
-        if (!TextUtils.isEmpty(network)) {
-            TextView status = rows.getChildAt(rows.getChildCount() - 1).findViewById(R.id.status);
-            status.setText(network);
-            status.setVisibility(View.VISIBLE);
-        }
-        addInputRow(rows, popup, R.drawable.ic_swap_vert, getString(R.string.reorder), -1, this::toggleReorder);
-        addInputRow(rows, popup, R.drawable.ic_home_settings_pill, getString(R.string.launcher_settings), -1,
-                () -> startActivityForResult(new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));
-        addInputRow(rows, popup, R.drawable.ic_settings, getString(R.string.system_settings), -1,
-                () -> open(systemIntent(Settings.ACTION_SETTINGS)));
-        panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        popup.setWidth(Math.max((int) (220 * density), Math.min(panel.getMeasuredWidth(), (int) (360 * density))));
-        dropIn(popup, panel, anchor, getResources().getBoolean(R.bool.rtl_menu_bar) ? Gravity.START : Gravity.END);
-        rows.getChildAt(0).requestFocus();
-    }
-
     private final HomeUpdates updates = new HomeUpdates(this);
 
-    private void showSettingsMenu() {
-        View anchor = findViewById(R.id.btnSettings);
-        View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
-        LinearLayout rows = panel.findViewById(R.id.rows);
-        PopupWindow popup = glassPopup(panel, (int) (200 * density));
-        if (updates.available != null) {
-            addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
-                    new Intent(this, LauncherSettingsActivity.class).putExtra(HomeUpdates.REVIEW, true),
-                    LAUNCHER_SETTINGS_REQUEST));
-            ((TextView) rows.getChildAt(0).findViewById(R.id.title)).setText("Update to v" + updates.available);
-        }
-        addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
-                new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));
-        addSettingsMenuRow(rows, popup, R.string.system_settings, () -> open(systemIntent(Settings.ACTION_SETTINGS)));
-        // Firmware that ships its own settings app next to the AOSP one (Xiaomi China is one): the
-        // vendor app holds pages the AOSP settings has no row for, such as Account & Security with
-        // the ADB switch. Offered here only while one of them is installed.
-        if (SystemSettings.vendorIntent(this) != null) {
-            addSettingsMenuRow(rows, popup, R.string.native_settings, () -> {
-                Intent vendor = SystemSettings.vendorIntent(this);
-                if (vendor != null) open(vendor);
-            });
-        }
+    private void showSettingsMenu() { showSettingsMenu(false); }
 
-        if (dockRow) addSettingsMenuRow(rows, popup, R.string.dock_edit, this::startDockEdit);
-        addSettingsMenuRow(rows, popup, R.string.reorder, this::toggleReorder);
-        // A launcher may not restart the TV itself; the Home key helper can open the system power menu instead.
-        if (HomeKeyService.canOpenPowerMenu()) addSettingsMenuRow(rows, popup, R.string.power_menu, HomeKeyService::openPowerMenu);
-        panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        popup.setWidth(Math.max((int) (200 * density), panel.getMeasuredWidth()));
-        // Hebrew puts Settings at the left of the header: grow the menu inward from it.
-        dropIn(popup, panel, anchor, getResources().getBoolean(R.bool.rtl_menu_bar)
-                ? Gravity.START : Gravity.END);
-        rows.getChildAt(0).requestFocus();
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
+        super.onRequestPermissionsResult(code,permissions,results);
+        if(code==BluetoothPane.ACCESS)root.postDelayed(()->{
+            if(resumed && openPopup==null && !isFinishing() && !isDestroyed())showSettingsMenu(true);
+        },250);
+    }
+
+    private void showSettingsMenu(boolean reopenBluetooth) {
+        ControlCenter panel=new ControlCenter(this,dashboard.media,advancedEffects && !reducedMotion);
+        FrameLayout shade=new FrameLayout(this);
+        shade.setBackgroundColor(0x70010915);
+        PopupWindow popup=glassPopup(shade,ViewGroup.LayoutParams.MATCH_PARENT);
+        popup.setHeight(ViewGroup.LayoutParams.MATCH_PARENT);
+        shade.setOnClickListener(v->popup.dismiss());
+        shade.setFocusable(false);
+        panel.setClickable(true);
+        int edge=getResources().getBoolean(R.bool.rtl_menu_bar)?Gravity.LEFT:Gravity.RIGHT;
+        FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(
+                Math.min(Math.round(412*density),root.getWidth()-Math.round(60*density)),
+                ViewGroup.LayoutParams.WRAP_CONTENT,Gravity.TOP|edge);
+        lp.setMargins(Math.round(30*density),Math.round(28*density),Math.round(30*density),0);
+        shade.addView(panel,lp);
+        panel.attach(popup);
+        popup.setOnDismissListener(()->{
+            if(openPopup==popup)openPopup=null;
+            if(resumed && panel.inBluetooth())root.post(()->{
+                if(resumed && openPopup==null && !isFinishing())showSettingsMenu();
+            });
+        });
+        if(HomeKeyService.canOpenPowerMenu())panel.power(HomeKeyService::openPowerMenu);
+        if(updates.available!=null)panel.full("Update to v"+updates.available,ControlCenter.HOME,0xff427dfa,
+                ()->startActivityForResult(new Intent(this,LauncherSettingsActivity.class)
+                        .putExtra(HomeUpdates.REVIEW,true),LAUNCHER_SETTINGS_REQUEST));
+        panel.tile(getString(R.string.launcher_settings),null,0,()->startActivityForResult(
+                new Intent(this,LauncherSettingsActivity.class),LAUNCHER_SETTINGS_REQUEST));
+        panel.tile(getString(R.string.system_settings),ControlCenter.SLIDERS,0xff8591a9,
+                ()->open(systemIntent(Settings.ACTION_SETTINGS)));
+        panel.tile("Wi-Fi",ControlCenter.WIFI,0xff208aff,()->{
+            if(btnWifi.isShown())root.post(this::showWifiMenu);
+            else openNetworkPill();
+        });
+        panel.bluetooth();
+        panel.player();
+        panel.tile("Screensaver",ControlCenter.MOON,0xff946bfa,showIdleClock);
+        panel.tile("Apps",ControlCenter.APPS,0xff22b196,()->open(systemIntent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)));
+        if(dockRow)panel.tile(getString(R.string.dock_edit),ControlCenter.DOCK,0xfffc8b3d,this::startDockEdit);
+        panel.tile(getString(R.string.reorder),ControlCenter.ORDER,0xffea598c,this::toggleReorder);
+        if(topMenu && showInputsMenuRow)panel.tile(getString(R.string.inputs),ControlCenter.DOCK,0xff5682cc,()->root.post(this::showInputs));
+        Intent vendor=SystemSettings.vendorIntent(this);
+        if(vendor!=null)panel.tile(getString(R.string.native_settings),ControlCenter.SLIDERS,0xff7488aa,()->open(vendor));
+        panel.show(root,getResources().getBoolean(R.bool.rtl_menu_bar),animations,reducedMotion);
+        if(reopenBluetooth)panel.openBluetooth();
     }
 
     /** A tile configured with launch_actions "input:<id>" (config.xml): switch to that TV input directly,

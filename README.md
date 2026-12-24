@@ -36,19 +36,23 @@ On first launch, set a greeting, choose a weather city, preview wallpapers, glas
 
 In the setup wizard, press Left from the current setting to browse all seven steps. Use Up and Down to select a step, then Right or OK to edit it. Press Down from the setting to reach Continue.
 
-To repeat setup, open **Settings → Launcher settings → System → Setup wizard**.
+To repeat setup, open **Control Center → Launcher settings → System → Setup wizard**.
 
 ## Updating Astra
 
 Install the signed GitHub APK for v3.9.13 or later once. Open **Launcher settings → System → Check for updates** to check the latest stable GitHub release. Select **Download**, allow installs from Astra if prompted, then confirm the update in Android. If your TV blocks installation, use the ADB instructions on the release page.
 
-Starting with v3.9.14, enable **Launcher settings → System → Daily update checks** to check GitHub while Home is active. A new release shows a one-time notice and a red badge on Settings. Open the Settings pill and choose **Update to v…** to review it. Downloads and installation still require confirmation.
+Starting with v3.9.14, enable **Launcher settings → System → Daily update checks** to check GitHub while Home is active. A new release shows a one-time notice and a red badge on Control Center. Open Control Center and choose **Update to v…** to review it. Downloads and installation still require confirmation.
 
 Updates require the same package and signing key. Debug builds cannot switch to the GitHub key in place. Uninstalling clears launcher data. Keep a working fallback Home app.
 
 For maintainers, publish a stable vMAJOR.MINOR.PATCH tag with a higher Android version code and a signed AstraLauncher-MAJOR.MINOR.PATCH.apk asset. The updater checks the GitHub SHA-256 digest and the original Astra signing certificate.
 
 ## Using Astra
+
+Select the two sliders at the top right of Home to open **Control Center**. Use the remote to reach Launcher settings, System settings, Wi-Fi, media playback, screensaver and app shortcuts. Press Back to close the panel. Power controls depend on the TV.
+
+Open **Control Center → Bluetooth** to view paired devices. Allow Nearby devices when prompted, put the accessory in pairing mode and select **Search for accessories**. Select a result to request pairing. Android handles confirmation. If the device does not appear, use the Android TV pairing option where available.
 
 Christmas pine is the default wallpaper. Select **Launcher settings → Appearance → Wallpaper** to choose another background.
 
