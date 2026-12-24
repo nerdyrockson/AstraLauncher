@@ -52,6 +52,12 @@ For maintainers, publish a stable vMAJOR.MINOR.PATCH tag with a higher Android v
 
 Select the two sliders at the top right of Home to open **Control Center**. Use the remote to reach Launcher settings, System settings, Wi-Fi, media playback, screensaver and app shortcuts. Press Back to close the panel. Power controls depend on the TV.
 
+Continue Watching’s **Spotlight** layout puts the selected title beside wide artwork and previews the next items. Use Left and Right to browse and OK to resume. Choose **Split** in Launcher settings for the previous two-column layout.
+
+Wi-Fi has moved from Home to **Control Center → Wi-Fi**. Select the tile to see nearby networks and connection options. Hold OK for Android network settings. The tile shows your network name when Android allows it.
+
+On supported TVs, **Control Center → Inputs** opens the source picker for HDMI, AV or Live TV. The tile stays hidden when no sources are available.
+
 Open **Control Center → Bluetooth** to view paired devices. Allow Nearby devices when prompted, put the accessory in pairing mode and select **Search for accessories**. Select a result to request pairing. Android handles confirmation. If the device does not appear, use the Android TV pairing option where available.
 
 Christmas pine is the default wallpaper. Select **Launcher settings → Appearance → Wallpaper** to choose another background.

@@ -200,6 +200,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** config show_inputs_pill: false keeps the Inputs pill hidden even when the TV has inputs. */
     private boolean showInputsPill = true;
     private TextView btnWifi;
+    private java.lang.ref.WeakReference<ControlCenter> networkPanel = new java.lang.ref.WeakReference<>(null);
     /** The network pill's icon as last set, so a refresh that changes nothing does not lay the top bar out again. */
     private int wifiIcon;
     /** The pills have been filled in once; later resumes refresh them after the first frame. */
@@ -910,12 +911,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnInputs = findViewById(R.id.btnInputs);
         View btnSettings = findViewById(R.id.btnSettings);
         btnInputs.setOnClickListener(v -> showInputs());
-        btnWifi.setOnClickListener(v -> showWifiMenu());
+        btnWifi.setVisibility(View.GONE);
         btnVpn.setOnClickListener(v -> openVpnPill());
-        btnWifi.setOnLongClickListener(v -> {
-            open(systemIntent(Settings.ACTION_WIFI_SETTINGS));
-            return true;
-        });
         launcherSettingsButton = cfg.launcherSettingsButton;
         if (launcherSettingsButton) {
             ((TextView) btnSettings).setText(R.string.launcher_settings);
@@ -925,9 +922,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnReorder = findViewById(R.id.btnReorder);
         btnReorder.setOnClickListener(v -> toggleReorder());
         btnReorder.setVisibility(cfg.reorderButton ? View.VISIBLE : View.GONE);
-        if (!cfg.showNetworkPill) btnWifi.setVisibility(View.GONE);
         showInputsPill = cfg.showInputsPill;
-        showInputsMenuRow = cfg.showInputsPill;
         btnLibraryTop = findViewById(R.id.btnLibraryTop);
         btnLibraryTop.setOnClickListener(v -> {
             onLibraryRequested();
@@ -3204,6 +3199,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // With a VPN app configured, a VPN that is down matters too: show a red "VPN off" capsule then.
         boolean vpnDown = !vpn && online && !vpnApp.isEmpty();
         if (vpnPill) updateVpnPill(vpn);
+        ControlCenter center = networkPanel.get();
+        if (center != null) {
+            String status = text;
+            if (!vpnPill && (vpn || vpnDown)) status += " · " + getString(vpn ? R.string.vpn : R.string.vpn_off);
+            center.networkStatus(status, !online ? 0xffdc5151 : !validated ? 0xffec922b : 0xff208aff);
+        }
         if ((vpn || vpnDown) && !vpnPill) {
             // Network name, then the green lock-and-VPN (or red "VPN off") capsule drawn in place of the word.
             String badge = getString(vpn ? R.string.vpn : R.string.vpn_off);
@@ -3258,8 +3259,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean iconOnlyButtons;
     /** config.xml top_menu: Inputs, Wi-Fi and Settings folded into one gear. */
     private boolean topMenu;
-    /** show_inputs_pill as configured: top_menu clears showInputsPill, so its Inputs row reads this. */
-    private boolean showInputsMenuRow = true;
     private boolean launcherSettingsButton;
     /** icon_only_buttons without wifi_label_width: the Wi-Fi pill shows no network name. */
     private boolean wifiIconOnly;
@@ -3393,10 +3392,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      */
     private void wifiSettings() { open(systemIntent(Settings.ACTION_WIFI_SETTINGS)); }
 
-    private void showWifiMenu() {
-        View panel=getLayoutInflater().inflate(R.layout.popup_inputs,root,false);
-        LinearLayout rows=panel.findViewById(R.id.rows);
-        PopupWindow popup=glassPopup(panel,(int)(316*density));
+    private void showWifiMenu(ControlCenter center,PopupWindow popup) {
+        LinearLayout rows=center.networkPage(false);
         WifiManager wm=(WifiManager)getApplicationContext().getSystemService(WIFI_SERVICE);
         String current=null;
         java.util.List<android.net.wifi.ScanResult> scans=new java.util.ArrayList<>();
@@ -3412,36 +3409,34 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
             scans.addAll(wm.getScanResults());
         } catch(SecurityException e) { denied=true; }
-        if(current!=null) addInputRow(rows,popup,R.drawable.ic_wifi,current,
-                TvInputManager.INPUT_STATE_CONNECTED,this::wifiSettings);
+        if(current!=null) addInputRow(rows,null,R.drawable.ic_wifi,current,
+                TvInputManager.INPUT_STATE_CONNECTED,()->{center.leaveWifi();wifiSettings();});
         scans.sort((a,b)->Integer.compare(b.level,a.level));
         java.util.Set<String> seen=new java.util.HashSet<>();
         for(android.net.wifi.ScanResult ap:scans) {
             if(TextUtils.isEmpty(ap.SSID)||ap.SSID.equals(current)||!seen.add(ap.SSID))continue;
             String caps=ap.capabilities;
             boolean secure=caps.contains("WPA")||caps.contains("WEP")||caps.contains("SAE")||caps.contains("EAP")||caps.contains("RSN")||caps.contains("WAPI")||caps.contains("OWE");
-            View row=addInputRow(rows,popup,R.drawable.ic_wifi,ap.SSID,-1,()->joinWifi(ap,secure));
+            View row=addInputRow(rows,null,R.drawable.ic_wifi,ap.SSID,-1,()->{});
+            row.setOnClickListener(v->joinWifi(ap,secure,center,popup));
             TextView detail=row.findViewById(R.id.status);
             detail.setVisibility(View.VISIBLE);
             detail.setText((secure?"Secured":"Open")+"  ·  "+(ap.level>=-60?"Strong":ap.level>=-75?"Fair":"Weak"));
             if(seen.size()==5)break;
         }
-        if(seen.isEmpty()) addInputRow(rows,popup,R.drawable.ic_wifi,!enabled?"Turn on Wi-Fi":denied?"Location access needed":"Search for networks",-1,this::wifiSettings);
-        addInputRow(rows,popup,R.drawable.ic_settings,"All networks & settings",-1,this::wifiSettings);
-        if(!vpnPill && vpnAppIntent()!=null) addInputRow(rows,popup,R.drawable.ic_settings,"VPN",-1,this::openNetworkPill);
-        dropIn(popup,panel,btnWifi,Gravity.END);
-        rows.getChildAt(current!=null && !seen.isEmpty()?1:0).requestFocus();
+        if(seen.isEmpty()) addInputRow(rows,null,R.drawable.ic_wifi,!enabled?"Turn on Wi-Fi":denied?"Location access needed":"Search for networks",-1,()->{center.leaveWifi();wifiSettings();});
+        addInputRow(rows,null,R.drawable.ic_settings,"All networks & settings",-1,()->{center.leaveWifi();wifiSettings();});
+        if(!vpnPill && vpnAppIntent()!=null) addInputRow(rows,null,R.drawable.ic_settings,"VPN",-1,()->{center.leaveWifi();openNetworkPill();});
+        rows.getChildAt(1).requestFocus();
     }
 
-    private void joinWifi(android.net.wifi.ScanResult ap,boolean secure) {
+    private void joinWifi(android.net.wifi.ScanResult ap,boolean secure,ControlCenter center,PopupWindow popup) {
         String caps=ap.capabilities;
         if(android.os.Build.VERSION.SDK_INT<30 || (secure && !caps.contains("PSK") && !caps.contains("SAE"))) {
-            wifiSettings();
+            center.leaveWifi();wifiSettings();
             return;
         }
-        View panel=getLayoutInflater().inflate(R.layout.popup_inputs,root,false);
-        LinearLayout rows=panel.findViewById(R.id.rows);
-        PopupWindow popup=glassPopup(panel,(int)(316*density));
+        LinearLayout rows=center.networkPage(true);
         TextView title=new TextView(this);
         title.setText(ap.SSID);
         title.setSingleLine(true);
@@ -3461,7 +3456,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             rows.addView(password);
             popup.setInputMethodMode(PopupWindow.INPUT_METHOD_NEEDED);
         }
-        View connect=addInputRow(rows,popup,R.drawable.ic_wifi,secure?"Connect":"Join open network",-1,()->{});
+        View connect=addInputRow(rows,null,R.drawable.ic_wifi,secure?"Connect":"Join open network",-1,()->{});
         connect.setOnClickListener(v->{
             try {
                 android.net.wifi.WifiNetworkSuggestion.Builder builder=new android.net.wifi.WifiNetworkSuggestion.Builder().setSsid(ap.SSID);
@@ -3476,20 +3471,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 list.add(builder.build());
                 Intent request=new Intent(Settings.ACTION_WIFI_ADD_NETWORKS).setPackage("com.android.tv.settings")
                     .putParcelableArrayListExtra(Settings.EXTRA_WIFI_NETWORK_LIST,list);
-                popup.dismiss();
+                center.leaveWifi();
                 startActivityForResult(request,7331);
             } catch(IllegalArgumentException e) {
                 password.setError("Check the Wi-Fi password");
                 password.requestFocus();
             } catch(ActivityNotFoundException | SecurityException e) { wifiSettings(); }
         });
-        addInputRow(rows,popup,R.drawable.ic_settings,"Use Wi-Fi settings",-1,this::wifiSettings);
+        addInputRow(rows,null,R.drawable.ic_settings,"Use Wi-Fi settings",-1,()->{center.leaveWifi();wifiSettings();});
         password.setOnEditorActionListener((v,action,event)->{
             if(action!=android.view.inputmethod.EditorInfo.IME_ACTION_DONE)return false;
             connect.requestFocus();
             return false;
         });
-        dropIn(popup,panel,btnWifi,Gravity.END);
         (secure?password:connect).requestFocus();
     }
  
@@ -3564,10 +3558,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** Hides the Inputs pill when it would have nothing to list: streaming boxes have no HDMI-in, AV or tuner. */
     private void updateInputsButton() {
-        if (!showInputsPill) {
-            btnInputs.setVisibility(View.GONE);
-            return;
+        btnInputs.setVisibility(showInputsPill && hasInputSources() ? View.VISIBLE : View.GONE);
+    }
+
+    private boolean hasInputSources() {
+        try {
+            return detectInputSources();
+        } catch (RuntimeException unavailable) {
+            return false;
         }
+    }
+
+    private boolean detectInputSources() {
         boolean any = liveTvIntent() != null || !sourcePanelService.isEmpty()
                 || (coocaaSources && !CoocaaSources.list(this).isEmpty());
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
@@ -3580,7 +3582,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 }
             }
         }
-        btnInputs.setVisibility(any ? View.VISIBLE : View.GONE);
+        return any;
     }
 
     /** boot_to_live_tv, or the Open on start app: the first time Home comes up after the TV starts, open that app
@@ -3761,7 +3763,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     /** Dropdown menu under the Inputs pill: HDMI ports (with connection state), AV and Live TV. */
-    private void showInputs() {
+    private void showInputs() { showInputs(false); }
+
+    private void showInputs(boolean fromControlCenter) {
         // A configured source panel and no Live TV row to offer next to it: the panel is the whole menu.
         // The BYINTEK U4 needs this, as its TvInputManager lists three HDMI ports and an AV input it doesn't have.
         List<CoocaaSources.Source> coocaa = coocaaSources ? CoocaaSources.list(this) : Collections.emptyList();
@@ -3769,10 +3773,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             openSourcePanel();
             return;
         }
-        // top_menu: the pill is gone, so the list hangs under the gear, growing inward from the right.
-        // Read the switch, not the pill: show_inputs_pill=false hides the pill too, and there the list
-        // keeps its usual place.
-        boolean underGear = topMenu;
+        boolean underGear = fromControlCenter || topMenu || !btnInputs.isShown();
         View anchor = findViewById(underGear ? R.id.btnSettings : R.id.btnInputs);
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
@@ -4039,7 +4040,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             dot.setVisibility(View.GONE);
         }
         row.setOnClickListener(v -> {
-            popup.dismiss();
+            if(popup!=null)popup.dismiss();
             action.run();
         });
         rows.addView(row);
@@ -4077,6 +4078,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         panel.attach(popup);
         popup.setOnDismissListener(()->{
             if(openPopup==popup)openPopup=null;
+            if(resumed && panel.inWifi())root.post(()->{
+                if(resumed && openPopup==null && !isFinishing()){
+                    showSettingsMenu();
+                    ControlCenter restored=networkPanel.get();
+                    if(restored!=null)restored.focusWifi();
+                }
+            });
             if(resumed && panel.inBluetooth())root.post(()->{
                 if(resumed && openPopup==null && !isFinishing())showSettingsMenu();
             });
@@ -4089,17 +4097,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 new Intent(this,LauncherSettingsActivity.class),LAUNCHER_SETTINGS_REQUEST));
         panel.tile(getString(R.string.system_settings),ControlCenter.SLIDERS,0xff8591a9,
                 ()->open(systemIntent(Settings.ACTION_SETTINGS)));
-        panel.tile("Wi-Fi",ControlCenter.WIFI,0xff208aff,()->{
-            if(btnWifi.isShown())root.post(this::showWifiMenu);
-            else openNetworkPill();
-        });
+        panel.wifi(()->showWifiMenu(panel,popup), this::wifiSettings);
+        networkPanel = new java.lang.ref.WeakReference<>(panel);
+        updateWifiLabel();
         panel.bluetooth();
         panel.player();
+        if(hasInputSources())panel.full(getString(R.string.inputs),ControlCenter.INPUT,0xff5682cc,
+                ()->root.post(()->showInputs(true)));
         panel.tile("Screensaver",ControlCenter.MOON,0xff946bfa,showIdleClock);
         panel.tile("Apps",ControlCenter.APPS,0xff22b196,()->open(systemIntent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)));
         if(dockRow)panel.tile(getString(R.string.dock_edit),ControlCenter.DOCK,0xfffc8b3d,this::startDockEdit);
         panel.tile(getString(R.string.reorder),ControlCenter.ORDER,0xffea598c,this::toggleReorder);
-        if(topMenu && showInputsMenuRow)panel.tile(getString(R.string.inputs),ControlCenter.DOCK,0xff5682cc,()->root.post(this::showInputs));
         Intent vendor=SystemSettings.vendorIntent(this);
         if(vendor!=null)panel.tile(getString(R.string.native_settings),ControlCenter.SLIDERS,0xff7488aa,()->open(vendor));
         panel.show(root,getResources().getBoolean(R.bool.rtl_menu_bar),animations,reducedMotion);

@@ -12,6 +12,7 @@ final class ControlCenter extends LinearLayout {
     static final String WIFI="M2 9 Q12 0 22 9 M5 12 Q12 6 19 12 M8 15 Q12 12 16 15 M11.5 18 H12.5";
     static final String BT="M6 6 L18 16 L12 21 V3 L18 8 L6 18";
     static final String APPS="M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H20 V20 H14 Z";
+    static final String INPUT="M3 6 H21 V14 L17 19 H7 L3 14 Z M7 10 H17 M9 10 V13 M12 10 V13 M15 10 V13";
     static final String DOCK="M2 6 H22 V18 H2 Z M7 11 V14 M12 11 V14 M17 11 V14";
     static final String ORDER="M3 8 H20 L16 4 M21 16 H4 L8 20";
     static final String MOON="M20 15 A9 9 0 0 1 9 3 A9 9 0 1 0 20 15 Z";
@@ -114,8 +115,9 @@ final class ControlCenter extends LinearLayout {
         Drawable icon=path==null?host.getDrawable(R.mipmap.astra_icon):SettingsSidebar.badge(host,dp(29),color,path);
         icon.setBounds(0,0,dp(29),dp(29));
         t.setCompoundDrawablesRelative(icon,null,null,null);t.setCompoundDrawablePadding(dp(9));
-        button(t,action,!BT.equals(path),17);
+        button(t,action,!BT.equals(path)&&!WIFI.equals(path),17);
         if(BT.equals(path))bluetoothTile=t;
+        if(WIFI.equals(path))wifiTile=t;
         t.setPaddingRelative(dp(11),0,dp(6),0);
         pending.addView(t,cell(50));
         if(first==null)first=t;
@@ -127,6 +129,53 @@ final class ControlCenter extends LinearLayout {
     private BluetoothPane devices;
     private View bluetoothTile;
     boolean inBluetooth(){return devices!=null;}
+    private TextView wifiTile;
+    private LinearLayout networks;
+    private Runnable showNetworks;
+    private boolean joining;
+    boolean inWifi(){return networks!=null;}
+    void focusWifi(){wifiTile.requestFocus();}
+    LinearLayout networkPage(boolean join){
+        removeCallbacks(sync);
+        if(networks!=null)body.removeView(networks);
+        joining=join;
+        ((TextView)header.getChildAt(0)).setText(join?"Join network":"Wi-Fi");
+        for(int i=0;i<body.getChildCount();i++)body.getChildAt(i).setVisibility(GONE);
+        networks=new LinearLayout(host);
+        networks.setOrientation(VERTICAL);
+        body.addView(networks,-1,-2);
+        TextView back=text("‹  "+(join?"Wi-Fi":"Control Center"),15);
+        button(back,this::wifiBack,false,14);
+        back.setPaddingRelative(dp(14),0,0,0);
+        networks.addView(back,-1,dp(42));
+        ((ScrollView)body.getParent()).scrollTo(0,0);
+        return networks;
+    }
+    void wifiBack(){
+        if(joining){showNetworks.run();return;}
+        body.removeView(networks);
+        networks=null;
+        ((TextView)header.getChildAt(0)).setText("Control Center");
+        for(int i=0;i<body.getChildCount();i++)body.getChildAt(i).setVisibility(VISIBLE);
+        focusWifi();
+        post(sync);
+    }
+    void leaveWifi(){networks=null;popup.dismiss();}
+    void wifi(Runnable networks,Runnable settings){
+        showNetworks=networks;
+        tile("Wi-Fi",WIFI,0xff208aff,networks);
+        wifiTile.setSingleLine(false);
+        wifiTile.setMaxLines(2);
+        wifiTile.setOnLongClickListener(v->{popup.dismiss();settings.run();return true;});
+    }
+    void networkStatus(String status,int color){
+        String label = "Wi-Fi".equals(status) ? status : "Wi-Fi\n" + status.replace('\n',' ');
+        wifiTile.setText(label);
+        wifiTile.setContentDescription(label);
+        Drawable icon=SettingsSidebar.badge(host,dp(29),color,WIFI);
+        icon.setBounds(0,0,dp(29),dp(29));
+        wifiTile.setCompoundDrawablesRelative(icon,null,null,null);
+    }
     void bluetooth(){tile("Bluetooth",BT,0xff427dfa,this::openBluetooth);}
     void openBluetooth(){
         if(devices!=null)return;

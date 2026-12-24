@@ -27,7 +27,7 @@ final class Dashboard extends View {
     final Liquid leftLens=new Liquid(Liquid.SHELF), rightLens=new Liquid(Liquid.SHELF);
     final boolean liquid;
     static final String SPOTLIGHT="continue_spotlight";
-    final boolean spotlight,studio;
+    final boolean spotlight,studio,split;
     final Shader fade=new LinearGradient(0,82,0,205,new int[]{0x00040a16,0x99040a16,0xfa040a16},
             new float[]{0,.53f,1},Shader.TileMode.CLAMP);
     final RectF artRect=new RectF();
@@ -55,7 +55,8 @@ final class Dashboard extends View {
             invalidate();
         });
         WidgetStyle style=WidgetStyle.read(a.getSharedPreferences(Config.SETTINGS_NAME,0),SPOTLIGHT);
-        spotlight=style==WidgetStyle.SPOTLIGHT;
+        split=style==WidgetStyle.SPLIT;
+        spotlight=split || style==WidgetStyle.SPOTLIGHT;
         studio=style==WidgetStyle.STUDIO;
         headers=new WidgetIcons(IconPack.read(a));media=new NowPlaying(this);liquid=Liquid.active(a);setFocusable(true);setContentDescription("Nuvio Continue Watching");
 
@@ -317,7 +318,59 @@ final class Dashboard extends View {
         p.setShader(null);
         c.restore();
     }
+    private final Shader sideFade=new LinearGradient(271,0,844,0,
+            new int[]{0xff090e19,0xff090e19,0xb0090e19,0x10090e19,0x20090e19},
+            new float[]{0,.30f,.50f,.76f,1},Shader.TileMode.CLAMP);
+    private final Shader footFade=new LinearGradient(0,115,0,217,
+            0x00080c16,0xd0080c16,Shader.TileMode.CLAMP);
+    private final Path playMark=new Path();
     void drawSpotlight(Canvas c){
+        if(split){drawSplit(c);return;}
+        Item hero=items.get(index);
+        int n=items.size();
+        // Keep the landscape image at its natural aspect and fade its left seam into the caption.
+        poster(c,hero,438,5,406,212,21,footFade);
+        p.setShader(sideFade);
+        c.drawRoundRect(271,5,844,217,21,21,p);
+        p.setShader(null);
+        if(hasFocus()&&!mediaFocus)selector.render(c,269,3,846,219,23,1);
+        c.save();
+        c.translate(10*offset,0);
+        p.setTypeface(bold);p.setTextSize(26);
+        String title=hero.title;
+        int fit=p.breakText(title,true,296,null);
+        if(fit<title.length()){
+            int space=title.lastIndexOf(' ',fit);
+            if(space>0){
+                label(c,title.substring(0,space),290,79,26,296,true);
+                title=title.substring(space+1);
+            }
+        }
+        label(c,title,290,108,26,296,true);
+        String detail=hero.sub;
+        if(hero.duration>hero.position)detail+="  ·  "+((hero.duration-hero.position+59999)/60000)+" min left";
+        label(c,detail,291,131,14,290,false);
+        c.restore();
+        box(c,291,153,34,34,17,0xfaffffff);
+        playMark.rewind();playMark.moveTo(304,163);playMark.lineTo(315,170);
+        playMark.lineTo(304,177);playMark.close();
+        p.setColor(0xff101521);c.drawPath(playMark,p);
+        label(c,hero.position>0?"Resume":"Play",335,175,16,112,true);
+        progressBar(c,hero,292,198,274);
+        if(n==1)return;
+        box(c,766,16,65,24,12,0x99080c16);
+        String count=(index+1)+" / "+n;
+        p.setTypeface(bold);p.setTextSize(13);
+        label(c,count,798-p.measureText(count)/2,33,13,62,true);
+        for(int k=1;k<Math.min(n,3);k++){
+            int x=832-(Math.min(n,3)-k)*102;
+            Item next=items.get((index+k)%n);
+            box(c,x-1,147,97,56,10,0x90ffffff);
+            artwork(c,next,x,148,95,54,9,false);
+            progressBar(c,next,x+6,193,83);
+        }
+    }
+    void drawSplit(Canvas c){
         int n=items.size(),width=n==1?573:355;
         Item hero=items.get(index);
         // Keep the frame still. Move the artwork under it and let the caption follow.

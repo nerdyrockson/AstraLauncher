@@ -3,7 +3,7 @@ package com.gathin.tvhome;
 import android.content.SharedPreferences;
 
 enum WidgetStyle {
-    STUDIO("Studio"), ORIGINAL("Original"), SPOTLIGHT("Spotlight");
+    STUDIO("Studio"), ORIGINAL("Original"), SPOTLIGHT("Spotlight"), SPLIT("Split");
 
     final String label;
     WidgetStyle(String label){this.label=label;}
@@ -17,6 +17,7 @@ enum WidgetStyle {
 
     static void cycle(SharedPreferences prefs,String key){
         WidgetStyle next=values()[(read(prefs,key).ordinal()+1)%values().length];
+        if(next==SPLIT && !Dashboard.SPOTLIGHT.equals(key))next=STUDIO;
         prefs.edit().remove(key).putString(key+"_style",next.name()).apply();
     }
 }
