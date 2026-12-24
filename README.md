@@ -4,6 +4,16 @@
 
 A remote-first Home screen for Android TV and Google TV, built on [CleanYourTV](https://github.com/Gathin23/cleanyourtv). This repository contains the standalone launcher module. TV Hub and the upstream device management scripts are separate projects.
 
+## Screenshots
+
+### Home screen
+
+![Astra Home with Christmas lights, falling snow, Now Playing, Continue Watching and a five-app glass dock](docs/home-screen.png)
+
+### Launcher settings
+
+![Appearance settings with the six-section sidebar, Amber sunset wallpaper, Soft Glass style and Glass icon pack](docs/launcher-settings.png)
+
 ## Installation
 
 Download the APK from **Releases** if available, transfer it to your TV and open it with an installer you trust. Astra supports Android 8.0 (API 26) and later. It targets Android 14 (API 34).
