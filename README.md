@@ -14,9 +14,9 @@ A remote-first Home screen for Android TV and Google TV, built on [CleanYourTV](
 
 ![Control Center open over Home with Wi-Fi, Bluetooth, playback controls and Audio output](docs/control-center.png)
 
-### Daily update checks in System settings
+### Launcher settings
 
-![System settings in Astra v3.9.14 with Daily update checks enabled](docs/launcher-settings.png)
+![Astra Launcher Appearance settings with Blue waves wallpaper, Soft Glass and the Glass icon pack selected](docs/launcher-settings.png)
 
 ### Setup wizard
 
