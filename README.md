@@ -6,9 +6,13 @@ A remote-first Home screen for Android TV and Google TV, built on [CleanYourTV](
 
 ## Screenshots
 
-### Home screen with Christmas Pine
+### Home screen
 
-![Astra Home with Christmas Pine wallpaper, festive lights, falling snow and a glass dock](docs/home-screen.png)
+![Astra Home with the blue wave wallpaper, Now Playing, Continue Watching in Spotlight and the glass dock](docs/home-screen.png)
+
+### Control Center
+
+![Control Center open over Home with Wi-Fi, Bluetooth, playback controls and Audio output](docs/control-center.png)
 
 ### Daily update checks in System settings
 
