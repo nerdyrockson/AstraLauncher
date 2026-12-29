@@ -3199,6 +3199,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // With a VPN app configured, a VPN that is down matters too: show a red "VPN off" capsule then.
         boolean vpnDown = !vpn && online && !vpnApp.isEmpty();
         if (vpnPill) updateVpnPill(vpn);
+        TextView feedback=wifiFeedback.get();
+        if(feedback!=null && feedback.isAttachedToWindow() && pendingWifi!=null && pendingWifi.equals(text)){
+            feedback.setText("Connected to "+pendingWifi);
+            pendingWifi=null;
+        }
         ControlCenter center = networkPanel.get();
         if (center != null) {
             String status = text;
@@ -3392,6 +3397,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      */
     private void wifiSettings() { open(systemIntent(Settings.ACTION_WIFI_SETTINGS)); }
 
+    private String pendingWifi;
+    private java.lang.ref.WeakReference<TextView> wifiFeedback = new java.lang.ref.WeakReference<>(null);
+
     private void showWifiMenu(ControlCenter center,PopupWindow popup) {
         LinearLayout rows=center.networkPage(false);
         WifiManager wm=(WifiManager)getApplicationContext().getSystemService(WIFI_SERVICE);
@@ -3447,6 +3455,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         title.setTextSize(17);
         title.setPadding((int)(12*density),(int)(8*density),0,(int)(8*density));
         rows.addView(title);
+        TextView feedback=center.text("Android chooses when to join. Approval may be needed.",13);
+        feedback.setSingleLine(false);
+        feedback.setMaxLines(3);
+        feedback.setPadding((int)(12*density),0,(int)(8*density),(int)(6*density));
+        rows.addView(feedback);
         View saved=addInputRow(rows,null,R.drawable.ic_wifi,"Use saved network",-1,()->{
             center.leaveDetail();
             wifiSettings();
@@ -3464,7 +3477,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             rows.addView(password);
             popup.setInputMethodMode(PopupWindow.INPUT_METHOD_NEEDED);
         }
-        View connect=addInputRow(rows,null,R.drawable.ic_wifi,secure?"Connect":"Join open network",-1,()->{});
+        View connect=addInputRow(rows,null,R.drawable.ic_wifi,secure?"Request auto-join":"Request auto-join · Open network",-1,()->{});
         connect.setOnClickListener(v->{
             try {
                 android.net.wifi.WifiNetworkSuggestion.Builder builder=new android.net.wifi.WifiNetworkSuggestion.Builder().setSsid(ap.SSID);
@@ -3475,23 +3488,36 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                         builder.setWpa2Passphrase(key);
                     } else builder.setWpa3Passphrase(key);
                 }
-                java.util.ArrayList<android.net.wifi.WifiNetworkSuggestion> list=new java.util.ArrayList<>();
-                list.add(builder.build());
-                Intent request=new Intent(Settings.ACTION_WIFI_ADD_NETWORKS).setPackage("com.android.tv.settings")
-                    .putParcelableArrayListExtra(Settings.EXTRA_WIFI_NETWORK_LIST,list);
-                center.leaveDetail();
-                startActivityForResult(request,7331);
+                WifiManager manager=getApplicationContext().getSystemService(WifiManager.class);
+                int result=manager.addNetworkSuggestions(Collections.singletonList(builder.build()));
+                if(result==WifiManager.STATUS_NETWORK_SUGGESTIONS_SUCCESS ||
+                        result==WifiManager.STATUS_NETWORK_SUGGESTIONS_ERROR_ADD_DUPLICATE){
+                    pendingWifi=ap.SSID;
+                    wifiFeedback=new java.lang.ref.WeakReference<>(feedback);
+                    password.getText().clear();
+                    feedback.setText("Auto-join requested. Approve if asked. Android may keep the current network.");
+                    updateWifiLabel();
+                }else{
+                    feedback.setText("Auto-join unavailable. Select Android Wi-Fi settings below.");
+                }
             } catch(IllegalArgumentException e) {
-                password.setError("Check the Wi-Fi password");
-                password.requestFocus();
-            } catch(ActivityNotFoundException | SecurityException e) { wifiSettings(); }
+                if(secure){
+                    password.setError("Check the Wi-Fi password");
+                    password.requestFocus();
+                }else feedback.setText("Network unsupported. Use Android Wi-Fi settings.");
+            } catch(RuntimeException e) {
+                feedback.setText("Auto-join unavailable. Use Android Wi-Fi settings.");
+            }
+        });
+        addInputRow(rows,null,R.drawable.ic_settings,"Android Wi-Fi settings",-1,()->{
+            center.leaveDetail();wifiSettings();
         });
         password.setOnEditorActionListener((v,action,event)->{
             if(action!=android.view.inputmethod.EditorInfo.IME_ACTION_DONE)return false;
             connect.requestFocus();
             return false;
         });
-        saved.requestFocus();
+        (secure?saved:connect).requestFocus();
     }
  
     private void openNetworkPill() {
@@ -4111,7 +4137,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private void showSettingsMenu(boolean reopenBluetooth) {
         ControlCenter panel=new ControlCenter(this,dashboard.media,advancedEffects && !reducedMotion);
         FrameLayout shade=new FrameLayout(this);
-        shade.setBackgroundColor(0x70010915);
+        shade.setBackgroundColor(0x55010915);
         PopupWindow popup=glassPopup(shade,ViewGroup.LayoutParams.MATCH_PARENT);
         popup.setHeight(ViewGroup.LayoutParams.MATCH_PARENT);
         shade.setOnClickListener(v->popup.dismiss());
@@ -4119,7 +4145,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         panel.setClickable(true);
         int edge=getResources().getBoolean(R.bool.rtl_menu_bar)?Gravity.LEFT:Gravity.RIGHT;
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(
-                Math.min(Math.round(412*density),root.getWidth()-Math.round(60*density)),
+                Math.min(Math.round(438*density),root.getWidth()-Math.round(60*density)),
                 ViewGroup.LayoutParams.WRAP_CONTENT,Gravity.TOP|edge);
         lp.setMargins(Math.round(30*density),Math.round(28*density),Math.round(30*density),0);
         shade.addView(panel,lp);
@@ -4141,14 +4167,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if(updates.available!=null)panel.full("Update to v"+updates.available,ControlCenter.HOME,0xff427dfa,
                 ()->startActivityForResult(new Intent(this,LauncherSettingsActivity.class)
                         .putExtra(HomeUpdates.REVIEW,true),LAUNCHER_SETTINGS_REQUEST));
-        panel.tile(getString(R.string.launcher_settings),null,0,()->startActivityForResult(
-                new Intent(this,LauncherSettingsActivity.class),LAUNCHER_SETTINGS_REQUEST));
-        panel.tile(getString(R.string.system_settings),ControlCenter.SLIDERS,0xff8591a9,
-                ()->open(systemIntent(Settings.ACTION_SETTINGS)));
+        panel.startGroups();
         panel.wifi(()->showWifiMenu(panel,popup), this::wifiSettings);
         networkPanel = new java.lang.ref.WeakReference<>(panel);
         updateWifiLabel();
         panel.bluetooth();
+        panel.nextGroup();
+        panel.tile(getString(R.string.launcher_settings),null,0,()->startActivityForResult(
+                new Intent(this,LauncherSettingsActivity.class),LAUNCHER_SETTINGS_REQUEST));
+        panel.tile(getString(R.string.system_settings),ControlCenter.SLIDERS,0xff8591a9,
+                ()->open(systemIntent(Settings.ACTION_SETTINGS)));
+        panel.endGroups();
         panel.player();
         // A generic Settings fallback does not imply audio routing support.
         Intent audio=new Intent(Settings.ACTION_SOUND_SETTINGS);

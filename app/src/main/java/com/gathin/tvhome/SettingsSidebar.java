@@ -32,11 +32,14 @@ final class SettingsSidebar {
         return badge(host,dp(26),COLORS[n],MARKS[n]);
     }
     static Drawable badge(Activity host,int size,int color,String path){
+        return badge(host,size,color,path,6);
+    }
+    static Drawable badge(Activity host,int size,int color,String path,int radius){
         Bitmap b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
         Canvas c=new Canvas(b);c.scale(size/24f,size/24f);
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setShader(new LinearGradient(0,0,0,24,color,Color.rgb(Color.red(color)*3/4,Color.green(color)*3/4,Color.blue(color)*3/4),Shader.TileMode.CLAMP));
-        c.drawRoundRect(0,0,24,24,6,6,p);
+        c.drawRoundRect(0,0,24,24,radius,radius,p);
         p.setShader(null);p.setColor(Color.WHITE);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.85f);
         p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);
         c.scale(.83f,.83f,12,12);c.drawPath(PathParser.createPathFromPathData(path),p);

@@ -37,6 +37,8 @@ final class WidgetIcons {
                     :note?new int[]{0xffffbff1,0xffff78cd,0xffbd9aff}
                          :new int[]{0xffa4fff3,0xff53ecff,0xff89aaff};
             p.setShader(new LinearGradient(3+offset,3+offset,23+offset,23+offset,colors,null,clamp));
+        }else if(pack==IconPack.CLEAR){
+            p.setShader(new LinearGradient(0,offset,0,26+offset,ClearGlass.PEARL,null,clamp));
         }else if(pack==IconPack.GLASS){
             p.setShader(new LinearGradient(5+offset,2+offset,18+offset,24+offset,new int[]{0xffffffff,0xffc7e4ff,0xffffffff},null,clamp));
         }

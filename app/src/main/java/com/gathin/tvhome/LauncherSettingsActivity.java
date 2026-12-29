@@ -243,9 +243,10 @@ public final class LauncherSettingsActivity extends Activity {
         findViewById(R.id.labeledPack).setOnClickListener(v->choosePack(IconPack.LABELED));
         findViewById(R.id.fluxPack).setOnClickListener(v->choosePack(IconPack.FLUX));
         findViewById(R.id.smokedPack).setOnClickListener(v->choosePack(IconPack.SMOKED));
+        findViewById(R.id.clearPack).setOnClickListener(v->choosePack(IconPack.CLEAR));
         findViewById(R.id.glassPack).setOnClickListener(v->choosePack(IconPack.GLASS));
         int style=Liquid.style(this);
-        int[] styleIds={R.id.liquidStyle,R.id.frostedStyle,R.id.softStyle};
+        int[] styleIds={R.id.liquidStyle,R.id.frostedStyle,R.id.softStyle,R.id.clearStyle};
         for(int i=0;i<styleIds.length;i++){
             final int choice=i;
             TextView button=findViewById(styleIds[i]);
@@ -406,6 +407,7 @@ public final class LauncherSettingsActivity extends Activity {
         packLabel(R.id.labeledPack,"Aurora Labels",pack==IconPack.LABELED);
         packLabel(R.id.fluxPack,"Aurora Flux",pack==IconPack.FLUX);
         packLabel(R.id.smokedPack,"Smoked Glass",pack==IconPack.SMOKED);
+        packLabel(R.id.clearPack,"Clear Liquid Glass",pack==IconPack.CLEAR);
         packLabel(R.id.glassPack,"Glass",pack==IconPack.GLASS);
     }
     private void packLabel(int id,String name,boolean selected){
@@ -442,8 +444,8 @@ public final class LauncherSettingsActivity extends Activity {
 
     static final String SETUP="astra_setup";
     private static final int LAST_STEP=6;
-    private static final String[] STYLES={"Liquid Glass","Frosted Glass","Soft Glass"};
-    private static final String[] PACKS={"Original","Aurora","Glass","Smoked Glass","Aurora Flux","Aurora Labels"};
+    private static final String[] STYLES={"Liquid Glass","Frosted Glass","Soft Glass","Clear Reflective"};
+    private static final String[] PACKS={"Original","Aurora","Glass","Smoked Glass","Aurora Flux","Aurora Labels","Clear Liquid Glass"};
     private SettingsSidebar sidebar;
     private SetupRail setupRail;
     private boolean wizard;
@@ -531,8 +533,9 @@ public final class LauncherSettingsActivity extends Activity {
             int color=Liquid.tone(0xff34499e);
             try{
                 art=com.gathin.tvhome.aurora.Aurora.render(getResources(),getPackageName(),"Astra Launcher",
-                    art,getDrawable(R.mipmap.astra_icon),color,pack==IconPack.GLASS || pack==IconPack.SMOKED || pack==IconPack.FLUX,pack==IconPack.LABELED);
+                    art,getDrawable(R.mipmap.astra_icon),color,pack==IconPack.CLEAR || pack==IconPack.GLASS || pack==IconPack.SMOKED || pack==IconPack.FLUX,pack==IconPack.LABELED);
                 if(pack==IconPack.FLUX)art=AuroraFlux.render(getResources(),getPackageName(),color,art);
+                if(pack==IconPack.CLEAR)art=ClearGlass.render(getResources(),art);
                 if(pack==IconPack.SMOKED)art=SmokedGlass.render(getResources(),"Astra Launcher",art);
             }catch(RuntimeException ignored){art=getDrawable(R.drawable.astra_banner);}
         }

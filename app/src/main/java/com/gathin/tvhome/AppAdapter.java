@@ -502,8 +502,9 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 try{
                     Drawable badge=e.icon;
                     if(badge==null)try{badge=ctx.getPackageManager().getApplicationIcon(e.pkg);}catch(Exception ignored){}
-                    e.packedIcon=com.gathin.tvhome.aurora.Aurora.render(ctx.getResources(),e.pkg,e.label,e.banner,badge,ambientColorAt(position),pack==IconPack.GLASS || pack==IconPack.SMOKED || pack==IconPack.FLUX,pack==IconPack.LABELED);
+                    e.packedIcon=com.gathin.tvhome.aurora.Aurora.render(ctx.getResources(),e.pkg,e.label,e.banner,badge,ambientColorAt(position),pack==IconPack.CLEAR || pack==IconPack.GLASS || pack==IconPack.SMOKED || pack==IconPack.FLUX,pack==IconPack.LABELED);
                     if(pack==IconPack.FLUX)e.packedIcon=AuroraFlux.render(ctx.getResources(),e.pkg,ambientColorAt(position),e.packedIcon);
+                    if(pack==IconPack.CLEAR)e.packedIcon=ClearGlass.render(ctx.getResources(),e.packedIcon);
                     if(pack==IconPack.SMOKED)e.packedIcon=SmokedGlass.render(ctx.getResources(),e.label,e.packedIcon);
                 }catch(RuntimeException ex){android.util.Log.w("Aurora","Original artwork for "+e.pkg,ex);}
             }
@@ -511,7 +512,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         // A fully opaque banner covers the whole card (centerCrop), so the card's own fill under it is drawn for
         // nothing on every frame; keep it under banners with transparent parts and under icon tiles.
         h.card.setBackground(e.banner != null && e.banner.getOpacity() == PixelFormat.OPAQUE ? null : h.cardBackground);
-        if(pack.includesName() && e.packedIcon!=null){
+        if((pack.includesName() || pack==IconPack.CLEAR) && e.packedIcon!=null){
             h.card.setBackground(null);
             h.name.setVisibility(View.INVISIBLE);
         } else if (pack==IconPack.GLASS && e.packedIcon!=null) {

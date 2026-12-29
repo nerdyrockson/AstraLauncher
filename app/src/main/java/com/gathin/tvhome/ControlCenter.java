@@ -55,29 +55,96 @@ final class ControlCenter extends LinearLayout {
         this.host=host;this.media=media;this.motion=motion;
         density=getResources().getDisplayMetrics().density;
         setOrientation(VERTICAL);
-        setBackground(new LayerDrawable(new Drawable[]{box(Liquid.tone(0xf3091122),24),new Liquid.Panel()}));
-        setPadding(dp(18),dp(14),dp(18),dp(16));
-        header=line();
-        header.addView(text("Control Center",23),cell(42));
+        setElevation(dp(18));
+        setPadding(dp(16),dp(10),dp(16),dp(16));
+        header=line();header.setPadding(dp(7),0,dp(4),0);
+        header.addView(text("Control Center",22),cell(42));
         TextClock clock=new TextClock(host);
         clock.setTextSize(15);clock.setTextColor(0xe5ffffff);
         clock.setTypeface(getResources().getFont(R.font.outfit_medium));
         header.addView(clock);
         addView(header,-1,dp(45));
         ScrollView scroll=new ScrollView(host);
-        scroll.setFocusable(false);scroll.setVerticalScrollBarEnabled(false);
-        body=new LinearLayout(host);body.setOrientation(VERTICAL);
+        scroll.setClipChildren(false);scroll.setFocusable(false);scroll.setVerticalScrollBarEnabled(false);
+        body=new LinearLayout(host);body.setOrientation(VERTICAL);body.setClipChildren(false);
         scroll.addView(body,-1,-2);addView(scroll,-1,-2);
     }
+    // A small, filtered backdrop stays fixed behind the controls while the user navigates.
+    private void backdrop(View root,boolean rtl){
+        int w=root.getWidth(),h=root.getHeight();
+        if(w<=0||h<=0)return;
+        Bitmap small=Bitmap.createBitmap(96,54,Bitmap.Config.ARGB_8888);
+        Canvas sample=new Canvas(small);
+        sample.scale(96f/w,54f/h);
+        try{root.draw(sample);}catch(IllegalArgumentException unsupported){small.eraseColor(Liquid.tone(0xff263656));}
+        Bitmap blur=Bitmap.createScaledBitmap(small,36,21,true);
+        BitmapShader shader=new BitmapShader(blur,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP);
+        Matrix matrix=new Matrix();
+        FrameLayout.LayoutParams lp=(FrameLayout.LayoutParams)getLayoutParams();
+        matrix.setScale(w/36f,h/21f);
+        matrix.postTranslate(rtl?-lp.leftMargin:lp.width+lp.rightMargin-w,-lp.topMargin);
+        shader.setLocalMatrix(matrix);
+        setBackground(new FrostedPane(shader,dp(32),density));
+    }
+    private static final class FrostedPane extends Drawable {
+        private final Paint glass=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+        private final Paint tint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint rim=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float radius,unit;
+        FrostedPane(Shader sample,float radius,float unit){
+            this.radius=radius;this.unit=unit;
+            glass.setShader(sample);
+            rim.setStyle(Paint.Style.STROKE);
+        }
+        @Override protected void onBoundsChange(Rect b){
+            if(b.isEmpty())return;
+            tint.setShader(new LinearGradient(0,0,0,b.height(),
+                    Liquid.clear?new int[]{0x61657886,0x73212a38,0x8c101729,0x5d657682}:Liquid.palette(0x9f4b5970,0xa820293d,0xc4111c30,0x97374764),
+                    new float[]{0,.12f,.78f,1},Shader.TileMode.CLAMP));
+            rim.setShader(new LinearGradient(0,0,b.width(),b.height(),
+                    new int[]{0xfaffffff,0x36ffffff,0x74ffffff,0x22ffffff,0xeaffffff},
+                    null,Shader.TileMode.CLAMP));
+        }
+        @Override public void draw(Canvas canvas){
+            Rect b=getBounds();
+            canvas.drawRoundRect(0,0,b.width(),b.height(),radius,radius,glass);
+            canvas.drawRoundRect(0,0,b.width(),b.height(),radius,radius,tint);
+            for(int i=4;i>=1;i--){
+                float inset=i*.55f*unit;
+                rim.setStrokeWidth(2*inset);
+                rim.setAlpha(i==1?255:Liquid.clear?43:24);
+                canvas.drawRoundRect(inset,inset,b.width()-inset,b.height()-inset,radius-inset,radius-inset,rim);
+            }
+        }
+        @Override public void getOutline(Outline outline){outline.setRoundRect(getBounds(),radius);}
+        @Override public void setAlpha(int alpha){glass.setAlpha(alpha);}
+        @Override public void setColorFilter(ColorFilter filter){glass.setColorFilter(filter);}
+        @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
+    }
+    private GradientDrawable surface(int radius,int top,int bottom,int edge){
+        GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{top,bottom});
+        g.setCornerRadius(dp(radius));g.setStroke(Math.max(1,dp(1)),edge);
+        return g;
+    }
+    private LinearLayout groups,group;
+    void startGroups(){
+        pending=null;
+        groups=line();groups.setClipChildren(false);append(groups,115);
+        nextGroup();
+    }
+    void nextGroup(){
+        if(group!=null)groups.addView(new View(host),dp(10),1);
+        group=new LinearLayout(host);group.setOrientation(VERTICAL);
+        group.setPadding(dp(4),dp(4),dp(4),dp(4));
+        group.setBackground(surface(24,0x45ffffff,0x14ffffff,0x48ffffff));
+        groups.addView(group,cell(115));
+    }
+    void endGroups(){group=null;groups=null;}
     void attach(PopupWindow p){popup=p;}
     void button(View v,Runnable action,boolean close,int radius){
         StateListDrawable bg=new StateListDrawable();
-        GradientDrawable selected=box(0xfff6f9ff,radius);
-        selected.setStroke(dp(1),Color.WHITE);
-        bg.addState(new int[]{android.R.attr.state_focused},selected);
-        GradientDrawable idle=box(0x20ffffff,radius);
-        idle.setStroke(dp(1),0x1dffffff);
-        bg.addState(new int[0],idle);
+        bg.addState(new int[]{android.R.attr.state_focused},surface(radius,0xffffffff,0xc3ebf5ff,0xffffffff));
+        bg.addState(new int[0],group==null?surface(radius,0x3cffffff,0x14ffffff,0x43ffffff):box(0,radius));
         v.setBackground(bg);
         v.setFocusable(true);
         v.setOnClickListener(x->{
@@ -88,7 +155,7 @@ final class ControlCenter extends LinearLayout {
             if(x instanceof TextView)((TextView)x).setTextColor(focused?0xff122038:Color.WHITE);
             if(x instanceof ImageView)((ImageView)x).setColorFilter(focused?0xff122038:Color.WHITE);
             if(motion){
-                float scale=focused?1.035f:1;
+                float scale=focused?1.015f:1;
                 x.animate().scaleX(scale).scaleY(scale).setDuration(125).setInterpolator(Motion.GLIDE).start();
             }
         });
@@ -96,7 +163,7 @@ final class ControlCenter extends LinearLayout {
     void power(Runnable action){
         TextView t=text("",15);
         t.setContentDescription(host.getString(R.string.power_menu));
-        t.setCompoundDrawables(SettingsSidebar.badge(host,dp(27),0xfffa535c,POWER),null,null,null);
+        t.setCompoundDrawables(SettingsSidebar.badge(host,dp(27),0xfffa535c,POWER,12),null,null,null);
         button(t,action,true,19);
         t.setPadding(dp(5),0,dp(5),0);
         LayoutParams lp=new LayoutParams(dp(37),dp(37));lp.setMarginStart(dp(14));header.addView(t,lp);
@@ -107,23 +174,29 @@ final class ControlCenter extends LinearLayout {
     }
     private LinearLayout pending;
     void tile(CharSequence label,String path,int color,Runnable action){
-        if(pending==null){
-            pending=line();pending.setClipChildren(false);
-            append(pending,54);
-        }else pending.addView(new View(host),dp(8),1);
+        if(group==null){
+            if(pending==null){
+                pending=line();pending.setClipChildren(false);
+                append(pending,54);
+            }else pending.addView(new View(host),dp(8),1);
+        }
         TextView t=text(label,14);
         t.setContentDescription(label);
-        Drawable icon=path==null?host.getDrawable(R.mipmap.astra_icon):SettingsSidebar.badge(host,dp(29),color,path);
-        icon.setBounds(0,0,dp(29),dp(29));
+        Drawable icon=path==null?host.getDrawable(R.mipmap.astra_icon):SettingsSidebar.badge(host,dp(31),color,path,12);
+        icon.setBounds(0,0,dp(31),dp(31));
         t.setCompoundDrawablesRelative(icon,null,null,null);t.setCompoundDrawablePadding(dp(9));
-        button(t,action,!BT.equals(path)&&!WIFI.equals(path)&&!OUTPUT.equals(path),17);
+        button(t,action,!BT.equals(path)&&!WIFI.equals(path)&&!OUTPUT.equals(path),22);
         if(BT.equals(path))bluetoothTile=t;
         if(WIFI.equals(path))wifiTile=t;
         if(OUTPUT.equals(path))outputTile=t;
-        t.setPaddingRelative(dp(11),0,dp(6),0);
-        pending.addView(t,cell(50));
+        t.setPaddingRelative(dp(group==null?12:7),0,dp(6),0);
         if(first==null)first=t;
-        if(pending.getChildCount()==3)pending=null;
+        if(group!=null){
+            group.addView(t,new LayoutParams(-1,0,1));
+        }else{
+            pending.addView(t,cell(50));
+            if(pending.getChildCount()==3)pending=null;
+        }
     }
     void full(CharSequence label,String path,int color,Runnable action){
         pending=null;tile(label,path,color,action);pending=null;
@@ -179,10 +252,12 @@ final class ControlCenter extends LinearLayout {
     }
     void networkStatus(String status,int color){
         String label = "Wi-Fi".equals(status) ? status : "Wi-Fi\n" + status.replace('\n',' ');
-        wifiTile.setText(label);
+        android.text.SpannableString caption=new android.text.SpannableString(label);
+        if(label.length()>6)caption.setSpan(new android.text.style.RelativeSizeSpan(.86f),6,label.length(),0);
+        wifiTile.setText(caption);
         wifiTile.setContentDescription(label);
-        Drawable icon=SettingsSidebar.badge(host,dp(29),color,WIFI);
-        icon.setBounds(0,0,dp(29),dp(29));
+        Drawable icon=SettingsSidebar.badge(host,dp(31),color,WIFI,12);
+        icon.setBounds(0,0,dp(31),dp(31));
         wifiTile.setCompoundDrawablesRelative(icon,null,null,null);
     }
     void bluetooth(){tile("Bluetooth",BT,0xff427dfa,this::openBluetooth);}
@@ -208,10 +283,10 @@ final class ControlCenter extends LinearLayout {
     void player(){
         pending=null;
         LinearLayout row=line();
-        row.setBackground(box(0x46040c1b,18));row.setPadding(dp(10),0,dp(10),0);
+        row.setBackground(surface(25,0x62091324,0x240e152b,0x57ffffff));row.setPadding(dp(10),0,dp(10),0);
         cover=new ImageView(host);cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
         cover.setBackground(box(0x30ffffff,11));cover.setClipToOutline(true);
-        row.addView(cover,dp(49),dp(49));
+        row.addView(cover,dp(52),dp(52));
         LinearLayout info=new LinearLayout(host);info.setOrientation(VERTICAL);
         info.setPadding(dp(10),0,dp(4),0);
         info.addView(title=text("",15));info.addView(artist=text("",13));
@@ -227,7 +302,7 @@ final class ControlCenter extends LinearLayout {
             b.setPadding(dp(8),dp(8),dp(8),dp(8));
             LayoutParams lp=new LayoutParams(dp(38),dp(38));lp.setMarginStart(dp(5));row.addView(b,lp);
         }
-        append(row,72);
+        append(row,74);
     }
     private final Runnable sync=new Runnable(){
         public void run(){
@@ -236,7 +311,8 @@ final class ControlCenter extends LinearLayout {
             if(!TextUtils.equals(artist.getText(),media.artist))artist.setText(media.artist);
             if(art!=media.cover||cover.getDrawable()==null){
                 art=media.cover;
-                if(art==null)cover.setImageResource(R.mipmap.astra_icon);
+                if(art==null)cover.setImageDrawable(SettingsSidebar.badge(host,dp(52),0xffea426c,
+                        "M9 17 V6 L19 4 V15 M9 9 L19 7 M9 17 A2.7 2.2 0 1 1 8.99 16.9 M19 15 A2.7 2.2 0 1 1 18.99 14.9",6));
                 else cover.setImageBitmap(art);
             }
             int icon=media.playing?android.R.drawable.ic_media_pause:android.R.drawable.ic_media_play;
@@ -248,6 +324,7 @@ final class ControlCenter extends LinearLayout {
         }
     };
     void show(View root,boolean rtl,boolean animate,boolean reduced){
+        backdrop(root,rtl);
         popup.showAtLocation(root,Gravity.NO_GRAVITY,0,0);
         first.requestFocus();
         post(sync);

@@ -40,6 +40,8 @@ On first launch, set a greeting, choose a weather city, preview wallpapers, glas
 
 In the setup wizard, press Left from the current setting to browse all seven steps. Use Up and Down to select a step, then Right or OK to edit it. Press Down from the setting to reach Continue.
 
+In **Launcher settings → Appearance**, choose **Clear Reflective** for translucent surfaces with bright edges or **Clear Liquid Glass** for pearl app icons on transparent tiles. You can select them independently.
+
 To repeat setup, open **Control Center → Launcher settings → System → Setup wizard**.
 
 ## Updating Astra
@@ -60,13 +62,13 @@ Continue Watching’s **Spotlight** layout puts the selected title beside wide a
 
 Wi-Fi has moved from Home to **Control Center → Wi-Fi**. Select the tile to see nearby networks and connection options. Hold OK for Android network settings. The tile shows your network name when Android allows it.
 
-For a previously joined network, choose **Saved networks** or **Use saved network**, then select the saved Wi-Fi name in Android settings. Android manages the password. For a new network, use the password field in Control Center.
+For a previously joined network, choose **Saved networks** or **Use saved network**, then select the saved Wi-Fi name in Android settings. Android manages the password. For a new network, enter the password if needed and select **Request auto-join**. Approve the request if prompted. Android decides when to switch and may keep the existing connection. For an immediate manual switch, open Android Wi-Fi settings.
 
 **Control Center → Audio output** lists enabled audio routes when Android exposes more than one. Otherwise it opens system sound settings where available. Devices with neither option hide the tile.
 
 On supported TVs, **Control Center → Inputs** opens the source picker for HDMI, AV or Live TV. The tile stays hidden when no sources are available.
 
-Open **Control Center → Bluetooth** to view paired devices. Allow Nearby devices when prompted, put the accessory in pairing mode and select **Search for accessories**. Select a result to request pairing. Android handles confirmation. If the device does not appear, use the Android TV pairing option where available.
+Open **Control Center → Bluetooth** to view paired devices. Allow Nearby devices when prompted, put the accessory in pairing mode and select **Search for accessories**. Select a result to request pairing. Select **Use for audio** for a paired device with an available audio route. Other accessories may require reconnection in Android settings. Android handles confirmation. If the device does not appear, use the Android TV pairing option where available.
 
 Christmas pine is the default wallpaper. Select **Launcher settings → Appearance → Wallpaper** to choose another background.
 

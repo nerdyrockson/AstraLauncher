@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 enum IconPack {
-    ORIGINAL, AURORA, GLASS, SMOKED, FLUX, LABELED;
+    ORIGINAL, AURORA, GLASS, SMOKED, FLUX, LABELED, CLEAR;
     boolean includesName(){return this==SMOKED || this==LABELED;}
     static IconPack read(Context ctx){
         SharedPreferences p=ctx.getSharedPreferences("appearance",0);

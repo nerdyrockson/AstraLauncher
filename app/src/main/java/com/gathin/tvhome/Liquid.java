@@ -10,7 +10,7 @@ import android.view.View;
 public class Liquid extends Drawable {
     static final int PANEL=0, PILL=1, ROW=2, CHOICE=3, TILE=4, FOCUS=5, SHELF=6, DOCK=7;
     static final String KEY="liquid_style";
-    static boolean soft,frosted;
+    static boolean soft,frosted,clear;
     private static int accent=0xff5494ff;
     private int preparedAccent, frostAccent;
     // Keep the original opacity and brightness hierarchy. Colour only the cached
@@ -32,6 +32,7 @@ public class Liquid extends Drawable {
     }
     static boolean active(Context c){return style(c)!=1;}
     static void theme(Context c){
+        clear=style(c)==3;
         soft=style(c)==2;
         frosted=style(c)==1;
         accent=BlueWaves.accent(c);
@@ -137,6 +138,7 @@ public class Liquid extends Drawable {
         float r=Math.max(0,radius-inset);
         c.drawRoundRect(rect,r,r,paint);
     }
+    private final ClearGlass mirror=new ClearGlass();
     private Shader diffusion, glint, falloff;
     private void softSurface(Canvas c,float radius,float dp){
         boolean hot=kind==FOCUS||focus||pressed;
@@ -217,6 +219,10 @@ public class Liquid extends Drawable {
             coat(c,0,0,body,255,radius);
             coat(c,.8f*dp,1.35f*dp,edge,selected?255:174,radius);
             coat(c,2.4f*dp,1.1f*dp,inner,95,radius);
+            c.restore();return;
+        }
+        if(clear && kind!=ROW && !selected){
+            mirror.draw(c,w,h,radius,dp,kind==PANEL?0x92071123:kind==SHELF?0x4507162a:0x1607162a,opacity);
             c.restore();return;
         }
         if(soft){softSurface(c,radius,dp);c.restore();return;}
