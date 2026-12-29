@@ -94,13 +94,7 @@ import java.util.Set;
 /**
  * tvOS style home: black, a pinned dock row, an app grid, and one glass highlight that springs between tiles.
  */
-public class MainActivity extends Activity implements AppAdapter.TileListener {
-    @Override
-    protected void attachBaseContext(android.content.Context base) {
-        super.attachBaseContext(LauncherLocale.wrap(base));   // locale
-    }
-
-
+public abstract class HomeScreenActivity extends Activity implements AppAdapter.TileListener {
     private static final int LAUNCHER_SETTINGS_REQUEST = 42;
     /** Sent by QuickSettingsActivity: open Launcher settings from here so Home rebuilds when they close. */
     static final String ACTION_LAUNCHER_SETTINGS = "com.gathin.tvhome.action.LAUNCHER_SETTINGS";
@@ -306,7 +300,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         @Override
         public void run() {
             if (startPending == null) return;
-            if (!OpenOnStart.opensNow(OpenOnStart.online(MainActivity.this), SystemClock.elapsedRealtime(),
+            if (!OpenOnStart.opensNow(OpenOnStart.online(HomeScreenActivity.this), SystemClock.elapsedRealtime(),
                     startDeadline)) return;
             handler.removeCallbacks(this);   // the deadline's run, when the network came first
             Intent i = startPending;
@@ -392,12 +386,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private final ConnectivityManager.NetworkCallback networkCallback = new ConnectivityManager.NetworkCallback() {
         @Override
         public void onAvailable(@NonNull Network network) {
-            handler.post(MainActivity.this::updateWifiLabel);
+            handler.post(HomeScreenActivity.this::updateWifiLabel);
         }
 
         @Override
         public void onLost(@NonNull Network network) {
-            handler.post(MainActivity.this::updateWifiLabel);
+            handler.post(HomeScreenActivity.this::updateWifiLabel);
         }
 
         /** wifi_status_warnings follows validation; signal-strength updates also land here, so skip those. */
@@ -410,7 +404,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (validated && startPending != null) handler.post(openWhenOnline);
             if (validated == lastValidated) return;
             lastValidated = validated;
-            if (wifiNoInternetTint != null) handler.post(MainActivity.this::updateWifiLabel);
+            if (wifiNoInternetTint != null) handler.post(HomeScreenActivity.this::updateWifiLabel);
         }
     };
     /** Shows the Inputs pill once the TV registers an input: at boot HDMI inputs can appear after Home is shown. */
@@ -429,12 +423,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private final ConnectivityManager.NetworkCallback vpnCallback = new ConnectivityManager.NetworkCallback() {
         @Override
         public void onAvailable(@NonNull Network network) {
-            handler.post(MainActivity.this::updateWifiLabel);
+            handler.post(HomeScreenActivity.this::updateWifiLabel);
         }
 
         @Override
         public void onLost(@NonNull Network network) {
-            handler.post(MainActivity.this::updateWifiLabel);
+            handler.post(HomeScreenActivity.this::updateWifiLabel);
         }
     };
     private final IntentFilter packageFilter = new IntentFilter();
@@ -480,22 +474,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private String clockFormat = "system";
     private java.util.Map<Integer, String> homeHoldAppKeys = java.util.Collections.emptyMap();
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        android.content.SharedPreferences prefs=getSharedPreferences(Config.SETTINGS_NAME,0);
-        if(!prefs.contains(LauncherSettingsActivity.SETUP)){
-            boolean existing=prefs.contains(Config.SETTINGS_REVISION_KEY);
-            try{
-                android.content.pm.PackageInfo info=getPackageManager().getPackageInfo(getPackageName(),0);
-                existing|=info.firstInstallTime<info.lastUpdateTime;
-            }catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
-            android.content.SharedPreferences.Editor init=prefs.edit().putBoolean(LauncherSettingsActivity.SETUP,existing);
-            if(!existing)init.putString("custom_greeting","");
-            init.apply();
-        }
-        Liquid.theme(this);
-        setContentView(R.layout.activity_main);
+    protected final void initializeHome(android.content.SharedPreferences prefs) {
         density = getResources().getDisplayMetrics().density;
         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
         Config cfg = Config.load(this);
@@ -797,9 +776,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             int want = Math.max(shelfClearance, h - dockRow - gridRows - (int) ((AppAdapter.BOTTOM_ROOM_DP - homeOffset) * density));
             // Where the rows cannot fit even at the smallest tile (3 rows with the title on), the title keeps its
             // room above the dock and the last rows run off the bottom instead of the title drawing over the clock.
-            if (MainActivity.this.dockRow && cfg.dockTitle && rowsBelowDock > 0) want = Math.max(want, (int) (AppAdapter.TITLE_ROOM_DP * density));
+            if (HomeScreenActivity.this.dockRow && cfg.dockTitle && rowsBelowDock > 0) want = Math.max(want, (int) (AppAdapter.TITLE_ROOM_DP * density));
             // No dock to push down: the grid starts at the top, with room for the first row's zoom and glass.
-            if (!MainActivity.this.dockRow) want = (int) (AppAdapter.TOP_ROOM_DP * density);
+            if (!HomeScreenActivity.this.dockRow) want = (int) (AppAdapter.TOP_ROOM_DP * density);
             // A single row never shows the names under its tiles (the title above the row names the app), so the
             // 7dp gap and 22dp label item_app.xml keeps for them would only lift the row: sit it that much lower.
             if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
@@ -1098,10 +1077,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
                     .build(), vpnCallback);
         }
-        // Not after recreate(): the launch intent survives it and would open the settings again.
-        if (savedInstanceState == null && !openLauncherSettingsIfAsked(getIntent()) && !openLibraryIfAsked(getIntent())) {
-            openInputsIfAsked(getIntent());
-        }
     }
 
     /**
@@ -1124,7 +1099,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * open it again. Nothing to do when the TV has no inputs to list (the pill is hidden then).
      * top_menu hides the pill, so the list hangs under the gear there, as in showInputs().
      */
-    private boolean openInputsIfAsked(Intent intent) {
+    protected final boolean openInputsIfAsked(Intent intent) {
         if (intent == null || !ACTION_VIEW_INPUTS.equals(intent.getAction())) return false;
         setIntent(new Intent(Intent.ACTION_MAIN));
         View anchor = topMenu ? findViewById(R.id.btnSettings) : btnInputs;
@@ -1159,7 +1134,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * is replaced so a later recreate() does not open it again. With app_library off there is no library, so the
      * press only brings Home forward.
      */
-    private boolean openLibraryIfAsked(Intent intent) {
+    protected final boolean openLibraryIfAsked(Intent intent) {
         if (intent == null || !ACTION_APP_LIBRARY.equals(intent.getAction())) return false;
         setIntent(new Intent(Intent.ACTION_MAIN));
         if (!appLibraryEnabled) return true;
@@ -1169,7 +1144,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         return true;
     }
 
-    private boolean openLauncherSettingsIfAsked(Intent intent) {
+    protected final boolean openLauncherSettingsIfAsked(Intent intent) {
         if (intent == null || !ACTION_LAUNCHER_SETTINGS.equals(intent.getAction())) return false;
         setIntent(new Intent(Intent.ACTION_MAIN));
         startActivityForResult(new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST);
@@ -1181,13 +1156,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * Back to the top with the first dock tile focused, like the stock launcher. Back from an app
      * never comes this way, so returning to the app you left from is unchanged (#118).
      */
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        if (openLauncherSettingsIfAsked(intent)) return;
-        if (openLibraryIfAsked(intent)) return;
-        if (openInputsIfAsked(intent)) return;
-        if (intent == null || !intent.hasCategory(Intent.CATEGORY_HOME)) return;
+    protected final void returnToFirstTile() {
         if (gameDay != null && !stopped) gameDay.read();
         grid.scrollToPosition(0);
         lastFocused = 0;

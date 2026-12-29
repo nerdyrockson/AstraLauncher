@@ -19,7 +19,7 @@ final class ControlCenter extends LinearLayout {
     static final String MOON="M20 15 A9 9 0 0 1 9 3 A9 9 0 1 0 20 15 Z";
     static final String POWER="M12 3 V12 M7 6 A8 8 0 1 0 17 6";
     static final String HOME="M2 11 L12 3 L22 11 M5 9 V21 H10 V14 H14 V21 H19 V9";
-    private final MainActivity host;
+    private final HomeScreenActivity host;
     private final NowPlaying media;
     private final float density;
     private final boolean motion;
@@ -50,7 +50,7 @@ final class ControlCenter extends LinearLayout {
         t.setGravity(Gravity.CENTER_VERTICAL);
         return t;
     }
-    ControlCenter(MainActivity host,NowPlaying media,boolean motion){
+    ControlCenter(HomeScreenActivity host,NowPlaying media,boolean motion){
         super(host);
         this.host=host;this.media=media;this.motion=motion;
         density=getResources().getDisplayMetrics().density;

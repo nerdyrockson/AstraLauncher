@@ -1,4 +1,5 @@
 plugins {
+    id 'org.jetbrains.kotlin.android'
     id 'com.android.application'
 }
 
@@ -49,11 +50,11 @@ android {
 
     packagingOptions {
         resources {
-            // Kotlin metadata pulled in by AndroidX's dependencies. This launcher is plain Java and never reads it;
-            // leaving it out saves about 14 KB of every install.
-            excludes += ['kotlin/**', 'META-INF/*.version', 'META-INF/*.kotlin_module', 'DebugProbesKt.bin']
+            excludes += ['META-INF/*.version', 'META-INF/*.kotlin_module', 'DebugProbesKt.bin']
         }
     }
+
+    kotlinOptions { jvmTarget = '17' }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

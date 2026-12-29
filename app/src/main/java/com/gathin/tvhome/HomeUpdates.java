@@ -18,14 +18,14 @@ final class HomeUpdates {
     private static final String ENABLED = "daily";
     private static final long HOUR = 3600000L;
     private static final long DAY = 24 * HOUR;
-    private final MainActivity home;
+    private final HomeScreenActivity home;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::refresh;
     private final GradientDrawable dot = new GradientDrawable();
     private AtomicBoolean request;
     String available;
 
-    HomeUpdates(MainActivity home) {
+    HomeUpdates(HomeScreenActivity home) {
         this.home = home;
         dot.setShape(GradientDrawable.OVAL);
         dot.setColor(0xffff4848);

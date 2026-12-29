@@ -15,7 +15,7 @@ import java.util.*;
 @SuppressLint("MissingPermission") // Permission is checked before listing or scanning.
 final class BluetoothPane extends LinearLayout {
     static final int ACCESS=6182;
-    private final MainActivity host;
+    private final HomeScreenActivity host;
     private final ControlCenter panel;
     private final BluetoothAdapter adapter;
     private final Runnable back;
@@ -27,7 +27,7 @@ final class BluetoothPane extends LinearLayout {
             ?new String[]{Manifest.permission.BLUETOOTH_CONNECT,Manifest.permission.BLUETOOTH_SCAN}
             :new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
 
-    BluetoothPane(MainActivity host,ControlCenter panel,Runnable back){
+    BluetoothPane(HomeScreenActivity host,ControlCenter panel,Runnable back){
         super(host);
         this.host=host;this.panel=panel;this.back=back;
         setOrientation(VERTICAL);
