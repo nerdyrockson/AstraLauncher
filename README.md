@@ -84,7 +84,7 @@ Use Up and Down to browse the six settings sections. Press Right or OK to enter 
 
 This branch builds a single Android app from Kotlin 2.0.21 and Java 17. Both languages live under `app/src/main/java/com/gathin/tvhome`. Gradle installs the Kotlin compiler.
 
-`MainActivity.kt` handles startup, setup detection and Home intents. `HomeScreenActivity.java` still owns the Home views and their lifecycle. Input forwarding, input labels and mapping, clock format, icon pack selection and widget styles are in Kotlin. The Home and system screensavers share a Kotlin clock scene. Clock refresh, wallpaper sizing, rotation and time-of-day selection also run in Kotlin. The Android package name, launcher activity and stored preference keys remain unchanged.
+`MainActivity.kt` handles startup, setup detection and Home intents. `HomeScreenActivity.java` still owns the Home views and their lifecycle. Input forwarding, input labels and mapping, clock format, icon pack selection and widget styles are in Kotlin. The Home and system screensavers share a Kotlin clock scene. Clock refresh, wallpaper sizing, rotation and time-of-day selection also run in Kotlin. Kotlin also handles dock slot ordering, grid navigation and fading, library load coordination, tile refresh, memory trim policy, launch shortcuts and startup selection. The Android package name, launcher activity and stored preference keys remain unchanged.
 
 Use JDK 17, Android SDK Platform 34 and Build Tools 34.0.0. Set ANDROID_HOME to the SDK directory or open the repository root in Android Studio. Gradle 8.9 is included through the wrapper. The first build needs internet access to resolve dependencies.
 
