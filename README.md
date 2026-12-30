@@ -28,15 +28,15 @@ Press **OK** on a row with a downward arrow to open its menu. Use **Up** and **D
 
 ### Setup wizard
 
-Use the sidebar to jump to any of the seven steps. The screenshots use a sample name and location.
+Use the sidebar to jump to any of the seven steps. The progress strip shows where you are. Press **Right** to edit the selected setting or **Left** to return to the sidebar. These examples use Alex and London, England, UK.
 
 ![Step 1. Set the greeting name to Alex](docs/setup/step-1.png)
 
 | 2. Weather | 3. Wallpaper |
 | :---: | :---: |
-| ![Weather location set to London, England, UK](docs/setup/step-2.png) | ![Christmas Pine wallpaper preview](docs/setup/step-3.png) |
+| ![Weather location set to London, England, UK](docs/setup/step-2.png) | ![Graphite Silk wallpaper preview](docs/setup/step-3.png) |
 | **4. Glass style** | **5. Icon pack** |
-| ![Liquid Glass selected](docs/setup/step-4.png) | ![Glass icon pack preview](docs/setup/step-5.png) |
+| ![Clear Reflective glass selected](docs/setup/step-4.png) | ![Aurora icon pack preview](docs/setup/step-5.png) |
 | **6. Permissions** | **7. Default Home** |
 | ![Review permissions and access](docs/setup/step-6.png) | ![Astra set as the default Home app](docs/setup/step-7.png) |
 
@@ -68,7 +68,7 @@ Select the two sliders at the top right of Home to open **Control Center**. Use 
 
 Continue Watching’s **Spotlight** layout puts the selected title beside wide artwork and previews the next items. Use Left and Right to browse and OK to resume. Choose **Split** in Launcher settings for the previous two-column layout.
 
-Wi-Fi has moved from Home to **Control Center → Wi-Fi**. Select the tile to see nearby networks and connection options. Hold OK for Android network settings. The tile shows your network name when Android allows it.
+The Wi-Fi icon beside the weather pill shows whether Wi-Fi is connected. A slash means it is disconnected. Open **Control Center → Wi-Fi** to manage connections. Select the tile to see nearby networks and connection options. Hold OK for Android network settings. The tile shows your network name when Android allows it.
 
 For a previously joined network, choose **Saved networks** or **Use saved network**, then select the saved Wi-Fi name in Android settings. Android manages the password. For a new network, enter the password if needed and select **Request auto-join**. Approve the request if prompted. Android decides when to switch and may keep the existing connection. For an immediate manual switch, open Android Wi-Fi settings.
 

@@ -626,6 +626,31 @@ public abstract class HomeScreenActivity : Activity(), AppAdapter.TileListener {
      * Refreshes the network pill when the connection changes: at boot Wi-Fi often connects after
      * Home is shown.
      */
+    // Track physical Wi-Fi even when a VPN or Ethernet is the default route.
+    private val wifiLinks = mutableSetOf<Network>()
+    private val wifiStatusCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            handler.post { wifiLinks.add(network); renderWifiStatus() }
+        }
+
+        override fun onLost(network: Network) {
+            handler.post { wifiLinks.remove(network); renderWifiStatus() }
+        }
+    }
+
+    private fun renderWifiStatus() {
+        val indicator = findViewById<android.widget.ImageView>(R.id.homeWifiStatus)
+        val connected = wifiLinks.isNotEmpty()
+        indicator.setImageResource(if (connected) R.drawable.ic_wifi else R.drawable.ic_wifi_disconnected)
+        indicator.contentDescription = getString(
+            if (connected) R.string.home_wifi_connected else R.string.home_wifi_disconnected
+        )
+        indicator.setColorFilter(
+            if (BlueWaves.white(this)) 0xff172844.toInt() else android.graphics.Color.WHITE
+        )
+        indicator.alpha = if (connected) 1f else .7f
+    }
+
     private val networkCallback: ConnectivityManager.NetworkCallback =
         object : ConnectivityManager.NetworkCallback() {
 
@@ -1594,6 +1619,12 @@ public abstract class HomeScreenActivity : Activity(), AppAdapter.TileListener {
         val tim: TvInputManager? = getSystemService(TV_INPUT_SERVICE) as? TvInputManager
         if (tim != null) tim.registerCallback(inputCallback, handler)
         if (cm != null) {
+            wifiLinks.clear()
+            renderWifiStatus()
+            cm.registerNetworkCallback(
+                NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build(),
+                wifiStatusCallback,
+            )
             cm.registerDefaultNetworkCallback(networkCallback)
             cm.registerNetworkCallback(
                 NetworkRequest.Builder()
@@ -2162,6 +2193,7 @@ public abstract class HomeScreenActivity : Activity(), AppAdapter.TileListener {
         val tim: TvInputManager? = getSystemService(TV_INPUT_SERVICE) as? TvInputManager
         if (tim != null) tim.unregisterCallback(inputCallback)
         if (cm != null) {
+            cm.unregisterNetworkCallback(wifiStatusCallback)
             cm.unregisterNetworkCallback(networkCallback)
             cm.unregisterNetworkCallback(vpnCallback)
         }
@@ -3654,7 +3686,7 @@ public abstract class HomeScreenActivity : Activity(), AppAdapter.TileListener {
             var k: Int = 0
             while (k < n) {
                 val button: View = bar.getChildAt(if (rtl) n - 1 - k else k)
-                if (button !== btnInputs && button.getVisibility() == View.VISIBLE) return button
+                if (button !== btnInputs && button.isFocusable && button.visibility == View.VISIBLE) return button
                 k++
             }
         }

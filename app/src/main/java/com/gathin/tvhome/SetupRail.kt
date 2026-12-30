@@ -26,7 +26,7 @@ final internal class SetupRail {
     private fun box(color: Int): GradientDrawable {
         val bg: GradientDrawable = GradientDrawable()
         bg.setColor(color)
-        bg.setCornerRadius((dp(12)).toFloat())
+        bg.setCornerRadius((dp(11)).toFloat())
         return bg
     }
 
@@ -46,7 +46,7 @@ final internal class SetupRail {
         this.host = host
         rail = host.findViewById(R.id.setupRail)
         action = host.findViewById(R.id.stepAction)
-        val tint: GradientDrawable = box(0x5208172d)
+        val tint: GradientDrawable = box(0x4308172d)
         val r: Float = dp(24).toFloat()
         tint.setCornerRadii(floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r))
         rail.setBackground(tint)
@@ -54,11 +54,11 @@ final internal class SetupRail {
         val logo: Drawable? = host.getDrawable(R.mipmap.astra_icon)
         logo!!.setBounds(0, 0, dp(34), dp(34))
         title.setCompoundDrawablesRelative(logo, null, null, null)
-        rail.addView(title, -1, dp(43))
+        rail.addView(title, -1, dp(45))
         val caption: TextView = label("SETUP", 12)
         caption.setLetterSpacing(.15f)
-        caption.setTextColor(0xcaffffff.toInt())
-        rail.addView(caption, -1, dp(45))
+        caption.setTextColor(0xbeffffff.toInt())
+        rail.addView(caption, -1, dp(48))
         run {
             var i: Int = 0
             while (i < tabs.size) {
@@ -71,8 +71,8 @@ final internal class SetupRail {
                     null,
                 )
                 val bg: StateListDrawable = StateListDrawable()
-                bg.addState(intArrayOf(android.R.attr.state_focused), box(0xff1077ef.toInt()))
-                bg.addState(intArrayOf(android.R.attr.state_selected), box(0x38ffffff))
+                bg.addState(intArrayOf(android.R.attr.state_focused), box(0xff1379eb.toInt()))
+                bg.addState(intArrayOf(android.R.attr.state_selected), box(0x35ffffff))
                 t.setBackground(bg)
                 t.setFocusable(true)
                 t.setOnFocusChangeListener({ v, focused ->
@@ -108,10 +108,32 @@ final internal class SetupRail {
                 i++
             }
         }
+        val progress = host.findViewById<LinearLayout>(R.id.setupProgress)
+        if (progress.childCount == 0) {
+            for (i in tabs.indices) {
+                val params = LinearLayout.LayoutParams(0, -1, 1f)
+                if (i > 0) params.marginStart = dp(5)
+                progress.addView(View(host), params)
+            }
+        }
+        for (i in tabs.indices) {
+            progress.getChildAt(i).background = box(
+                when {
+                    i == step -> Color.WHITE
+                    i < step -> 0xff54acff.toInt()
+                    else -> 0x35ffffff
+                }
+            )
+        }
+        host.findViewById<TextView>(R.id.setupSection).text = when (step) {
+            0, 1 -> "Personalization"
+            2, 3, 4 -> "Appearance"
+            else -> "System"
+        }
         val logo: ImageView = host.findViewById(R.id.stepLogo)
         logo.setImageDrawable(
             if (step == 0) host.getDrawable(R.mipmap.astra_icon)
-            else SettingsSidebar.badge(host, dp(88), COLORS[step], ICONS[step])
+            else SettingsSidebar.badge(host, dp(60), COLORS[step], ICONS[step])
         )
     }
 

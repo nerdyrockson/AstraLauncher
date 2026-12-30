@@ -6,26 +6,38 @@
             android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="22dp"/>
         <View android:layout_width="1dp" android:layout_height="match_parent" android:background="#25FFFFFF"/>
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-            android:orientation="vertical" android:paddingHorizontal="36dp" android:paddingVertical="28dp">
-            <TextView android:id="@+id/stepLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:letterSpacing=".14" android:textColor="#DFFFFFFF" android:textSize="13sp" android:fontFamily="@font/outfit_medium"/>
+            android:orientation="vertical" android:paddingHorizontal="27dp" android:paddingTop="22dp" android:paddingBottom="14dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:id="@+id/stepTitle" android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="wrap_content" android:textColor="#FFFFFF"
+                    android:textSize="29sp" android:fontFamily="@font/outfit_medium"/>
+                <TextView android:id="@+id/stepLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:letterSpacing=".1" android:textColor="#DFFFFFFF" android:textSize="12sp"
+                    android:fontFamily="@font/outfit_medium"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/setupProgress" android:layout_width="match_parent"
+                android:layout_height="4dp" android:layout_marginTop="15dp" android:orientation="horizontal"
+                android:importantForAccessibility="no"/>
             <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
                 android:fillViewport="true" android:focusable="false" android:scrollbars="none">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:gravity="center" android:paddingVertical="12dp">
-                    <ImageView android:id="@+id/stepLogo" android:layout_width="88dp" android:layout_height="88dp"
-                        android:importantForAccessibility="no"/>
-                    <ImageView android:id="@+id/packPreview" android:layout_width="178dp" android:layout_height="100dp"
-                        android:visibility="gone" android:scaleType="fitXY" android:importantForAccessibility="no"/>
-                    <TextView android:id="@+id/stepTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:gravity="center" android:layout_marginTop="17dp" android:textColor="#FFFFFF"
-                        android:textSize="32sp" android:fontFamily="@font/header_bold"/>
-                    <TextView android:id="@+id/stepHelp" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:gravity="center" android:paddingHorizontal="24dp" android:layout_marginTop="9dp"
-                        android:textColor="#EEFFFFFF" android:textSize="17sp" android:fontFamily="@font/outfit_regular"/>
+                    android:orientation="vertical" android:paddingVertical="22dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:gravity="center_vertical" android:orientation="horizontal">
+                        <ImageView android:id="@+id/stepLogo" android:layout_width="60dp" android:layout_height="60dp"
+                            android:importantForAccessibility="no"/>
+                        <ImageView android:id="@+id/packPreview" android:layout_width="128dp" android:layout_height="72dp"
+                            android:visibility="gone" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+                        <TextView android:id="@+id/stepHelp" android:layout_width="0dp" android:layout_weight="1"
+                            android:layout_height="wrap_content" android:layout_marginStart="18dp"
+                            android:textColor="#EEFFFFFF" android:textSize="17sp" android:fontFamily="@font/outfit_regular"/>
+                    </LinearLayout>
+                    <TextView android:id="@+id/setupSection" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="26dp"
+                        android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF"/>
                     <com.gathin.tvhome.PreferenceRow android:id="@+id/stepAction" style="@style/SettingsRow"
-                        android:layout_marginHorizontal="28dp" android:layout_marginTop="25dp"
-                        android:nextFocusDown="@id/stepNext"/>
+                        android:layout_height="49dp" android:layout_marginTop="6dp" android:nextFocusDown="@id/stepNext"/>
                 </LinearLayout>
             </ScrollView>
             <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#38FFFFFF"/>

@@ -398,6 +398,17 @@
                     android:text="@string/vpn"
                     android:nextFocusDown="@+id/grid" />
 
+                <ImageView
+                    android:id="@+id/homeWifiStatus"
+                    android:layout_width="23dp"
+                    android:layout_height="23dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="3dp"
+                    android:layout_gravity="center_vertical"
+                    android:focusable="false"
+                    android:contentDescription="@string/home_wifi_disconnected"
+                    android:src="@drawable/ic_wifi_disconnected" />
+
                 <TextView
                     android:id="@+id/btnWifi"
                     style="@style/TopButton"
