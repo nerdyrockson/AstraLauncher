@@ -61,27 +61,36 @@ internal class ClockScene(root: View, config: Config, private val saverName: Str
             updateGreeting()
         }
         if (rotation.isNotEmpty()) {
-            val shown = root.context.getSharedPreferences("wallpaper_rotation", Context.MODE_PRIVATE)
-                .getString("image", "")
+            val shown =
+                root.context
+                    .getSharedPreferences("wallpaper_rotation", Context.MODE_PRIVATE)
+                    .getString("image", "")
             picture = WallpaperRotation.find(rotation, shown) ?: rotation.first()
         }
     }
 
-    private val tick = object : Runnable {
-        override fun run() {
-            content.animate().alpha(0f).setDuration(900).withLayer().withEndAction {
-                if (saverName != null) {
-                    step++
-                    updateGreeting()
-                }
-                placeClock()
-                content.animate().alpha(1f).setDuration(1200).withLayer().start()
-            }.start()
-            shiftGlow()
-            advanceWallpaper()
-            handler.postDelayed(this, MINUTE)
+    private val tick =
+        object : Runnable {
+            override fun run() {
+                content
+                    .animate()
+                    .alpha(0f)
+                    .setDuration(900)
+                    .withLayer()
+                    .withEndAction {
+                        if (saverName != null) {
+                            step++
+                            updateGreeting()
+                        }
+                        placeClock()
+                        content.animate().alpha(1f).setDuration(1200).withLayer().start()
+                    }
+                    .start()
+                shiftGlow()
+                advanceWallpaper()
+                handler.postDelayed(this, MINUTE)
+            }
         }
-    }
 
     private val reveal = Runnable {
         placeClock()
@@ -109,15 +118,17 @@ internal class ClockScene(root: View, config: Config, private val saverName: Str
 
     private fun updateGreeting() {
         val name = saverName ?: return
-        val id = when (LocalDateTime.now().hour) {
-            in 5..11 -> R.string.good_morning
-            in 12..16 -> R.string.good_afternoon
-            in 17..21 -> R.string.good_evening
-            else -> R.string.good_night
-        }
+        val id =
+            when (LocalDateTime.now().hour) {
+                in 5..11 -> R.string.good_morning
+                in 12..16 -> R.string.good_afternoon
+                in 17..21 -> R.string.good_evening
+                else -> R.string.good_night
+            }
         val line = content.resources.getString(id)
         content.findViewById<TextView>(R.id.saverGreeting).text =
-            if (name.isEmpty()) line else content.resources.getString(R.string.greeting_with_name, line, name)
+            if (name.isEmpty()) line
+            else content.resources.getString(R.string.greeting_with_name, line, name)
     }
 
     private fun placeClock() {
@@ -133,7 +144,10 @@ internal class ClockScene(root: View, config: Config, private val saverName: Str
         } else {
             content.x = (w - content.width).coerceAtLeast(0f) * (.1f + .8f * random.nextFloat())
             content.y = (h - content.height).coerceAtLeast(0f) * (.1f + .8f * random.nextFloat())
-            glow.setGradientCenter((content.x + content.width / 2f) / w, (content.y + content.height / 2f) / h)
+            glow.setGradientCenter(
+                (content.x + content.width / 2f) / w,
+                (content.y + content.height / 2f) / h,
+            )
         }
     }
 
@@ -142,14 +156,24 @@ internal class ClockScene(root: View, config: Config, private val saverName: Str
         shownMs += MINUTE
         if (shownMs < rotationMs) return
         shownMs = 0
-        val candidates = if (moods.isEmpty()) rotation else {
-            val now = LocalDateTime.now()
-            val res = ambient.resources
-            val sun = WallpaperMood.sun(now.toLocalDate(), res.getString(R.string.latitude),
-                res.getString(R.string.longitude), ZoneId.systemDefault())
-            WallpaperMood.select(rotation, moods,
-                WallpaperMood.timeOfDay(now.hour * 60 + now.minute, sun[0], sun[1]))
-        }
+        val candidates =
+            if (moods.isEmpty()) rotation
+            else {
+                val now = LocalDateTime.now()
+                val res = ambient.resources
+                val sun =
+                    WallpaperMood.sun(
+                        now.toLocalDate(),
+                        res.getString(R.string.latitude),
+                        res.getString(R.string.longitude),
+                        ZoneId.systemDefault(),
+                    )
+                WallpaperMood.select(
+                    rotation,
+                    moods,
+                    WallpaperMood.timeOfDay(now.hour * 60 + now.minute, sun[0], sun[1]),
+                )
+            }
         val next = WallpaperRotation.pick(candidates, picture?.name, order, random) ?: return
         if (next == picture) return
         picture = next
@@ -171,7 +195,9 @@ internal class ClockScene(root: View, config: Config, private val saverName: Str
                 } else {
                     wallpaperShown = true
                     ambient.background = null
-                    ambient.setImageDrawable(LayerDrawable(arrayOf(BitmapDrawable(res, bitmap), ColorDrawable(shade))))
+                    ambient.setImageDrawable(
+                        LayerDrawable(arrayOf(BitmapDrawable(res, bitmap), ColorDrawable(shade)))
+                    )
                 }
             }
         }
@@ -184,7 +210,10 @@ internal class ClockScene(root: View, config: Config, private val saverName: Str
         val to = palette[colorIndex]
         val mix = ArgbEvaluator()
         // Sixteen updates over eight seconds avoid full-screen redraws on every frame.
-        for (i in 1..16) handler.postDelayed({ setGlow(mix.evaluate(i / 16f, from, to) as Int) }, i * 500L)
+        for (i in 1..16) handler.postDelayed(
+            { setGlow(mix.evaluate(i / 16f, from, to) as Int) },
+            i * 500L,
+        )
     }
 
     private fun setGlow(color: Int) {
@@ -200,7 +229,8 @@ internal class ClockScene(root: View, config: Config, private val saverName: Str
         private const val MINUTE = 60_000L
         private val palette = intArrayOf(0x2b5cff, 0x00a39a, 0x8a3ffc, 0xe0661b, 0xd6336c)
 
-        @JvmStatic fun dimLevel(prefs: SharedPreferences) =
+        @JvmStatic
+        fun dimLevel(prefs: SharedPreferences) =
             prefs.getInt(DIM_KEY, 0).takeIf { it in shades.indices } ?: 0
 
         fun offset(step: Int, w: Float, h: Float, width: Int, height: Int): Pair<Float, Float> {
@@ -227,7 +257,8 @@ internal class ClockScene(root: View, config: Config, private val saverName: Str
                     options.inDensity = it[0]
                     options.inTargetDensity = it[1]
                 }
-                options.inPreferredConfig = if (deep) Bitmap.Config.ARGB_8888 else Bitmap.Config.RGB_565
+                options.inPreferredConfig =
+                    if (deep) Bitmap.Config.ARGB_8888 else Bitmap.Config.RGB_565
                 options.inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)
                 BitmapFactory.decodeFile(file.path, options)
             } catch (_: Exception) {

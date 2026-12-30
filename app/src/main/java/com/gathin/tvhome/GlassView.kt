@@ -12,18 +12,22 @@ class GlassView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val density = resources.displayMetrics.density
     private var radius = 20f * density
     private val rect = RectF()
-    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 2.35f * density
-        color = -1
-    }
-    private val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        color = 0x50101624
-        strokeWidth = 5f * density
-    }
+    private val rim =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 2.35f * density
+            color = -1
+        }
+    private val glow =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            color = 0x50101624
+            strokeWidth = 5f * density
+        }
 
-    init { setLayerType(LAYER_TYPE_HARDWARE, null) }
+    init {
+        setLayerType(LAYER_TYPE_HARDWARE, null)
+    }
 
     fun setAccent(argb: Int) {
         rim.color = TileOptics.accent(argb)

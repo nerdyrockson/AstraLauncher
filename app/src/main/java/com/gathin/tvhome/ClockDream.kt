@@ -7,7 +7,8 @@ import android.service.dreams.DreamService
 class ClockDream : DreamService() {
     private var scene: ClockScene? = null
 
-    override fun attachBaseContext(base: Context) = super.attachBaseContext(LauncherLocale.wrap(base))
+    override fun attachBaseContext(base: Context) =
+        super.attachBaseContext(LauncherLocale.wrap(base))
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()

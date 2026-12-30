@@ -12,7 +12,8 @@ import android.widget.Toast
 class HomeSettingsActivity : Activity() {
     private var left = false
 
-    override fun attachBaseContext(base: Context) = super.attachBaseContext(LauncherLocale.wrap(base))
+    override fun attachBaseContext(base: Context) =
+        super.attachBaseContext(LauncherLocale.wrap(base))
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)

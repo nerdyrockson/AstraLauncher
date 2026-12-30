@@ -11,7 +11,8 @@ import android.view.View
 class ClockActivity : Activity() {
     private lateinit var scene: ClockScene
 
-    override fun attachBaseContext(base: Context) = super.attachBaseContext(LauncherLocale.wrap(base))
+    override fun attachBaseContext(base: Context) =
+        super.attachBaseContext(LauncherLocale.wrap(base))
 
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,8 +22,10 @@ class ClockActivity : Activity() {
         val root = window.decorView
         val config = Config.load(this)
         ClockFormat.apply(root, config.clockFormat)
-        root.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or
-            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE
+        root.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_IMMERSIVE
         scene = ClockScene(root, config, config.greetingName)
     }
 

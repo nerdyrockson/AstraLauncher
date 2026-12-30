@@ -2,7 +2,8 @@ package com.gathin.tvhome
 
 object InputSources {
     /** Vendor source number, -1 for hidden, or null if unspecified. */
-    @JvmStatic fun mapped(mappings: List<String?>?, inputId: String?): Int? {
+    @JvmStatic
+    fun mapped(mappings: List<String?>?, inputId: String?): Int? {
         val input = inputId?.substringAfterLast('/') ?: return null
         for (mapping in mappings.orEmpty()) {
             val split = mapping?.indexOf('=') ?: continue
@@ -13,7 +14,8 @@ object InputSources {
         return null
     }
 
-    @JvmStatic fun isComponent(inputAction: String?): Boolean {
+    @JvmStatic
+    fun isComponent(inputAction: String?): Boolean {
         val slash = inputAction?.indexOf('/') ?: return false
         return slash > 0 && slash < inputAction.lastIndex && inputAction.lastIndexOf('/') == slash
     }

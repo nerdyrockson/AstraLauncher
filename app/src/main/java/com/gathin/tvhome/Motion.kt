@@ -16,9 +16,13 @@ object Motion {
 
     @JvmStatic fun lift(dock: Boolean, density: Float) = (if (dock) -5f else -4f) * density
 
-    @JvmStatic fun reduce(spring: SpringAnimation) {
-        spring.setSpring(SpringForce().setStiffness(REDUCED_STIFFNESS)
-            .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY))
+    @JvmStatic
+    fun reduce(spring: SpringAnimation) {
+        spring.setSpring(
+            SpringForce()
+                .setStiffness(REDUCED_STIFFNESS)
+                .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY)
+        )
         spring.setMinimumVisibleChange(REDUCED_MIN_CHANGE)
     }
 }

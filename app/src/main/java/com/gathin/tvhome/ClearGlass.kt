@@ -16,15 +16,50 @@ class ClearGlass {
     private fun prepare(w: Int, h: Int) {
         width = w
         height = h
-        reflection = LinearGradient(0f, 0f, w * .64f, h * .77f,
-            intArrayOf(0x68ffffff, 0x11faffff, 0x03ffffff, 0x1af6ffff, 0x03ffffff, 0x02ffffff, 0x20daefff),
-            floatArrayOf(0f, .17f, .27f, .41f, .42f, .77f, 1f), clamp)
-        rim = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(),
-            intArrayOf(-1, 0xa0faffff.toInt(), 0x29ffffff, 0xabd4faff.toInt(), 0x42ffffff, -1),
-            floatArrayOf(0f, .14f, .37f, .59f, .77f, 1f), clamp)
-        bevel = LinearGradient(0f, 0f, 0f, h.toFloat(),
-            intArrayOf(0xf5ffffff.toInt(), 0x126abfff, 0x11031c48, 0x39bfe9ff, 0xf5ffffff.toInt()),
-            floatArrayOf(0f, .22f, .51f, .88f, 1f), clamp)
+        reflection =
+            LinearGradient(
+                0f,
+                0f,
+                w * .64f,
+                h * .77f,
+                intArrayOf(
+                    0x68ffffff,
+                    0x11faffff,
+                    0x03ffffff,
+                    0x1af6ffff,
+                    0x03ffffff,
+                    0x02ffffff,
+                    0x20daefff,
+                ),
+                floatArrayOf(0f, .17f, .27f, .41f, .42f, .77f, 1f),
+                clamp,
+            )
+        rim =
+            LinearGradient(
+                0f,
+                0f,
+                w.toFloat(),
+                h.toFloat(),
+                intArrayOf(-1, 0xa0faffff.toInt(), 0x29ffffff, 0xabd4faff.toInt(), 0x42ffffff, -1),
+                floatArrayOf(0f, .14f, .37f, .59f, .77f, 1f),
+                clamp,
+            )
+        bevel =
+            LinearGradient(
+                0f,
+                0f,
+                0f,
+                h.toFloat(),
+                intArrayOf(
+                    0xf5ffffff.toInt(),
+                    0x126abfff,
+                    0x11031c48,
+                    0x39bfe9ff,
+                    0xf5ffffff.toInt(),
+                ),
+                floatArrayOf(0f, .22f, .51f, .88f, 1f),
+                clamp,
+            )
     }
 
     fun draw(c: Canvas, w: Int, h: Int, r: Float, unit: Float, base: Int, opacity: Int) {
@@ -49,10 +84,12 @@ class ClearGlass {
     }
 
     companion object {
-        @JvmField val PEARL = intArrayOf(-1, 0xffdbfaff.toInt(), 0xffabbdd8.toInt(), -1, 0xffe6f4ff.toInt())
+        @JvmField
+        val PEARL = intArrayOf(-1, 0xffdbfaff.toInt(), 0xffabbdd8.toInt(), -1, 0xffe6f4ff.toInt())
         private val clamp = Shader.TileMode.CLAMP
 
-        @JvmStatic fun render(res: Resources, mark: Drawable): Drawable {
+        @JvmStatic
+        fun render(res: Resources, mark: Drawable): Drawable {
             if (mark !is BitmapDrawable) return mark
             val tile = Bitmap.createBitmap(320, 180, Bitmap.Config.ARGB_8888)
             val c = Canvas(tile)

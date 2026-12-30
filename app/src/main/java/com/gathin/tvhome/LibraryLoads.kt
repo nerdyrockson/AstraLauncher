@@ -11,5 +11,6 @@ class LibraryLoads {
     }
 
     fun isLatest(load: Int) = load == latest
+
     fun takeReveal() = revealPending.also { revealPending = false }
 }

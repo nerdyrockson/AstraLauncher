@@ -8,11 +8,12 @@ internal object TileOptics {
         return (255 shl 24) or (lift(16) shl 16) or (lift(8) shl 8) or lift(0)
     }
 
-    fun hue(pkg: String, hue: Float, saturation: Float, value: Float) = when {
-        "youtube" in pkg -> 355f
-        saturation < .24f || value < .22f -> Math.floorMod(pkg.hashCode(), 360).toFloat()
-        else -> hue
-    }
+    fun hue(pkg: String, hue: Float, saturation: Float, value: Float) =
+        when {
+            "youtube" in pkg -> 355f
+            saturation < .24f || value < .22f -> Math.floorMod(pkg.hashCode(), 360).toFloat()
+            else -> hue
+        }
 
     fun markScale(width: Int, height: Int): Float =
         if (width <= 0 || height <= 0) 0f else minOf(168f / width, 80f / height)

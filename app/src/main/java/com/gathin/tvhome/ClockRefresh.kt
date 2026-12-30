@@ -37,6 +37,7 @@ class ClockRefresh(private val root: View) : Runnable, DisplayManager.DisplayLis
     }
 
     override fun onDisplayAdded(displayId: Int) = Unit
+
     override fun onDisplayRemoved(displayId: Int) = Unit
 
     private fun schedule() {

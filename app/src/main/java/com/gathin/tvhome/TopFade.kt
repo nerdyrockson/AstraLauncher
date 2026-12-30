@@ -18,19 +18,31 @@ class TopFade private constructor(private val length: Float) : RecyclerView.Item
         val fade = height(parent.computeVerticalScrollOffset(), length)
         if (fade <= 0f) return
         if (fade != shaderHeight) {
-            paint.shader = LinearGradient(0f, 0f, 0f, fade, Color.BLACK, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            paint.shader =
+                LinearGradient(
+                    0f,
+                    0f,
+                    0f,
+                    fade,
+                    Color.BLACK,
+                    Color.TRANSPARENT,
+                    Shader.TileMode.CLAMP,
+                )
             shaderHeight = fade
         }
         c.drawRect(0f, 0f, parent.width.toFloat(), fade, paint)
     }
 
     companion object {
-        @JvmStatic fun attach(grid: RecyclerView, length: Float) {
+        @JvmStatic
+        fun attach(grid: RecyclerView, length: Float) {
             // Isolate DST_OUT so the fade reveals the wallpaper instead of erasing the window.
             grid.setLayerType(View.LAYER_TYPE_HARDWARE, null)
             grid.addItemDecoration(TopFade(length))
         }
 
-        @JvmStatic fun height(scrolled: Int, length: Float) = minOf(length, scrolled.toFloat()).coerceAtLeast(0f)
+        @JvmStatic
+        fun height(scrolled: Int, length: Float) =
+            minOf(length, scrolled.toFloat()).coerceAtLeast(0f)
     }
 }

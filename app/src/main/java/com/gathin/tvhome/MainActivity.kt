@@ -24,20 +24,24 @@ class MainActivity : HomeScreenActivity() {
 
     private fun initializeSetup(prefs: android.content.SharedPreferences) {
         if (prefs.contains(LauncherSettingsActivity.SETUP)) return
-        val existing = prefs.contains(Config.SETTINGS_REVISION_KEY) || try {
-            val info = packageManager.getPackageInfo(packageName, 0)
-            info.firstInstallTime < info.lastUpdateTime
-        } catch (_: PackageManager.NameNotFoundException) {
-            false
-        }
+        val existing =
+            prefs.contains(Config.SETTINGS_REVISION_KEY) ||
+                try {
+                    val info = packageManager.getPackageInfo(packageName, 0)
+                    info.firstInstallTime < info.lastUpdateTime
+                } catch (_: PackageManager.NameNotFoundException) {
+                    false
+                }
         val editor = prefs.edit().putBoolean(LauncherSettingsActivity.SETUP, existing)
         if (!existing) editor.putString("custom_greeting", "")
         editor.apply()
     }
 
     private fun routeShortcut(request: Intent?): Boolean =
-        request != null && (openLauncherSettingsIfAsked(request) ||
-            openLibraryIfAsked(request) || openInputsIfAsked(request))
+        request != null &&
+            (openLauncherSettingsIfAsked(request) ||
+                openLibraryIfAsked(request) ||
+                openInputsIfAsked(request))
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

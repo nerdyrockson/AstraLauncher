@@ -8,20 +8,34 @@ import android.view.View
 import android.view.ViewGroup
 import com.gathin.tvhome.TileOptics.smooth
 
-internal class AstraSplash private constructor(host: Activity, private val wallpaper: WallpaperPlayer) : View(host) {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-        textAlign = Paint.Align.CENTER
-        typeface = resources.getFont(R.font.outfit_medium)
-        textSize = 32f
-    }
-    private val icon = BitmapFactory.decodeResource(resources, R.mipmap.astra_icon,
-        BitmapFactory.Options().apply { inScaled = false })
+internal class AstraSplash
+private constructor(host: Activity, private val wallpaper: WallpaperPlayer) : View(host) {
+    private val paint =
+        Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            textAlign = Paint.Align.CENTER
+            typeface = resources.getFont(R.font.outfit_medium)
+            textSize = 32f
+        }
+    private val icon =
+        BitmapFactory.decodeResource(
+            resources,
+            R.mipmap.astra_icon,
+            BitmapFactory.Options().apply { inScaled = false },
+        )
     private val tile = RectF(-66f, -66f, 66f, 66f)
     private val mask = Path().apply { addRoundRect(tile, 32f, 32f, Path.Direction.CW) }
     private val card = Liquid(Liquid.PANEL)
     private val frame = Liquid(Liquid.TILE)
-    private val light = LinearGradient(-48f, 0f, 48f, 0f,
-        intArrayOf(0x00ffffff, 0x68ffffff, 0x00ffffff), null, Shader.TileMode.CLAMP)
+    private val light =
+        LinearGradient(
+            -48f,
+            0f,
+            48f,
+            0f,
+            intArrayOf(0x00ffffff, 0x68ffffff, 0x00ffffff),
+            null,
+            Shader.TileMode.CLAMP,
+        )
     private var start = -1L
     private var fading = false
     private val begin = Runnable {
@@ -31,7 +45,9 @@ internal class AstraSplash private constructor(host: Activity, private val wallp
         }
     }
 
-    init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+    init {
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
 
     override fun onWindowFocusChanged(focused: Boolean) {
         super.onWindowFocusChanged(focused)
@@ -89,10 +105,12 @@ internal class AstraSplash private constructor(host: Activity, private val wallp
         const val KEY = "splash_enabled"
         private var shown = false
 
-        @JvmStatic fun show(host: Activity, wallpaper: WallpaperPlayer): AstraSplash? {
+        @JvmStatic
+        fun show(host: Activity, wallpaper: WallpaperPlayer): AstraSplash? {
             if (shown || !ValueAnimator.areAnimatorsEnabled()) return null
             shown = true
-            if (!host.getSharedPreferences(Config.SETTINGS_NAME, 0).getBoolean(KEY, true)) return null
+            if (!host.getSharedPreferences(Config.SETTINGS_NAME, 0).getBoolean(KEY, true))
+                return null
             val splash = AstraSplash(host, wallpaper)
             host.findViewById<ViewGroup>(android.R.id.content).addView(splash, -1, -1)
             return splash

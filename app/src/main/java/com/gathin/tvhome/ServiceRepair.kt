@@ -1,0 +1,158 @@
+package com.gathin.tvhome
+
+import android.Manifest
+import android.content.ComponentName
+import android.content.ContentResolver
+import android.content.Context
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.provider.Settings
+import java.util.ArrayList
+import java.util.Objects
+
+/**
+ * Android takes an app's accessibility services off the enabled list when the app is force-stopped
+ * (Settings, a cleaner app, or am force-stop), and the remote's Home, Input and app buttons then
+ * stop working until the helper is turned on again over ADB. With restore_key_services on, a
+ * running helper records itself here and drops the record when Android unbinds it (the user turned
+ * it off); a force stop kills the process before that, so the record stays. Home starting again
+ * puts recorded helpers back on the list, when the installer granted WRITE_SECURE_SETTINGS. With
+ * the flag off nothing is recorded and nothing is restored.
+ */
+final internal class ServiceRepair {
+
+    private constructor() {}
+
+    companion object {
+        private val PREFS: String = "accessibility_helpers"
+
+        @JvmStatic
+        internal fun connected(context: Context, service: Class<*>) {
+            prefs(context).edit().putBoolean(service.getName(), true).apply()
+        }
+
+        @JvmStatic
+        internal fun disconnected(context: Context, service: Class<*>) {
+            prefs(context).edit().remove(service.getName()).apply()
+        }
+
+        @JvmStatic
+        internal fun restore(context: Context) {
+            if (
+                context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) !=
+                    PackageManager.PERMISSION_GRANTED
+            )
+                return
+            try {
+                val cr: ContentResolver = context.getContentResolver()
+                val list: String? =
+                    Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+                val enabled: MutableList<ComponentName> = ArrayList()
+                if (list != null) {
+                    for (entry: String in list.split(":")) {
+                        val name: ComponentName? = ComponentName.unflattenFromString(entry)
+                        if (name != null) enabled.add(name)
+                    }
+                }
+                val recorded: MutableList<ComponentName> = ArrayList()
+                for (service: String in prefs(context).getAll().keys) {
+                    recorded.add(ComponentName(context.getPackageName(), service))
+                }
+                if (recorded.isEmpty()) return
+                // The list without our recorded helpers, then with all of them.
+                val others: StringBuilder = StringBuilder()
+                for (name: ComponentName in enabled) {
+                    if (recorded.contains(name)) continue
+                    if (others.length > 0) others.append(':')
+                    others.append(name.flattenToShortString())
+                }
+                val updated: StringBuilder = StringBuilder(others)
+                var missing: Boolean = false
+                for (name: ComponentName in recorded) {
+                    if (!enabled.contains(name)) missing = true
+                    if (updated.length > 0) updated.append(':')
+                    updated.append(name.flattenToShortString())
+                }
+                // Hisense songshan's standby kill leaves the list naming the helper and only drops
+                // the switch to 0, with
+                // the helper marked crashed (#3404): a confirmed 0 needs the same cycle. Default
+                // -1, so an absent or
+                // unreadable switch with a complete list is left alone.
+                if (
+                    !missing &&
+                        Settings.Secure.getInt(cr, Settings.Secure.ACCESSIBILITY_ENABLED, -1) != 0
+                )
+                    return
+                // A killed helper also lands on Android's "Crashed services" list (dumpsys
+                // accessibility), and a
+                // crashed service is never bound again, so putting it back on the list alone binds
+                // nothing and the
+                // switch falls back to 0 (Hisense songshan, Android 11, whose standby kills
+                // third-party apps). Android
+                // drops the crashed mark when it sees the helper leave the enabled list, so add,
+                // remove, add: after a
+                // force stop the list is already empty, and a removal that changes nothing is not
+                // seen. Off the main
+                // thread, so Home does not wait for the pauses. Each write first checks the list
+                // still reads what the
+                // previous step left, and the cycle stops otherwise: a service turned on or off
+                // during a pause stays
+                // that way instead of being overwritten by a snapshot.
+                val without: String = others.toString()
+                val with: String = updated.toString()
+                Thread(
+                        {
+                            run {
+                                try {
+                                    if (!replaceList(cr, list, with)) return@run
+                                    Thread.sleep(1000)
+                                    if (!replaceList(cr, with, without)) return@run
+                                    Thread.sleep(1000)
+                                    if (!replaceList(cr, without, with)) return@run
+                                    Settings.Secure.putInt(
+                                        cr,
+                                        Settings.Secure.ACCESSIBILITY_ENABLED,
+                                        1,
+                                    )
+                                } catch (ignored: RuntimeException) {
+                                    // The setting is the system's; a refusal leaves the helper off,
+                                    // as before.
+                                } catch (ignored: InterruptedException) {
+                                    // The setting is the system's; a refusal leaves the helper off,
+                                    // as before.
+                                }
+                            }
+                        },
+                        "ServiceRepair",
+                    )
+                    .start()
+            } catch (ignored: RuntimeException) {
+                // The setting is the system's; a refusal leaves the helper off, as before.
+            }
+        }
+
+        /**
+         * Writes the enabled list only while it still reads {@code expected}; an absent list counts
+         * as empty.
+         */
+        @JvmStatic
+        private fun replaceList(cr: ContentResolver, expected: String?, updated: String): Boolean {
+            val now: String? =
+                Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+            return Objects.equals(
+                if (now == null) "" else now,
+                if (expected == null) "" else expected,
+            ) &&
+                Settings.Secure.putString(
+                    cr,
+                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+                    updated,
+                )
+        }
+
+        @JvmStatic
+        private fun prefs(context: Context): SharedPreferences {
+            return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        }
+    }
+}
