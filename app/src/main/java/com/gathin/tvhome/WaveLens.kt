@@ -4,7 +4,8 @@ import android.graphics.*
 import android.view.View
 
 /** Sample only our built-in wave artwork. No screen captures or background rendering. */
-final internal class WaveLens {
+@androidx.annotation.RequiresApi(33)
+internal class WaveLens {
 
     private var wasSoft: Boolean = false
 

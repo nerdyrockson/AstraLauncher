@@ -82,13 +82,19 @@ final internal class ControlCenter : LinearLayout {
         setPadding(dp(16), dp(10), dp(16), dp(16))
         header = line()
         header.setPadding(dp(7), 0, dp(4), 0)
-        header.addView(text("Control Center", 22), cell(42))
-        val clock: TextClock = TextClock(host)
-        clock.setTextSize(15f)
-        clock.setTextColor(0xe5ffffff.toInt())
-        clock.setTypeface(getResources().getFont(R.font.outfit_medium))
-        header.addView(clock)
-        addView(header, -1, dp(45))
+        timeBlock =
+            LinearLayout(host).apply {
+                orientation = VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(clockLine(27, "h:mm a", "HH:mm"))
+                addView(clockLine(13, "EEE, d MMMM", "EEE, d MMMM").apply { alpha = .78f })
+            }
+        header.addView(timeBlock, cell(56))
+        detailTitle = text("", 21)
+        header.addView(detailTitle, cell(56))
+        hint = text("", 13).apply { gravity = Gravity.CENTER }
+        page(null)
+        addView(header, -1, dp(56))
         val scroll: ScrollView = ScrollView(host)
         scroll.setClipChildren(false)
         scroll.setFocusable(false)
@@ -248,29 +254,94 @@ final internal class ControlCenter : LinearLayout {
         return g
     }
 
-    private var groups: LinearLayout? = null
-    private var group: LinearLayout? = null
+    private lateinit var hint: TextView
+    private var shortcutRow: LinearLayout? = null
+    private lateinit var links: LinearLayout
+    private lateinit var timeBlock: LinearLayout
+    private lateinit var detailTitle: TextView
+    private lateinit var transport: LinearLayout
+    private var weather: TextView? = null
+    private var isWeather: Boolean? = null
+
+    private fun page(label: String?) {
+        detailTitle.text = label
+        detailTitle.visibility = if (label == null) GONE else VISIBLE
+        timeBlock.visibility = if (label == null) VISIBLE else GONE
+        hint.visibility = if (label == null) VISIBLE else GONE
+    }
+
+    private fun clockLine(size: Int, twelve: String, twentyFour: String) =
+        TextClock(host).apply {
+            format12Hour = twelve
+            format24Hour = twentyFour
+            textSize = size.toFloat()
+            setTextColor(Color.WHITE)
+            typeface = resources.getFont(R.font.outfit_medium)
+            includeFontPadding = false
+        }
+
+    private fun glyph(path: String, size: Int): Drawable {
+        val bitmap = Bitmap.createBitmap(dp(size), dp(size), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val scale = dp(size) / 24f
+        canvas.scale(scale, scale)
+        canvas.drawPath(
+            androidx.core.graphics.PathParser.createPathFromPathData(path)!!,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
+                strokeWidth = 1.8f
+                color = Color.WHITE
+            },
+        )
+        return BitmapDrawable(resources, bitmap)
+    }
+
+    private fun round(label: CharSequence, path: String, size: Int, action: Runnable): ImageView {
+        val icon = ImageView(host)
+        icon.contentDescription = label
+        icon.setImageDrawable(glyph(path, size / 2))
+        icon.scaleType = ImageView.ScaleType.CENTER
+        button(icon, action, path != OUTPUT, size)
+        val focus = icon.onFocusChangeListener
+        icon.onFocusChangeListener = OnFocusChangeListener { v, focused ->
+            focus?.onFocusChange(v, focused)
+            if (focused) hint.text = label
+        }
+        return icon
+    }
+
+    internal fun settings(action: Runnable) {
+        header.addView(
+            round(host.getString(R.string.launcher_settings), GEAR, 44, action),
+            dp(44),
+            dp(44),
+        )
+    }
 
     internal fun startGroups() {
-        pending = null
-        groups = line()
-        groups!!.setClipChildren(false)
-        append(groups!!, 115)
-        nextGroup()
+        links = line()
+        append(links, 62)
     }
 
-    internal fun nextGroup() {
-        if (group != null) groups!!.addView(View(host), dp(10), 1)
-        group = LinearLayout(host)
-        group!!.setOrientation(VERTICAL)
-        group!!.setPadding(dp(4), dp(4), dp(4), dp(4))
-        group!!.setBackground(surface(24, 0x45ffffff, 0x14ffffff, 0x48ffffff))
-        groups!!.addView(group, cell(115))
-    }
-
-    internal fun endGroups() {
-        group = null
-        groups = null
+    private fun connect(label: String, path: String, action: Runnable): TextView {
+        val t = text(label, 14)
+        t.setSingleLine(false)
+        t.maxLines = 2
+        t.compoundDrawablePadding = dp(7)
+        t.setPaddingRelative(dp(10), 0, dp(7), 0)
+        t.setCompoundDrawablesRelative(
+            SettingsSidebar.badge(host, dp(31), 0xff228afa.toInt(), path, 12),
+            null,
+            null,
+            null,
+        )
+        button(t, action, false, 32)
+        if (links.childCount != 0) links.addView(View(host), dp(8), 1)
+        links.addView(t, cell(62))
+        if (first == null) first = t
+        return t
     }
 
     internal fun attach(p: PopupWindow) {
@@ -283,11 +354,7 @@ final internal class ControlCenter : LinearLayout {
             intArrayOf(android.R.attr.state_focused),
             surface(radius, 0xffffffff.toInt(), 0xc3ebf5ff.toInt(), 0xffffffff.toInt()),
         )
-        bg.addState(
-            IntArray(0),
-            if (group == null) surface(radius, 0x3cffffff, 0x14ffffff, 0x43ffffff)
-            else box(0, radius),
-        )
+        bg.addState(IntArray(0), surface(radius, 0x3cffffff, 0x14ffffff, 0x43ffffff))
         v.setBackground(bg)
         v.setFocusable(true)
         v.setOnClickListener({ x ->
@@ -298,6 +365,7 @@ final internal class ControlCenter : LinearLayout {
         })
         v.setOnFocusChangeListener({ x, focused ->
             run {
+                if (focused && !inDetail() && !inBluetooth()) hint.text = x.contentDescription
                 if (x is TextView)
                     (x as TextView).setTextColor(if (focused) 0xff122038.toInt() else Color.WHITE)
                 if (x is ImageView)
@@ -317,64 +385,34 @@ final internal class ControlCenter : LinearLayout {
         })
     }
 
-    internal fun power(action: Runnable) {
-        val t: TextView = text("", 15)
-        t.setContentDescription(host.getString(R.string.power_menu))
-        t.setCompoundDrawables(
-            SettingsSidebar.badge(host, dp(27), 0xfffa535c.toInt(), POWER, 12),
-            null,
-            null,
-            null,
-        )
-        button(t, action, true, 19)
-        t.setPadding(dp(5), 0, dp(5), 0)
-        val lp: LayoutParams = LayoutParams(dp(37), dp(37))
-        lp.setMarginStart(dp(14))
-        header.addView(t, lp)
-    }
-
     private fun append(row: View, height: Int) {
-        val lp: LayoutParams = LayoutParams(-1, dp(height))
-        lp.topMargin = dp(8)
-        body.addView(row, lp)
+        body.addView(row, LayoutParams(-1, dp(height)).apply { topMargin = dp(8) })
     }
 
-    private var pending: LinearLayout? = null
-
-    internal fun tile(label: CharSequence, path: String?, color: Int, action: Runnable) {
-        if (group == null) {
-            if (pending == null) {
-                pending = line()
-                pending!!.setClipChildren(false)
-                append(pending!!, 54)
-            } else pending!!.addView(View(host), dp(8), 1)
-        }
-        val t: TextView = text(label, 14)
-        t.setContentDescription(label)
-        val icon: Drawable? =
-            if (path == null) host.getDrawable(R.mipmap.astra_icon)
-            else SettingsSidebar.badge(host, dp(31), color, path, 12)
-        icon!!.setBounds(0, 0, dp(31), dp(31))
-        t.setCompoundDrawablesRelative(icon, null, null, null)
-        t.setCompoundDrawablePadding(dp(9))
-        button(t, action, !BT.equals(path) && !WIFI.equals(path) && !OUTPUT.equals(path), 22)
-        if (BT.equals(path)) bluetoothTile = t
-        if (WIFI.equals(path)) wifiTile = t
-        if (OUTPUT.equals(path)) outputTile = t
-        t.setPaddingRelative(dp(if (group == null) 12 else 7), 0, dp(6), 0)
-        if (first == null) first = t
-        if (group != null) {
-            group!!.addView(t, LayoutParams(-1, 0, 1f))
-        } else {
-            pending!!.addView(t, cell(50))
-            if (pending!!.getChildCount() == 3) pending = null
-        }
+    internal fun tile(label: CharSequence, path: String, color: Int, action: Runnable) {
+        val row =
+            shortcutRow?.takeIf { it.childCount < 4 }
+                ?: line().also {
+                    shortcutRow = it
+                    append(it, 61)
+                }
+        val slot = FrameLayout(host)
+        val icon = round(label, path, 59, action)
+        if (path == OUTPUT) outputTile = icon
+        if (path == POWER) icon.setColorFilter(0xffff8588.toInt())
+        slot.addView(icon, FrameLayout.LayoutParams(dp(59), dp(59), Gravity.CENTER))
+        row.addView(slot, cell(61))
     }
 
-    internal fun full(label: CharSequence, path: String?, color: Int, action: Runnable) {
-        pending = null
-        tile(label, path, color, action)
-        pending = null
+    internal fun full(label: CharSequence, path: String, color: Int, action: Runnable) {
+        if (path != HOME) {
+            tile(label, path, color, action)
+            return
+        }
+        val update = text(label, 14)
+        update.gravity = Gravity.CENTER
+        button(update, action, true, 20)
+        append(update, 40)
     }
 
     private var devices: BluetoothPane? = null
@@ -386,7 +424,7 @@ final internal class ControlCenter : LinearLayout {
     }
 
     private lateinit var wifiTile: TextView
-    private var outputTile: TextView? = null
+    private var outputTile: ImageView? = null
 
     private var detailRows: LinearLayout? = null
 
@@ -425,9 +463,7 @@ final internal class ControlCenter : LinearLayout {
         removeCallbacks(sync)
         if (detailRows != null) body.removeView(detailRows)
         joining = join
-        (header.getChildAt(0) as TextView).setText(
-            if (audio) "Audio output" else if (join) "Join network" else "Wi-Fi"
-        )
+        page(if (audio) "Audio output" else if (join) "Join network" else "Wi-Fi")
         run {
             var i: Int = 0
             while (i < body.getChildCount()) {
@@ -453,7 +489,7 @@ final internal class ControlCenter : LinearLayout {
         }
         body.removeView(detailRows)
         detailRows = null
-        (header.getChildAt(0) as TextView).setText("Control Center")
+        page(null)
         run {
             var i: Int = 0
             while (i < body.getChildCount()) {
@@ -473,7 +509,7 @@ final internal class ControlCenter : LinearLayout {
 
     internal fun wifi(detailRows: Runnable, settings: Runnable) {
         showNetworks = detailRows
-        tile("Wi-Fi", WIFI, 0xff208aff.toInt(), detailRows)
+        wifiTile = connect("Wi-Fi", WIFI, detailRows)
         wifiTile.setSingleLine(false)
         wifiTile.setMaxLines(2)
         wifiTile.setOnLongClickListener({ v ->
@@ -499,13 +535,13 @@ final internal class ControlCenter : LinearLayout {
     }
 
     internal fun bluetooth() {
-        tile("Bluetooth", BT, 0xff427dfa.toInt(), this::openBluetooth)
+        bluetoothTile = connect("Bluetooth", BT, this::openBluetooth)
     }
 
     internal fun openBluetooth() {
         if (devices != null) return
         removeCallbacks(sync)
-        (header.getChildAt(0) as TextView).setText("Bluetooth")
+        page("Bluetooth")
         run {
             var i: Int = 0
             while (i < body.getChildCount()) {
@@ -523,7 +559,7 @@ final internal class ControlCenter : LinearLayout {
         devices!!.stop()
         body.removeView(devices)
         devices = null
-        (header.getChildAt(0) as TextView).setText("Control Center")
+        page(null)
         run {
             var i: Int = 0
             while (i < body.getChildCount()) {
@@ -535,57 +571,210 @@ final internal class ControlCenter : LinearLayout {
         post(sync)
     }
 
-    internal fun player() {
-        pending = null
-        val row: LinearLayout = line()
-        row.setBackground(surface(25, 0x62091324, 0x240e152b, 0x57ffffff))
-        row.setPadding(dp(10), 0, dp(10), 0)
-        cover = ImageView(host)
-        cover.setScaleType(ImageView.ScaleType.CENTER_CROP)
-        cover.setBackground(box(0x30ffffff, 11))
-        cover.setClipToOutline(true)
-        row.addView(cover, dp(52), dp(52))
-        val info: LinearLayout = LinearLayout(host)
-        info.setOrientation(VERTICAL)
-        info.setPadding(dp(10), 0, dp(4), 0)
-        title = text("", 15)
-        info.addView(title)
-        artist = text("", 13)
-        info.addView(artist)
-        artist.setTextColor(0xbfffffff.toInt())
-        row.addView(info, LayoutParams(0, -2, 1f))
-        val names: Array<String> = arrayOf("Previous", "Play", "Next")
-        run {
-            var i: Int = 0
-            while (i < 3) {
-                val index: Int = i
-                val b: ImageView = ImageView(host)
-                b.setContentDescription(names[i])
-                b.setColorFilter(Color.WHITE)
-                if (i == 1) play = b
-                else
-                    b.setImageResource(
-                        if (i == 0) android.R.drawable.ic_media_previous
-                        else android.R.drawable.ic_media_next
-                    )
-                button(b, { media.transport(index) }, false, 21)
-                b.setPadding(dp(8), dp(8), dp(8), dp(8))
-                val lp: LayoutParams = LayoutParams(dp(38), dp(38))
-                lp.setMarginStart(dp(5))
-                row.addView(b, lp)
-                i++
+    private inner class Level(private val sound: Boolean) : View(host) {
+        private val audio = host.getSystemService(android.media.AudioManager::class.java)
+        private val home = host.findViewById<View>(R.id.root)
+        private val label = if (sound) "Volume" else "Home brightness"
+        private val icon = glyph(if (sound) OUTPUT else SUN, 25)
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val clip = Path()
+        private val bounds = RectF()
+        private var level = 1f
+        private var editing = false
+        private val stream = android.media.AudioManager.STREAM_MUSIC
+        private val fixed = sound && (audio == null || audio.isVolumeFixed)
+
+        init {
+            isFocusable = true
+            setOnFocusChangeListener { _, focused ->
+                editing = false
+                if (focused) refresh()
+                invalidate()
             }
+            setOnClickListener {
+                if (!fixed) editing = !editing
+                refresh()
+                invalidate()
+            }
+            refresh()
         }
-        append(row, 74)
+
+        fun refresh() {
+            val value =
+                if (sound && audio != null)
+                    audio.getStreamVolume(stream).toFloat() /
+                        audio.getStreamMaxVolume(stream).coerceAtLeast(1)
+                else home.alpha
+            if (value != level) {
+                level = value
+                invalidate()
+            }
+            val status =
+                when {
+                    fixed -> "Fixed volume"
+                    editing -> "$label   ${Math.round(level * 100)}%    ↑ ↓   ·   OK to finish"
+                    else -> "$label   ${Math.round(level * 100)}%   ·   OK to adjust"
+                }
+            contentDescription = status
+            if (isFocused) hint.text = status
+        }
+
+        override fun onKeyDown(code: Int, event: KeyEvent): Boolean {
+            if (
+                !editing || (code != KeyEvent.KEYCODE_DPAD_UP && code != KeyEvent.KEYCODE_DPAD_DOWN)
+            )
+                return super.onKeyDown(code, event)
+            val direction = if (code == KeyEvent.KEYCODE_DPAD_UP) 1 else -1
+            if (sound) {
+                try {
+                    audio?.adjustStreamVolume(stream, direction, 0)
+                } catch (_: SecurityException) {
+                    editing = false
+                    hint.text = "Use the TV volume buttons"
+                    invalidate()
+                    return true
+                }
+            } else home.alpha = (home.alpha + .1f * direction).coerceIn(.3f, 1f)
+            refresh()
+            return true
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val r = width / 2f
+            val border = if (isFocused) dp(3).toFloat() else density
+            bounds.set(border / 2, border / 2, width - border / 2, height - border / 2)
+            clip.reset()
+            clip.addRoundRect(bounds, r, r, Path.Direction.CW)
+            canvas.save()
+            canvas.clipPath(clip)
+            canvas.drawColor(0x66061022)
+            val top = height * (1f - level)
+            paint.style = Paint.Style.FILL
+            paint.color = if (editing) 0xff99ddff.toInt() else 0xf2ffffff.toInt()
+            canvas.drawRect(0f, top, width.toFloat(), height.toFloat(), paint)
+            canvas.restore()
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = border
+            paint.color = if (isFocused) Color.WHITE else 0x55ffffff
+            canvas.drawPath(clip, paint)
+            val x = (width - dp(25)) / 2
+            val y = height - dp(45)
+            icon.setBounds(x, y, x + dp(25), y + dp(25))
+            icon.setTint(if (level > .23f) 0xff253347.toInt() else Color.WHITE)
+            icon.draw(canvas)
+        }
+    }
+
+    private lateinit var volume: Level
+    private lateinit var smart: LinearLayout
+
+    internal fun player() {
+        val row = line()
+        smart =
+            LinearLayout(host).apply {
+                orientation = VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(9), dp(8), dp(9), dp(8))
+                background = surface(27, 0x45ffffff, 0x14ffffff, 0x48ffffff)
+            }
+        row.addView(smart, cell(132))
+        row.addView(View(host), dp(8), 1)
+        val levels = line()
+        volume = Level(true)
+        levels.addView(Level(false), cell(132))
+        levels.addView(View(host), dp(8), 1)
+        levels.addView(volume, cell(132))
+        row.addView(levels, cell(132))
+        append(row, 132)
+        cover = ImageView(host).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        smart.addView(cover, dp(40), dp(40))
+        title = text("", 14).apply { gravity = Gravity.CENTER }
+        artist =
+            text("", 12).apply {
+                gravity = Gravity.CENTER
+                alpha = .8f
+            }
+        smart.addView(title, -1, dp(28))
+        smart.addView(artist, -1, dp(18))
+        weather = host.findViewById<TextView>(R.id.btnWeather)
+        transport = line()
+        smart.addView(transport, -1, dp(36))
+        val names = listOf("Previous", "Play", "Next")
+        for (i in names.indices) {
+            val b = ImageView(host)
+            b.contentDescription = names[i]
+            b.setColorFilter(Color.WHITE)
+            if (i == 1) play = b
+            else
+                b.setImageResource(
+                    if (i == 0) android.R.drawable.ic_media_previous
+                    else android.R.drawable.ic_media_next
+                )
+            button(b, { media.transport(i) }, false, 20)
+            b.setPadding(dp(6), dp(6), dp(6), dp(6))
+            transport.addView(
+                b,
+                cell(34).apply {
+                    marginStart = dp(1)
+                    marginEnd = dp(1)
+                },
+            )
+        }
+    }
+
+    private fun updateCard() {
+        val idle = media.current == null
+        if (isWeather != idle) {
+            isWeather = idle
+            val hadFocus = smart.hasFocus()
+            transport.visibility = if (idle) GONE else VISIBLE
+            smart.isFocusable = idle
+            smart.isClickable = idle
+            if (idle) {
+                button(smart, { weather?.performClick() }, true, 27)
+                smart.contentDescription = "Weather"
+                smart.setOnFocusChangeListener { _, focused ->
+                    title.setTextColor(if (focused) 0xff122038.toInt() else Color.WHITE)
+                    artist.setTextColor(title.currentTextColor)
+                    if (focused) hint.text = "Weather"
+                }
+                cover.setImageDrawable(
+                    weather?.compoundDrawablesRelative?.get(0)?.constantState?.newDrawable()
+                        ?: glyph(SUN, 30)
+                )
+                cover.scaleType = ImageView.ScaleType.FIT_CENTER
+                art = null
+            } else {
+                smart.setOnClickListener(null)
+                smart.isClickable = false
+                smart.onFocusChangeListener = null
+                smart.contentDescription = null
+                smart.background = surface(27, 0x45ffffff, 0x14ffffff, 0x48ffffff)
+                title.setTextColor(Color.WHITE)
+                artist.setTextColor(Color.WHITE)
+                cover.setImageDrawable(null)
+                cover.scaleType = ImageView.ScaleType.CENTER_CROP
+            }
+            if (hadFocus) (if (idle) smart else play).requestFocus()
+        }
+        if (idle) {
+            title.textSize = 23f
+            title.text = weather?.text?.toString().orEmpty().substringBefore(" · ").ifBlank { "—" }
+            artist.text = WeatherPill.city(host).ifBlank { "Set weather city" }
+        } else {
+            title.textSize = 14f
+            title.text = media.title
+            artist.text = media.artist
+        }
     }
 
     private val sync: Runnable =
         object : Runnable {
             public override fun run() {
                 if (!isAttachedToWindow()) return
-                if (!TextUtils.equals(title.getText(), media.title)) title.setText(media.title)
-                if (!TextUtils.equals(artist.getText(), media.artist)) artist.setText(media.artist)
-                if (art !== media.cover || cover.getDrawable() == null) {
+                volume.refresh()
+                updateCard()
+                if (isWeather == false && (art !== media.cover || cover.drawable == null)) {
                     art = media.cover
                     if (art == null)
                         cover.setImageDrawable(
@@ -612,15 +801,24 @@ final internal class ControlCenter : LinearLayout {
         }
 
     internal fun show(root: View, rtl: Boolean, animate: Boolean, reduced: Boolean) {
+        addView(hint, -1, dp(29))
         backdrop(root, rtl)
         popup.showAtLocation(root, Gravity.NO_GRAVITY, 0, 0)
         first!!.requestFocus()
         post(sync)
         if (animate) {
+            pivotX = if (rtl) 0f else layoutParams.width.toFloat()
+            pivotY = 0f
+            if (!reduced) {
+                scaleX = .91f
+                scaleY = .91f
+            }
             setAlpha(0f)
             if (!reduced) setTranslationX((dp(if (rtl) -30 else 30)).toFloat())
             animate()
                 .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
                 .translationX(0f)
                 .setDuration((if (reduced) Motion.REDUCED_MS else 190).toLong())
                 .setInterpolator(Motion.GLIDE)
@@ -643,6 +841,10 @@ final internal class ControlCenter : LinearLayout {
     }
 
     companion object {
+        private const val GEAR =
+            "M9 5 L10 2 H14 L15 5 L18 6 L21 6 L22 10 L20 12 L21 15 L20 18 L17 18 L15 20 L14 22 H10 L9 19 L6 18 H3 L2 14 L4 12 L3 9 L4 6 L7 6 Z M16 12 A4 4 0 1 1 8 12 A4 4 0 1 1 16 12"
+        private const val SUN =
+            "M17 12 A5 5 0 1 1 7 12 A5 5 0 1 1 17 12 M12 1 V4 M12 20 V23 M1 12 H4 M20 12 H23 M4 4 L6 6 M18 18 L20 20 M4 20 L6 18 M18 6 L20 4"
         @JvmField
         internal val SLIDERS: String =
             "M4 7 H10 M14 7 H20 M4 17 H13 M17 17 H20 M9 4 A3 3 0 1 0 9 10 A3 3 0 1 0 9 4 M15 14 A3 3 0 1 0 15 20 A3 3 0 1 0 15 14"

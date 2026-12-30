@@ -4045,7 +4045,7 @@ public abstract class HomeScreenActivity : Activity(), AppAdapter.TileListener {
     }
 
     private fun updateRace() { // an empty calendar (a theme without race_calendar, or a reset)
-                               // hides a panel the last theme showed
+        // hides a panel the last theme showed
         val s: RaceWeekend.State? =
             if (raceCalendar.isEmpty()) null
             else RaceWeekend.at(raceCalendar, java.time.Instant.now())
@@ -5623,7 +5623,7 @@ public abstract class HomeScreenActivity : Activity(), AppAdapter.TileListener {
             if (getResources().getBoolean(R.bool.rtl_menu_bar)) Gravity.LEFT else Gravity.RIGHT
         val lp: FrameLayout.LayoutParams =
             FrameLayout.LayoutParams(
-                Math.min(Math.round(438 * density), root.getWidth() - Math.round(60 * density)),
+                Math.min(Math.round(326 * density), root.getWidth() - Math.round(60 * density)),
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP or edge,
             )
@@ -5659,7 +5659,6 @@ public abstract class HomeScreenActivity : Activity(), AppAdapter.TileListener {
                     })
             }
         })
-        if (HomeKeyService.canOpenPowerMenu()) panel.power(HomeKeyService::openPowerMenu)
         if (updates.available != null)
             panel.full(
                 "Update to v" + updates.available,
@@ -5678,25 +5677,12 @@ public abstract class HomeScreenActivity : Activity(), AppAdapter.TileListener {
         networkPanel = java.lang.ref.WeakReference(panel)
         updateWifiLabel()
         panel.bluetooth()
-        panel.nextGroup()
-        panel.tile(
-            getString(R.string.launcher_settings),
-            null,
-            0,
-            {
-                startActivityForResult(
-                    Intent(this, LauncherSettingsActivity::class.java),
-                    LAUNCHER_SETTINGS_REQUEST,
-                )
-            },
-        )
-        panel.tile(
-            getString(R.string.system_settings),
-            ControlCenter.SLIDERS,
-            0xff8591a9.toInt(),
-            { open(systemIntent(Settings.ACTION_SETTINGS)) },
-        )
-        panel.endGroups()
+        panel.settings {
+            startActivityForResult(
+                Intent(this, LauncherSettingsActivity::class.java),
+                LAUNCHER_SETTINGS_REQUEST,
+            )
+        }
         panel.player()
         // A generic Settings fallback does not imply audio routing support.
         val audio: Intent = Intent(Settings.ACTION_SOUND_SETTINGS)
@@ -5724,6 +5710,20 @@ public abstract class HomeScreenActivity : Activity(), AppAdapter.TileListener {
             )
         } else if (output) {
             panel.full("Audio output", ControlCenter.OUTPUT, 0xff3976df.toInt(), pickOutput)
+        }
+        panel.tile(
+            getString(R.string.system_settings),
+            ControlCenter.SLIDERS,
+            0xff8591a9.toInt(),
+            { open(systemIntent(Settings.ACTION_SETTINGS)) },
+        )
+        if (HomeKeyService.canOpenPowerMenu()) {
+            panel.tile(
+                getString(R.string.power_menu),
+                ControlCenter.POWER,
+                0xfffa535c.toInt(),
+                HomeKeyService::openPowerMenu,
+            )
         }
         panel.tile("Screensaver", ControlCenter.MOON, 0xff946bfa.toInt(), showIdleClock)
         panel.tile(

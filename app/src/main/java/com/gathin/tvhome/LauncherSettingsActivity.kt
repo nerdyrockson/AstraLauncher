@@ -599,7 +599,7 @@ public final class LauncherSettingsActivity : Activity() {
             val button: android.widget.Button? = dialog.getButton(id)
             if (button == null || button.getVisibility() != View.VISIBLE) continue
             button.setBackground(Liquid.Pill())
-            button.setTextColor(getColorStateList(R.drawable.pill_text))
+            button.setTextColor(getColorStateList(R.color.pill_text))
             button.setTypeface(getResources().getFont(R.font.outfit_medium))
             button.setPadding(pad, 0, pad, 0)
         }

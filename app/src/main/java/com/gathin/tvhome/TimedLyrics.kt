@@ -17,8 +17,7 @@ final internal class TimedLyrics {
     }
 
     companion object {
-        @JvmField
-        internal val cache: android.util.LruCache<String, TimedLyrics> = android.util.LruCache(6)
+        internal val cache by lazy { android.util.LruCache<String, TimedLyrics>(6) }
 
         @JvmStatic
         internal fun millis(time: String?): Long {

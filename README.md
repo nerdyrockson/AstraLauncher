@@ -12,7 +12,16 @@ A remote-first Home screen for Android TV and Google TV, written in Kotlin and b
 
 ### Control Center
 
+The v3.9.23 panel takes inspiration from [GlassLauncher](https://github.com/lwrnccena-ctrl/GlassLauncher). Open the gear for Launcher settings. The weather card switches to playback controls when a media session is available.
+
+Select a vertical slider with OK, adjust it with Up or Down, then press OK again. Brightness dims Astra Home for this session. Volume adjusts Android media volume on supported TVs.
+
+<details>
+<summary>Previous Control Center layout (v3.9.22)</summary>
+
 ![Control Center open over Home with Wi-Fi, Bluetooth, playback controls and Audio output](docs/control-center.png)
+
+</details>
 
 ### Launcher settings
 

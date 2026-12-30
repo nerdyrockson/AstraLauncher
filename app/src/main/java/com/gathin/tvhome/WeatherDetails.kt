@@ -145,7 +145,7 @@ final internal class WeatherDetails : Dialog {
         var time: String = ""
         try {
             if (System.currentTimeMillis() - cache.getLong("when", 0) > 7200000) throw Exception()
-            val w: JSONObject = JSONObject(cache.getString("details", "{}"))
+            val w: JSONObject = JSONObject(cache.getString("details", null) ?: "{}")
             temperature.setText(Math.round(w.getDouble("temperature_2m")).toString() + "°C")
             conditions.setText(
                 WeatherPill.region(getContext()) + "  ·  " + description(w.getInt("weather_code"))

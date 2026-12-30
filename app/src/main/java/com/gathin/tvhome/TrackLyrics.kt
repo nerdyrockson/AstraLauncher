@@ -3,7 +3,6 @@ package com.gathin.tvhome
 import android.graphics.*
 import android.text.*
 import java.util.*
-import java.util.regex.*
 import org.json.JSONObject
 
 final internal class TrackLyrics {
@@ -198,20 +197,18 @@ final internal class TrackLyrics {
     }
 
     companion object {
+        private val timestamp = Regex("""\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?]""")
+
         @JvmStatic
         internal fun parse(lrc: String, name: String): TimedLyrics {
-            val result: TimedLyrics = TimedLyrics(name)
-            val stamp: Pattern = Pattern.compile("\\[(\\d{1,3}):(\\d{2})(?:[.:](\\d{1,3}))?\\]")
-            for (line: String in lrc.split("\\r?\\n")) {
-                val m: Matcher = stamp.matcher(line)
-                val words: String = m.replaceAll("").trim()
-                m.reset()
-                while (m.find()) {
-                    var t: Long =
-                        60000L * Integer.parseInt(m.group(1)) + 1000L * Integer.parseInt(m.group(2))
-                    if (m.group(3) != null)
-                        t += Integer.parseInt((m.group(3) + "000").substring(0, 3))
-                    result.lines.put(t, if (words.isEmpty()) "♪" else words)
+            val result = TimedLyrics(name)
+            for (line in lrc.lineSequence()) {
+                val words = timestamp.replace(line, "").trim().ifEmpty { "♪" }
+                for (match in timestamp.findAll(line)) {
+                    val (minutes, seconds, fraction) = match.destructured
+                    val millis = minutes.toLong() * 60_000 + seconds.toLong() * 1_000 +
+                        fraction.padEnd(3, '0').toLong()
+                    result.lines[millis] = words
                 }
             }
             return result

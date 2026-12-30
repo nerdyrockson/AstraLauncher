@@ -212,13 +212,14 @@ final internal class Tiles {
 
             @JvmStatic
             fun monochromeLayer(icon: Drawable?): Drawable? {
+                if (android.os.Build.VERSION.SDK_INT < 33) return null
                 var icon = icon
                 // The package manager can wrap an icon or put a badge over its first layer.
                 run {
                     var depth: Int = 0
                     while (icon != null && depth < 8) {
                         if (icon is AdaptiveIconDrawable)
-                            return (icon as AdaptiveIconDrawable).getMonochrome()
+                            return icon.monochrome
                         if (icon is DrawableWrapper) icon = (icon as DrawableWrapper).getDrawable()
                         else if (
                             icon is LayerDrawable && (icon as LayerDrawable).getNumberOfLayers() > 0
