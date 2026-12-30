@@ -5,6 +5,8 @@ import android.app.Activity;
 import android.graphics.*;
 import android.view.*;
 
+// Created in code with runtime dependencies, never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class AstraSplash extends View {
     private static boolean shown;
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);

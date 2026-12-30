@@ -8,6 +8,7 @@ import android.widget.TextView;
 
 /** Keep the complete label accessible while drawing its value at the trailing edge. */
 public final class PreferenceRow extends TextView {
+    private final Path clip = new Path();
     private final Paint brush=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
     private final RectF rect=new RectF();
     private final float d;
@@ -36,7 +37,7 @@ public final class PreferenceRow extends TextView {
         float left=16*d,right=getWidth()-16*d,y=getHeight()/2f;
         if(thumb!=null){
             rect.set(left,y-15*d,left+54*d,y+15*d);
-            Path clip=new Path();clip.addRoundRect(rect,6*d,6*d,Path.Direction.CW);
+            clip.rewind();clip.addRoundRect(rect,6*d,6*d,Path.Direction.CW);
             c.save();c.clipPath(clip);brush.setColor(Color.WHITE);c.drawBitmap(thumb,null,rect,brush);c.restore();
             left+=66*d;
         }

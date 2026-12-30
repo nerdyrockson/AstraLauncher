@@ -6,7 +6,6 @@
     <string name="settings">設定</string>
     <string name="choose_input">入力</string>
     <string name="connected">接続済み</string>
-    <string name="standby">スタンバイ</string>
     <string name="not_connected">未接続</string>
     <string name="live_tv">ライブTV</string>
     <string name="no_inputs">入力が見つかりません</string>
@@ -53,19 +52,14 @@
     <string name="columns_label">1行あたりのアプリ数</string>
     <string name="rows_below_dock_label">ドックの下の行数</string>
     <string name="dock_opacity_label">ドック帯の不透明度</string>
-    <string name="wallpaper_label">壁紙</string>
     <string name="wallpaper_state">壁紙: %1$s</string>
-    <string name="wallpaper_none">なし</string>
     <string name="wallpaper_applied">壁紙を変更しました</string>
     <string name="wallpaper_theme_default">テーマの既定</string>
     <string name="animations_state">アニメーション: %1$s</string>
     <string name="advanced_effects">高度な効果</string>
     <string name="advanced_effects_state">高度な効果: %1$s</string>
-    <string name="open_on_start_label">起動時に開く</string>
     <string name="open_on_start_state">起動時に開く: %1$s</string>
     <string name="advanced_effects_warning">タイルが浮き上がる動き、アイコンのズーム、滑らかな色の変化を加えます。メモリ使用量が増える場合があり、実際の差はTVによって異なります。</string>
-    <string name="follow_theme">テーマに従う（TV側の設定をリセット）</string>
-    <string name="follow_theme_hint">現在のテーマ、または内蔵のレイアウトと動きの設定を使います。テーマを送信したりリセットしたりすると、TV側で変えた設定も消去されます。</string>
     <string name="tv_settings">システム設定</string>
     <string name="quick_picture">画面</string>
     <string name="quick_network">ネットワーク</string>

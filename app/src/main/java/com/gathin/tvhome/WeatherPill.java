@@ -38,7 +38,7 @@ final class WeatherPill {
         if(split>0)label=label.substring(split+1);
         WidgetIcons.pill(target,0,condition);
         target.setCompoundDrawablePadding(Math.round(6*target.getResources().getDisplayMetrics().density));
-        target.setText(label+" · "+city(target.getContext()));
+        target.setText(target.getContext().getString(R.string.weather_summary, label, city(target.getContext())));
     }
     private static java.lang.ref.WeakReference<WeatherDetails> modal=new java.lang.ref.WeakReference<>(null);
     static void close(Activity a){
@@ -59,7 +59,7 @@ final class WeatherPill {
         if(v==null)return;
         current=new java.lang.ref.WeakReference<>(v);
         if(city(a).isEmpty()){
-            v.setText("Set weather city");
+            v.setText(R.string.status_set_weather_city);
             v.setOnClickListener(x->a.startActivity(new android.content.Intent(a,LauncherSettingsActivity.class)));
             return;
         }

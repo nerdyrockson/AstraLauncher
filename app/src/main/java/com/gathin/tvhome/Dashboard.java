@@ -14,7 +14,13 @@ import java.util.concurrent.*;
 import java.net.*;
 import java.io.*;
 
+// Created in code with runtime dependencies, never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class Dashboard extends View {
+    private final RectF watchBounds = new RectF();
+    private final Rect watchCrop = new Rect();
+    private final Path watchClip = new Path();
+
     static final String APP="com.nuvio.tv";
     static final ExecutorService pool=Executors.newFixedThreadPool(3);
     static final android.util.LruCache<String,Bitmap> images=new android.util.LruCache<>(12);
@@ -427,15 +433,16 @@ final class Dashboard extends View {
         if(hasFocus()&&!mediaFocus&&!items.isEmpty())label(c,(index+1)+" / "+items.size(),771,33,13,65,false);
         for(int i=first;i<Math.min(items.size(),first+3);i++){
             Item a=items.get(i);int x=286+185*(i-first);
-            RectF dst=new RectF(x,51,x+172,148);
+            RectF dst=watchBounds; dst.set(x,51,x+172,148);
             box(c,x,51,172,97,11,0x70051122);
             Bitmap b=images.get(a.art);
             if(b!=null){
                 float scale=Math.max(172f/b.getWidth(),97f/b.getHeight());
                 int w=(int)(86/scale),h=(int)(48.5f/scale),cx=b.getWidth()/2,cy=b.getHeight()/2;
-                Path clip=new Path();clip.addRoundRect(dst,11,11,Path.Direction.CW);
+                Path clip=watchClip;clip.rewind();clip.addRoundRect(dst,11,11,Path.Direction.CW);
                 c.save();c.clipPath(clip);p.setColor(Color.WHITE);
-                c.drawBitmap(b,new Rect(cx-w,cy-h,cx+w,cy+h),dst,p);c.restore();
+                watchCrop.set(cx-w,cy-h,cx+w,cy+h);
+                c.drawBitmap(b,watchCrop,dst,p);c.restore();
             }
             if(hasFocus()&&!mediaFocus&&i==index) selector.render(c,x-3,48,x+175,151,14,1);
             box(c,x+8,137,156,4,2,0xaa122033);

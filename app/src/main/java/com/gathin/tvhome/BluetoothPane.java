@@ -12,7 +12,8 @@ import android.media.MediaRouter;
 import android.view.InputDevice;
 import java.util.*;
 
-@SuppressLint("MissingPermission") // Permission is checked before listing or scanning.
+// Constructed in code only. Listing and scanning check permissions first.
+@SuppressLint({"MissingPermission","ViewConstructor"})
 final class BluetoothPane extends LinearLayout {
     static final int ACCESS=6182;
     private final MainActivity host;
@@ -144,7 +145,7 @@ final class BluetoothPane extends LinearLayout {
         if(route!=null)action=host.getSystemService(MediaRouter.class).getSelectedRoute(
                 MediaRouter.ROUTE_TYPE_LIVE_AUDIO)==route?"Active audio":"Use for audio";
         else action=connected(device)?"Connected":"Connection options";
-        item.setText(label(device)+"  ·  "+action);
+        item.setText(getContext().getString(R.string.setting_pair, label(device), action));
     }
     private void connect(BluetoothDevice device){
         cancel();
@@ -152,14 +153,14 @@ final class BluetoothPane extends LinearLayout {
             MediaRouter.RouteInfo route=audioRoute(device);
             if(route!=null){
                 host.getSystemService(MediaRouter.class).selectRoute(MediaRouter.ROUTE_TYPE_LIVE_AUDIO,route);
-                status.setText("Audio output requested.");
+                status.setText(R.string.status_audio_output_requested);
                 for(BluetoothDevice d:pairedRows.keySet())refresh(d);
                 return;
             }
-            if(connected(device)){status.setText("Already connected.");return;}
-            status.setText("Select the accessory in Remotes & Accessories.");
+            if(connected(device)){status.setText(R.string.status_already_connected);return;}
+            status.setText(R.string.status_select_the_accessory_in_remotes_accessories);
             system(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
-        }catch(RuntimeException unavailable){status.setText("Use Android settings to reconnect.");}
+        }catch(RuntimeException unavailable){status.setText(R.string.status_use_android_settings_to_reconnect);}
     }
     private String label(BluetoothDevice device){
         String name=device.getName();
@@ -167,15 +168,15 @@ final class BluetoothPane extends LinearLayout {
     }
     private void toggleScan(){
         try{
-            if(scanning){cancel();status.setText("Search stopped");return;}
+            if(scanning){cancel();status.setText(R.string.status_search_stopped);return;}
             found.clear();results.removeAllViews();
             scanning=adapter.startDiscovery();
             if(scanning){
-                scan.setText("Stop searching");
-                status.setText("Searching for nearby accessories…");
+                scan.setText(R.string.status_stop_searching);
+                status.setText(R.string.status_searching_for_nearby_accessories);
                 postDelayed(timeout,20000);
-            }else status.setText("Search unavailable. Try Android settings.");
-        }catch(SecurityException e){status.setText("Nearby devices access required");}
+            }else status.setText(R.string.status_search_unavailable_try_android_settings);
+        }catch(SecurityException e){status.setText(R.string.status_nearby_devices_access_required);}
     }
     private final Runnable timeout=this::finishScan;
     private void finishScan(){
@@ -187,14 +188,14 @@ final class BluetoothPane extends LinearLayout {
         removeCallbacks(timeout);
         if(!scanning)return;
         scanning=false;
-        scan.setText("Search for accessories");
+        scan.setText(R.string.status_search_for_accessories);
         try{if(adapter.isDiscovering())adapter.cancelDiscovery();}catch(SecurityException ignored){}
     }
     private void pair(BluetoothDevice device){
         cancel();
         try{
             status.setText(device.createBond()?"Confirm pairing if prompted.":"Could not start pairing.");
-        }catch(SecurityException e){status.setText("Pair using Android settings.");}
+        }catch(SecurityException e){status.setText(R.string.status_pair_using_android_settings);}
     }
     private final BroadcastReceiver events=new BroadcastReceiver(){
         @Override public void onReceive(Context context,Intent intent){

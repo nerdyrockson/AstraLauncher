@@ -358,7 +358,7 @@ final class AppLibraryDialog {
         header.setPadding(dp(12), dp(4), dp(8), dp(4));
         TextView title = text(activity.getString(R.string.app_library), 22, Color.WHITE);
         header.addView(title, new LinearLayout.LayoutParams(0, dp(36), 1));
-        title.setGravity(Gravity.CENTER_VERTICAL | (rtl ? Gravity.RIGHT : Gravity.LEFT));
+        title.setGravity(Gravity.CENTER_VERTICAL | (rtl ? Gravity.END : Gravity.START));
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         TextView count = text(activity.getResources().getQuantityString(
@@ -596,7 +596,7 @@ final class AppLibraryDialog {
         TextView view = new TextView(activity);
         view.setText(value);
         view.setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_FIRST_STRONG);
-        view.setGravity(rtl ? Gravity.RIGHT : Gravity.LEFT);
+        view.setGravity(rtl ? Gravity.END : Gravity.START);
         view.setTextSize(size);
         view.setTextColor(color);
         view.setTypeface(UiFont.get(activity, R.string.font_medium));

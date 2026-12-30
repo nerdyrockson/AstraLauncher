@@ -61,7 +61,9 @@ final class WidgetIcons {
         for(boolean focus:new boolean[]{true,false}){
             Bitmap icon=make(pack,warm,mark,weather,focus);
             icon.setDensity(button.getResources().getDisplayMetrics().densityDpi);
-            BitmapDrawable d=new BitmapDrawable(button.getResources(),Bitmap.createScaledBitmap(icon,size,size,true));
+            // Keep the full render for Control Center. The pill already constrains its bounds.
+            BitmapDrawable d=new BitmapDrawable(button.getResources(),icon);
+            d.setFilterBitmap(true);
             states.addState(focus?new int[]{android.R.attr.state_focused}:new int[0],d);
         }
         states.setBounds(0,0,size,size);

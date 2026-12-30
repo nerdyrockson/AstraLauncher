@@ -59,9 +59,9 @@ public final class LauncherSettingsActivity extends Activity {
         int gap = Math.round(16*getResources().getDisplayMetrics().density);
         backdrop.setLayerInset(2,2*gap,gap,2*gap,gap);
         backdrop.getDrawable(2).setAlpha(Liquid.active(this)?144:181);
-        android.widget.FrameLayout sheet = findViewById(R.id.settingsGlassRoot);
+        android.view.ViewGroup sheet = findViewById(R.id.settingsGlassRoot);
         sheet.setBackground(backdrop);
-        sheet.setPadding(0,0,0,0);
+        sheet.setPadding(2*gap,gap,2*gap,gap);
         sheet.setClipToPadding(true);
         getWindow().setBackgroundDrawable(null);
         choices = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
@@ -145,7 +145,7 @@ public final class LauncherSettingsActivity extends Activity {
                 .setNegativeButton("Cancel",null).setPositiveButton("Restore",(dialog,which)->{
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
-                    .remove(Config.DOCK_OPACITY_KEY).remove(NowPlaying.SPOTLIGHT).remove(NowPlaying.SPOTLIGHT+"_style").remove(Dashboard.SOURCE).remove(Dashboard.SPOTLIGHT).remove(Dashboard.SPOTLIGHT+"_style").remove("custom_greeting").remove("weather_city").remove("weather_region").remove("weather_coords").remove(DockSnow.KEY).remove(ChristmasLights.KEY).remove(AstraSplash.KEY).remove(ClockScene.DIM_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).commit();
+                    .remove(Config.DOCK_OPACITY_KEY).remove(NowPlaying.SPOTLIGHT).remove(NowPlaying.SPOTLIGHT+"_style").remove(Dashboard.SOURCE).remove(Dashboard.SPOTLIGHT).remove(Dashboard.SPOTLIGHT+"_style").remove("custom_greeting").remove("weather_city").remove("weather_region").remove("weather_coords").remove(DockSnow.KEY).remove(ChristmasLights.KEY).remove(AstraSplash.KEY).remove(ClockScene.DIM_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).apply();
             Config current = Config.load(this);
             columns = current.columns;
             rowsBelowDock = current.rowsBelowDock;
@@ -237,7 +237,7 @@ public final class LauncherSettingsActivity extends Activity {
     }
 
     private void row(int id,String label,Object value){
-        ((TextView)findViewById(id)).setText(label+"  ·  "+value);
+        ((TextView)findViewById(id)).setText(this.getString(R.string.setting_pair, label, value));
     }
 
     private void refreshSelectors(){
@@ -540,7 +540,7 @@ public final class LauncherSettingsActivity extends Activity {
                 button=home?"Manage default Home":"Set Astra as default Home";
                 action.setOnClickListener(v->homePicker(!home));
         }
-        ((TextView)findViewById(R.id.stepLabel)).setText( "STEP  "+(step+1)+" OF "+(LAST_STEP+1));
+        ((TextView)findViewById(R.id.stepLabel)).setText(this.getString(R.string.setup_progress, step+1, LAST_STEP+1));
         ((TextView)findViewById(R.id.stepTitle)).setText(title);
         ((TextView)findViewById(R.id.stepHelp)).setText(help);
         action.setText(button);
@@ -761,23 +761,18 @@ public final class LauncherSettingsActivity extends Activity {
 
     private void refresh() {
         if(wizard){showStep(false);return;}
-        ((TextView)findViewById(R.id.snowChoice)).setText("Falling snow  \u00b7  "+
-                (choices.getBoolean(DockSnow.KEY,true)?"On":"Off"));
-        ((TextView)findViewById(R.id.lightsChoice)).setText("Christmas lights  \u00b7  "+
-                (choices.getBoolean(ChristmasLights.KEY,true)?"On":"Off"));
+        row(R.id.snowChoice, getString(R.string.label_snowchoice), (choices.getBoolean(DockSnow.KEY,true)?getString(R.string.on):getString(R.string.off)));
+        row(R.id.lightsChoice, getString(R.string.label_lightschoice), (choices.getBoolean(ChristmasLights.KEY,true)?getString(R.string.on):getString(R.string.off)));
         String source=choices.getString(Dashboard.SOURCE,"");
-        ((TextView)findViewById(R.id.continueSource)).setText("Continue Watching source  \u00b7  "+(source.isEmpty()?"Automatic":source));
+        row(R.id.continueSource, getString(R.string.label_continuesource), (source.isEmpty()?getString(R.string.selection_automatic):source));
         String name=Config.load(this).greetingName;
-        ((TextView)findViewById(R.id.greetingChoice)).setText("Greeting name  \u00b7  "+(name.isEmpty()?"Hidden":name));
-        ((TextView)findViewById(R.id.cityChoice)).setText("Weather location  \u00b7  "+WeatherPill.city(this));
-        ((TextView)findViewById(R.id.splashChoice)).setText("Splash animation  \u00b7  "+
-                (choices.getBoolean(AstraSplash.KEY,true)?"On":"Off"));
-        ((TextView)findViewById(R.id.nowLayout)).setText("Now Playing  ·  "+
-                WidgetStyle.read(choices,NowPlaying.SPOTLIGHT).label);
-        ((TextView)findViewById(R.id.continueLayout)).setText("Continue Watching  ·  "+
-                WidgetStyle.read(choices,Dashboard.SPOTLIGHT).label);
+        row(R.id.greetingChoice, getString(R.string.label_greetingchoice), (name.isEmpty()?getString(R.string.selection_hidden):name));
+        row(R.id.cityChoice, getString(R.string.label_citychoice), WeatherPill.city(this));
+        row(R.id.splashChoice, getString(R.string.label_splashchoice), (choices.getBoolean(AstraSplash.KEY,true)?getString(R.string.on):getString(R.string.off)));
+        row(R.id.nowLayout, getString(R.string.label_nowlayout), WidgetStyle.read(choices,NowPlaying.SPOTLIGHT).label);
+        row(R.id.continueLayout, getString(R.string.label_continuelayout), WidgetStyle.read(choices,Dashboard.SPOTLIGHT).label);
         refreshSelectors();
-        ((TextView)findViewById(R.id.saverBrightness)).setText("Screensaver brightness   ·   "+ClockScene.LEVELS[ClockScene.dimLevel(choices)]);
+        row(R.id.saverBrightness, getString(R.string.label_saverbrightness), ClockScene.LEVELS[ClockScene.dimLevel(choices)]);
         animationsChoice.setText(getString(R.string.animations_state,
                 getString(animations ? R.string.on : R.string.off)));
         advancedChoice.setText(getString(R.string.advanced_effects_state,

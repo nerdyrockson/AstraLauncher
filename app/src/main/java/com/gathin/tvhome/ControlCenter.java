@@ -7,6 +7,8 @@ import android.view.*;
 import android.widget.*;
 
 /** A remote-friendly quick panel. Only the panel scrolls on short displays. */
+// Created in code with runtime dependencies, never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class ControlCenter extends LinearLayout {
     static final String SLIDERS="M4 7 H10 M14 7 H20 M4 17 H13 M17 17 H20 M9 4 A3 3 0 1 0 9 10 A3 3 0 1 0 9 4 M15 14 A3 3 0 1 0 15 20 A3 3 0 1 0 15 14";
     static final String WIFI="M2 9 Q12 0 22 9 M5 12 Q12 6 19 12 M8 15 Q12 12 16 15 M11.5 18 H12.5";
@@ -28,7 +30,8 @@ final class ControlCenter extends LinearLayout {
     private ImageView cover,play;
     private View first;
     private PopupWindow popup;
-    private Bitmap art;
+    private final StudioDisc record = new StudioDisc();
+    private String recordTrack;
     private int playIcon;
 
     int dp(int n){return Math.round(n*density);}
@@ -201,8 +204,10 @@ final class ControlCenter extends LinearLayout {
         }
         ImageView icon=new ImageView(host);
         icon.setContentDescription(label);
+        icon.setScaleType(ImageView.ScaleType.CENTER);
+        if(path==null) icon.setPadding(dp(9),dp(9),dp(9),dp(9));
         if(path==null)icon.setImageResource(R.drawable.ic_settings);
-        else icon.setImageDrawable(SettingsSidebar.badge(host,dp(28),0,path,12));
+        else icon.setImageDrawable(SettingsSidebar.badge(host,dp(36),0,path,12));
         icon.setColorFilter(POWER.equals(path)?0xffff6868:Color.WHITE);
         button(icon,action,!OUTPUT.equals(path),30);
         if(path==null)header.addView(icon,dp(44),dp(44));
@@ -320,8 +325,25 @@ final class ControlCenter extends LinearLayout {
         post(sync);
     }
     private LinearLayout smart,controls;
+    private final ImageView[] transportButtons = new ImageView[3];
+
+    private void updateTransport(){
+        if(showingWeather) return;
+        for(int i=0;i<transportButtons.length;i++){
+            ImageView b=transportButtons[i];
+            boolean available=media.canTransport(i);
+            if(b.isEnabled()!=available){
+                b.setEnabled(available);
+                b.setAlpha(available?1f:.38f);
+                b.setFocusable(available);
+            }
+        }
+        if(play.isFocused()) hint.setText(play.getContentDescription());
+    }
+
     private Level brightness,volume;
     private boolean showingWeather=true;
+    private Drawable weatherSource;
     void player(){
         LinearLayout row=line();
         append(row,132);
@@ -335,7 +357,25 @@ final class ControlCenter extends LinearLayout {
         },true,27);
         smart.setContentDescription("Weather");
         row.addView(smart,new LayoutParams(0,dp(132),2.1f));
-        cover=new ImageView(host);
+        cover=new ImageView(host){
+            @Override protected void onDraw(Canvas canvas){
+                if(showingWeather){
+                    super.onDraw(canvas);
+                    return;
+                }
+                if(!TextUtils.equals(recordTrack,media.track)){
+                    recordTrack=media.track;
+                    record.spin.reset();
+                }
+                boolean moving=media.recordPlaying() && isShown() && getWindowVisibility()==VISIBLE;
+                record.draw(canvas,this,media.cover,moving,getWidth()/2f,getHeight()/2f,
+                        Math.min(getWidth(),getHeight()));
+            }
+            @Override protected void onVisibilityChanged(View changed,int visibility){
+                super.onVisibilityChanged(changed,visibility);
+                if(visibility!=VISIBLE)record.spin.pause();
+            }
+        };
         cover.setScaleType(ImageView.ScaleType.FIT_CENTER);
         smart.addView(cover,dp(40),dp(40));
         title=text("",23);
@@ -347,18 +387,32 @@ final class ControlCenter extends LinearLayout {
             smart.addView(t,-1,dp(t==title?28:18));
         }
         controls=line();
+        controls.setClipChildren(false);
+        // Keep Down on the primary action even when the network label changes width.
+        wifiTile.setOnKeyListener((v,key,event)->{
+            if(key!=KeyEvent.KEYCODE_DPAD_DOWN || showingWeather || event.getAction()!=KeyEvent.ACTION_DOWN)
+                return false;
+            return play.requestFocus();
+        });
         controls.setVisibility(GONE);
         String[] names={"Previous","Play","Next"};
         for(int i=0;i<3;i++){
             int index=i;
             ImageView b=new ImageView(host);
+            transportButtons[i]=b;
             b.setContentDescription(names[i]);
             b.setColorFilter(Color.WHITE);
             if(i==1)play=b;
-            else b.setImageResource(i==0?android.R.drawable.ic_media_previous:android.R.drawable.ic_media_next);
-            button(b,()->media.transport(index),false,19);
+            else b.setImageDrawable(SettingsSidebar.badge(host,dp(24),0,
+                i==0?"M6 5V19 M18 5L8 12L18 19Z":"M18 5V19 M6 5L16 12L6 19Z",0));
+            button(b,()->{
+                if(media.canTransport(index))media.transport(index);
+                removeCallbacks(sync);
+                postDelayed(sync,120);
+            },false,18);
             b.setPadding(dp(6),dp(6),dp(6),dp(6));
-            controls.addView(b,cell(36));
+            if(i>0)controls.addView(new View(host),dp(5),1);
+            controls.addView(b,cell(34));
         }
         smart.addView(controls,-1,dp(36));
         brightness=new Level(false);
@@ -384,7 +438,7 @@ final class ControlCenter extends LinearLayout {
             super(ControlCenter.this.host);
             sound=volumeControl;
             audio=host.getSystemService(android.media.AudioManager.class);
-            home=host.findViewById(R.id.root);
+            home=host.findViewById(android.R.id.content);
             fixed=sound && (audio==null || audio.isVolumeFixed());
             glyph=SettingsSidebar.badge(host,dp(27),0,sound?OUTPUT:
                 "M12 2V5 M12 19V22 M2 12H5 M19 12H22 M5 5L7 7 M17 17L19 19 M5 19L7 17 M17 7L19 5 M12 7A5 5 0 1 1 11.99 7",12);
@@ -407,7 +461,7 @@ final class ControlCenter extends LinearLayout {
             int direction=code==KeyEvent.KEYCODE_DPAD_UP?1:-1;
             if(sound){
                 try{audio.adjustStreamVolume(stream,direction,0);}
-                catch(SecurityException e){editing=false;hint.setText("Use the TV volume buttons");return true;}
+                catch(SecurityException e){editing=false;hint.setText(R.string.status_use_the_tv_volume_buttons);return true;}
             }else home.setAlpha(Math.min(1f,Math.max(.3f,home.getAlpha()+direction*.1f)));
             refresh();
             return true;
@@ -446,9 +500,14 @@ final class ControlCenter extends LinearLayout {
                 smart.setFocusable(idle);
                 smart.setClickable(idle);
                 smart.setContentDescription(idle?"Weather":null);
+                // Media needs 40 + 22 + 18 + 36 dp inside the padded card.
+                LayoutParams titleSize=(LayoutParams)title.getLayoutParams();
+                titleSize.height=dp(idle?28:22);
+                title.setLayoutParams(titleSize);
                 title.setTextSize(idle?23:14);
+                weatherSource=null;
                 cover.setImageDrawable(null);
-                cover.setScaleType(idle?ImageView.ScaleType.FIT_CENTER:ImageView.ScaleType.CENTER_CROP);
+                record.spin.pause();
                 if(hadFocus)(idle?smart:play).requestFocus();
             }
             if(idle){
@@ -459,23 +518,24 @@ final class ControlCenter extends LinearLayout {
                 String city=WeatherPill.city(host);
                 artist.setText(city.isEmpty()?"Set weather city":city);
                 Drawable icon=weather==null?null:weather.getCompoundDrawablesRelative()[0];
-                if(icon!=null && icon.getConstantState()!=null)
-                    cover.setImageDrawable(icon.getConstantState().newDrawable());
+                if(icon!=weatherSource){
+                    weatherSource=icon;
+                    cover.setImageDrawable(icon!=null && icon.getConstantState()!=null
+                        ? icon.getConstantState().newDrawable(getResources()) : null);
+                }
             }else{
                 title.setText(media.title);
                 artist.setText(media.artist);
             }
-            if(!idle && (art!=media.cover||cover.getDrawable()==null)){
-                art=media.cover;
-                if(art==null)cover.setImageDrawable(SettingsSidebar.badge(host,dp(52),0xffea426c,
-                        "M9 17 V6 L19 4 V15 M9 9 L19 7 M9 17 A2.7 2.2 0 1 1 8.99 16.9 M19 15 A2.7 2.2 0 1 1 18.99 14.9",6));
-                else cover.setImageBitmap(art);
-            }
+            if(!idle)cover.invalidate();
             int icon=media.playing?android.R.drawable.ic_media_pause:android.R.drawable.ic_media_play;
             if(playIcon!=icon){
-                playIcon=icon;play.setImageResource(icon);
+                playIcon=icon;
+                play.setImageDrawable(SettingsSidebar.badge(host,dp(24),0,
+                        media.playing?"M8 5V19 M16 5V19":"M6 4L19 12L6 20Z",0));
                 play.setContentDescription(media.playing?"Pause":"Play");
             }
+            updateTransport();
             postDelayed(this,600);
         }
     };

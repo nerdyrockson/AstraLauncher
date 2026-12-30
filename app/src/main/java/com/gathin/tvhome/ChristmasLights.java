@@ -5,6 +5,8 @@ import android.graphics.*;
 import android.view.View;
 import android.os.SystemClock;
 
+// Created in code with runtime dependencies, never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class ChristmasLights extends View {
     static final String KEY="christmas_lights";
     private static final int[] COLORS={0xffff414b,0xffffc53c,0xff38df75,0xff469fff};

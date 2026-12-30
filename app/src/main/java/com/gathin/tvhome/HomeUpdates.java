@@ -38,7 +38,7 @@ final class HomeUpdates {
     static void bind(Context context, TextView row) {
         SharedPreferences p = prefs(context);
         boolean enabled = p.getBoolean(ENABLED, false);
-        row.setText("Daily update checks · " + (enabled ? "On" : "Off"));
+        row.setText(row.getContext().getString(R.string.daily_status, row.getContext().getString(enabled ? R.string.on : R.string.off)));
         row.setOnClickListener(v -> {
             p.edit().clear().putBoolean(ENABLED, !enabled).apply();
             bind(context, row);

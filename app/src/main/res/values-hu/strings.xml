@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Astra Launcher</string>
     <string name="inputs">Bemenetek</string>
     <string name="wifi">Wi-Fi</string>
     <string name="settings">Beállítások</string>
     <string name="choose_input">Bemenetek</string>
     <string name="connected">Csatlakoztatva</string>
-    <string name="standby">Készenlét</string>
     <string name="not_connected">Nincs eszköz</string>
     <string name="live_tv">Élő TV</string>
     <string name="no_inputs">Nem található bemenet</string>
@@ -43,19 +42,14 @@
     <string name="columns_label">Alkalmazások száma egy sorban</string>
     <string name="rows_below_dock_label">Sorok a kedvencek sora alatt</string>
     <string name="dock_opacity_label">Kedvencek sorának áttetszősége</string>
-    <string name="wallpaper_label">Háttérkép</string>
     <string name="wallpaper_state">Háttérkép: %1$s</string>
-    <string name="wallpaper_none">Nincs</string>
     <string name="wallpaper_applied">Háttérkép módosítva</string>
     <string name="wallpaper_theme_default">A téma alapértelmezése</string>
     <string name="animations_state">Animációk: %1$s</string>
     <string name="advanced_effects">Speciális effektek</string>
     <string name="advanced_effects_state">Speciális effektek: %1$s</string>
-    <string name="open_on_start_label">Megnyitás indításkor</string>
     <string name="open_on_start_state">Megnyitás indításkor: %1$s</string>
     <string name="advanced_effects_warning">Kiemelt csempét, ikonnagyítást és finom színátmeneteket ad hozzá. Növelheti a memóriahasználatot; a tényleges hatás a TV-től függ.</string>
-    <string name="follow_theme">Téma visszaállítása (a TV-n megadott beállítások törlése)</string>
-    <string name="follow_theme_hint">Az aktuális téma vagy a beépített elrendezés és mozgás alapbeállításait használja. Új téma feltöltése vagy visszaállítása is törli a TV-n megadott beállításokat.</string>
     <string name="tv_settings">TV beállítások menüje</string>
     <string name="quick_picture">Kijelző</string>
     <string name="quick_network">Hálózat</string>
@@ -130,7 +124,7 @@
     <string name="race_sprint">Sprint</string>
     <string name="race_qualifying">Időmérő</string>
     <string name="race_race">Futam</string>
-    <string name="race_practice_1_short">SZ1</string>
+    <string tools:ignore="Typos" name="race_practice_1_short">SZ1</string>
     <string name="race_practice_2_short">SZ2</string>
     <string name="race_practice_3_short">SZ3</string>
     <string name="race_sprint_qualifying_short">SQ</string>

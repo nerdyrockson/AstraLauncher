@@ -29,18 +29,17 @@ public final class QuickSettingsActivity extends Activity {
         super.onCreate(state);
         Liquid.theme(this);
         setContentView(R.layout.activity_quick_settings);
+        LinearLayout rows = findViewById(R.id.rows);
         if (getResources().getBoolean(R.bool.rtl_menu_bar)) {
-            View panel = findViewById(R.id.panel);
             android.widget.FrameLayout.LayoutParams position =
-                    (android.widget.FrameLayout.LayoutParams) panel.getLayoutParams();
-            position.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
+                    (android.widget.FrameLayout.LayoutParams) rows.getLayoutParams();
+            position.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
             int inset = position.getMarginEnd();
             position.setMarginEnd(0);
             position.setMargins(inset, position.topMargin, 0, position.bottomMargin);
-            panel.setLayoutParams(position);
+            rows.setLayoutParams(position);
         }
-        findViewById(R.id.scrim).setOnClickListener(v -> finish());
-        LinearLayout rows = findViewById(R.id.rows);
+        findViewById(android.R.id.content).setOnClickListener(v -> finish());
         addRow(rows, R.drawable.ic_settings, R.string.tv_settings, 0, SystemSettings.intent(this, Settings.ACTION_SETTINGS));
         addRow(rows, R.drawable.ic_picture, R.string.quick_picture, 0, SystemSettings.displayIntent(this));
         addRow(rows, R.drawable.ic_wifi, R.string.quick_network, 0, SystemSettings.intent(this, Settings.ACTION_WIFI_SETTINGS));

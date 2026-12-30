@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Hebrew-only header positioning. Other languages use layout/activity_main.xml. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#FF000000">
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Time-of-day backdrop, drawn once a minute (config.xml sky_intensity; 0 keeps it hidden).
          Keep in step with layout/activity_main.xml: every view there must exist here too. -->
@@ -37,10 +33,10 @@
         android:id="@+id/racePanel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="top|right"
+        android:layout_gravity="top|end"
         android:layout_marginEnd="60dp"
         android:layout_marginTop="158dp"
-        android:gravity="right"
+        android:gravity="end"
         android:orientation="vertical"
         android:focusable="false"
         android:importantForAccessibility="no"
@@ -55,7 +51,7 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="right"
+                android:gravity="end"
                 android:orientation="vertical">
 
                 <TextView
@@ -139,8 +135,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="68dp"
-        android:layout_gravity="right"
-        android:gravity="right"
+        android:layout_gravity="end"
+        android:gravity="end"
         android:orientation="vertical"
         android:alpha="0">
 
@@ -148,8 +144,8 @@
             android:id="@+id/heroName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="right"
-            android:gravity="right"
+            android:layout_gravity="end"
+            android:gravity="end"
             android:textColor="#FFFFFFFF"
             android:textSize="48sp"
             android:fontFamily="@string/font_light"
@@ -162,7 +158,7 @@
             android:id="@+id/heroMeta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="right"
+            android:layout_gravity="end"
             android:layout_marginEnd="4dp"
             android:layout_marginTop="12dp"
             android:singleLine="true"
@@ -175,7 +171,7 @@
             android:id="@+id/heroDots"
             android:layout_width="wrap_content"
             android:layout_height="6dp"
-            android:layout_gravity="right"
+            android:layout_gravity="end"
             android:layout_marginEnd="4dp"
             android:layout_marginTop="16dp"
             android:orientation="horizontal"
@@ -207,7 +203,7 @@
                 android:layout_toEndOf="@+id/topButtons"
                 android:layout_marginStart="16dp"
                 android:orientation="horizontal"
-                android:gravity="right|bottom">
+                android:gravity="end|bottom">
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -219,7 +215,7 @@
                     <!-- Shamsi date ("27 Mehr 1405"), shown when shamsi_date is on. -->
                     <TextView
                         android:id="@+id/shamsiDate"
-                        android:gravity="right"
+                        android:gravity="end"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:singleLine="true"
@@ -233,7 +229,7 @@
 
                     <TextClock
                         android:id="@+id/date"
-                        android:gravity="right"
+                        android:gravity="end"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:singleLine="true"
@@ -249,7 +245,7 @@
                         <!-- Lunar date ("Lunar 13/9 · Year of the Horse"), shown when lunar_date is on. -->
                         <TextView
                             android:id="@+id/lunarDate"
-                            android:gravity="right"
+                            android:gravity="end"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
@@ -343,7 +339,7 @@
                 android:layout_below="@id/leftBlock"
                 android:layout_alignStart="@id/leftBlock"
                 android:layout_alignEnd="@id/leftBlock"
-                android:gravity="right"
+                android:gravity="end"
                 android:textDirection="rtl"
                 android:layout_marginEnd="6dp"
                 android:layout_height="wrap_content"
@@ -425,6 +421,14 @@
                     android:text="@string/inputs"
                     android:drawableStart="@drawable/ic_input"
                     android:nextFocusDown="@+id/grid" />
+
+                <TextView
+                    android:id="@+id/btnWeather"
+                    style="@style/TopButton"
+                    android:maxWidth="212dp"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:nextFocusDown="@+id/grid" />
             </LinearLayout>
         </RelativeLayout>
 
@@ -458,4 +462,4 @@
         android:layout_height="10dp"
         android:alpha="0"
         android:importantForAccessibility="no" />
-</FrameLayout>
+</merge>

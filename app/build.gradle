@@ -3,6 +3,8 @@ plugins {
 }
 
 android {
+    // All launcher languages must remain available when users change language offline.
+    bundle { language { enableSplit = false } }
     namespace 'com.gathin.tvhome'
     compileSdk 34
 

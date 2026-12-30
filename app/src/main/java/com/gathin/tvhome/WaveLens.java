@@ -27,7 +27,7 @@ final class WaveLens {
     private RuntimeShader shader;
     void draw(Canvas c,View owner,float x,float y,float width,float height,float radius,float units){
         if(failed||!c.isHardwareAccelerated())return;
-        View root=owner.getRootView().findViewById(R.id.root);
+        View root=owner.getRootView().findViewById(android.R.id.content);
         if(root==null||!(root.getBackground() instanceof BlueWaves)||root.getWidth()==0)return;
         try{
             BlueWaves wave=(BlueWaves)root.getBackground();

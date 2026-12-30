@@ -583,6 +583,8 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     /** android.os.SystemProperties is hidden but readable; empty when this firmware refuses it. */
+    // Optional vendor boot-home hint has no SDK equivalent. Unavailable properties fall back to normal Home detection.
+    @android.annotation.SuppressLint("PrivateApi")
     private static String systemProperty(String key) {
         try {
             Object value = Class.forName("android.os.SystemProperties")

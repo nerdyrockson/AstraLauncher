@@ -178,20 +178,51 @@ final class NowPlaying {
         transport(button);
         return true;
     }
+    boolean canTransport(int button){
+        if(current==null || state==null)return false;
+        long actions=state.getActions();
+        return supportsAction(actions,button,playing);
+    }
+
+    static boolean supportsAction(long actions,int button,boolean playing){
+        // Some TV apps omit the action mask but accept direct transport commands.
+        if(actions==0)return true;
+        long needed=button==0 ? PlaybackState.ACTION_SKIP_TO_PREVIOUS
+                : button==2 ? PlaybackState.ACTION_SKIP_TO_NEXT
+                : PlaybackState.ACTION_PLAY_PAUSE | (playing ? PlaybackState.ACTION_PAUSE : PlaybackState.ACTION_PLAY);
+        return (actions & needed)!=0;
+    }
+
     void transport(int button){
         int code=button==0?KeyEvent.KEYCODE_MEDIA_PREVIOUS:button==2?KeyEvent.KEYCODE_MEDIA_NEXT:KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
-        if(current!=null){
-            MediaController.TransportControls controls=current.getTransportControls();
+        MediaController session=current;
+        try{
+            if(session==null){
+                AudioManager audio=view.host.getSystemService(AudioManager.class);
+                if(audio!=null){
+                    audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,code));
+                    audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,code));
+                }
+                return;
+            }
+            PlaybackState latest=session.getPlaybackState();
+            long actions=latest==null?0:latest.getActions();
+            boolean pause=latest==null?playing:active(latest);
+            MediaController.TransportControls controls=session.getTransportControls();
             if(button==0)controls.skipToPrevious();
             else if(button==2)controls.skipToNext();
-            else if(playing)controls.pause();else controls.play();
-        }else{
-            AudioManager audio=view.host.getSystemService(AudioManager.class);
-            audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,code));
-            audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,code));
+            else if((actions & PlaybackState.ACTION_PLAY_PAUSE)!=0 &&
+                    (actions & (pause?PlaybackState.ACTION_PAUSE:PlaybackState.ACTION_PLAY))==0){
+                session.dispatchMediaButtonEvent(new KeyEvent(KeyEvent.ACTION_DOWN,code));
+                session.dispatchMediaButtonEvent(new KeyEvent(KeyEvent.ACTION_UP,code));
+            }else if(pause)controls.pause();
+            else controls.play();
+        }catch(SecurityException | IllegalStateException unavailable){
+            // The session may have ended or notification access may have changed.
+            sync();
         }
-
     }
+
     private final Paint wavePaint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path wavePath=new Path();
     private void drawWave(Canvas c){
@@ -229,34 +260,18 @@ final class NowPlaying {
             new float[]{0,.32f,.62f,1},Shader.TileMode.CLAMP);
     private final Shader idle=new LinearGradient(18,50,210,177,
             Liquid.palette(0xff466884,0xff1a334e,0xff14223a),null,Shader.TileMode.CLAMP);
-    final RecordSpin spin=new RecordSpin();
+    private final StudioDisc record = new StudioDisc();
+    final RecordSpin spin = record.spin;
+    boolean recordPlaying(){
+        return listening && state!=null && state.getState()==PlaybackState.STATE_PLAYING
+                && state.getPlaybackSpeed()!=0;
+    }
     private boolean rotating(){
-        return studio && listening && state!=null && state.getState()==PlaybackState.STATE_PLAYING
-                && state.getPlaybackSpeed()!=0 && lyrics==null && view.isShown()
+        return studio && recordPlaying() && lyrics==null && view.isShown()
                 && view.getWindowVisibility()==android.view.View.VISIBLE;
     }
-    private final Path disc=new Path();
-    private final RectF sleeve=new RectF(24,55,92,123);
     private void drawStudio(Canvas c){
-        Paint p=view.p;
-        p.setColor(0x55ffffff);c.drawCircle(58,89,40,p);
-        p.setColor(0xff111624);c.drawCircle(58,89,39,p);
-        p.setColor(0xff414757);c.drawCircle(58,89,36,p);
-        if(cover!=null && !cover.isRecycled()){
-            if(disc.isEmpty())disc.addCircle(58,89,34,Path.Direction.CW);
-            int w=cover.getWidth(),h=cover.getHeight(),s=Math.min(w,h);
-            crop.set((w-s)/2,(h-s)/2,(w+s)/2,(h+s)/2);
-            c.save();c.clipPath(disc);p.setColor(Color.WHITE);
-            boolean moving=rotating();
-            c.rotate(spin.angle(SystemClock.uptimeMillis(),moving),58,89);
-            c.drawBitmap(cover,crop,sleeve,p);c.restore();
-            if(moving)view.postInvalidateDelayed(40);
-        }else{
-            for(int i=0;i<5;i++){
-                int h=32-9*Math.abs(i-2);
-                view.box(c,40+8*i,89-h/2f,4,h,2,Liquid.tone(0xff91f2d5));
-            }
-        }
+        record.draw(c,view,cover,rotating(),58,89,80);
         view.label(c,title,109,75,16,121,true);
         view.label(c,artist,109,95,13,121,false);
         long ms=position();

@@ -1,7 +1,6 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/settingsGlassRoot" android:layout_width="match_parent" android:layout_height="match_parent">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-        android:layout_marginHorizontal="32dp" android:layout_marginVertical="16dp" android:orientation="horizontal">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settingsGlassRoot" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:paddingHorizontal="32dp" android:paddingVertical="16dp" android:orientation="horizontal">
         <LinearLayout android:id="@+id/sideRail" android:layout_width="244dp" android:layout_height="match_parent"
             android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="22dp"/>
         <View android:layout_width="1dp" android:layout_height="match_parent" android:background="#25FFFFFF"/>
@@ -13,60 +12,59 @@
                 android:scrollbars="none" android:overScrollMode="never" android:focusable="false">
                 <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
     <LinearLayout android:id="@+id/appearancePage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Background"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_background"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/wallpaperChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="102dp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Style"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_style"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/glassChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <com.gathin.tvhome.PreferenceRow android:id="@+id/packChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
     </LinearLayout>
     <LinearLayout android:id="@+id/personalPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Home details"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_home_details"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/greetingChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <com.gathin.tvhome.PreferenceRow android:id="@+id/cityChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Time"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_time"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/formatChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Screensaver"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_screensaver"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/saverBrightness" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
     </LinearLayout>
     <LinearLayout android:id="@+id/dockPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="App grid"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_app_grid"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/columnsChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <com.gathin.tvhome.PreferenceRow android:id="@+id/rowsChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Dock"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_dock"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/opacityChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <com.gathin.tvhome.PreferenceRow android:id="@+id/reorderChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" android:text="@string/reorder" android:visibility="gone"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/openOnStartChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp"  android:visibility="gone"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/widgetsPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Widget layouts"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_widget_layouts"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/nowLayout" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <com.gathin.tvhome.PreferenceRow android:id="@+id/continueLayout" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Viewing history"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_viewing_history"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/continueSource" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
     </LinearLayout>
     <LinearLayout android:id="@+id/effectsPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Seasonal effects"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_seasonal_effects"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/lightsChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <com.gathin.tvhome.PreferenceRow android:id="@+id/snowChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Motion"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_motion"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/splashChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <com.gathin.tvhome.PreferenceRow android:id="@+id/animationsChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <com.gathin.tvhome.PreferenceRow android:id="@+id/advancedChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
     </LinearLayout>
     <LinearLayout android:id="@+id/systemPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Astra Launcher"/>
-        <com.gathin.tvhome.PreferenceRow android:id="@+id/updateChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="Check for updates"/>
-        <com.gathin.tvhome.PreferenceRow android:id="@+id/autoUpdateChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="Daily update checks"/>
-        <com.gathin.tvhome.PreferenceRow android:id="@+id/setupChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="Setup wizard"/>
-        <com.gathin.tvhome.PreferenceRow android:id="@+id/accessChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="Permissions and access"/>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Android TV"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_astra_launcher"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/updateChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="@string/settings_check_for_updates"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/autoUpdateChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="@string/settings_daily_update_checks"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/setupChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="@string/settings_setup_wizard"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/accessChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="@string/settings_permissions_and_access"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_android_tv"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/defaultHomeChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="@string/home_settings"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/tvSettingsChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="@string/tv_settings"/>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="Reset"/>
-        <com.gathin.tvhome.PreferenceRow android:id="@+id/followThemeChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="Restore theme defaults"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_reset"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/followThemeChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="44dp" android:text="@string/settings_restore_theme_defaults"/>
     </LinearLayout>
                 </FrameLayout>
             </ScrollView>
         </LinearLayout>
     </LinearLayout>
-</FrameLayout>

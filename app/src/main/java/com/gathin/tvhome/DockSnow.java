@@ -7,6 +7,8 @@ import android.os.SystemClock;
 import java.util.Random;
 
 /** Home-only snowfall. Heights and particle coordinates are measured in dp. */
+// Created in code with runtime dependencies, never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class DockSnow extends View {
     static final String KEY="dock_snow";
     private final Random rng=new Random();

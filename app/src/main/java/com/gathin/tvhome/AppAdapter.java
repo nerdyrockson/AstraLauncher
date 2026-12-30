@@ -348,9 +348,14 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             fresh.add(docked + i, new Entry(Entry.EMPTY, "", new ComponentName(ctx, "empty-dock-slot-" + i),
                     null, null, null, 0));
         }
+        // The optional library tile stays after the app entries.
+        int oldSize = items.size();
         items.clear();
         items.addAll(fresh);
-        notifyDataSetChanged();
+        int shared = Math.min(oldSize, items.size());
+        if (oldSize > shared) notifyItemRangeRemoved(shared, oldSize - shared);
+        if (items.size() > shared) notifyItemRangeInserted(shared, items.size() - shared);
+        if (shared > 0) notifyItemRangeChanged(0, shared);
     }
 
     /** icon_tiles: the app's icon centred on a dark banner-shaped tile, for apps whose own banner crops badly. */
@@ -366,9 +371,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     /** A banner_* drawable bundled with the launcher, or null for none or a name that is not one. */
     private Drawable bundledBanner(String name) {
-        if (name == null || !name.startsWith("banner_")) return null;
-        int id = ctx.getResources().getIdentifier(name, "drawable", ctx.getPackageName());
-        return id != 0 ? ctx.getDrawable(id) : null;
+        return "banner_tv".equals(name) ? ctx.getDrawable(R.drawable.banner_tv) : null;
     }
 
     private Drawable loadBanner(PackageManager pm, ResolveInfo ri) {
@@ -399,8 +402,9 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     /** Lets go of every tile and its artwork (Home is in the background and memory is short). */
     void clear() {
+        int count = items.size();
         items.clear();
-        notifyDataSetChanged();
+        if (count > 0) notifyItemRangeRemoved(0, count);
     }
 
     @NonNull

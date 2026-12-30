@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Astra Launcher</string>
     <string name="inputs">Entradas</string>
     <string name="wifi">Wi-Fi</string>
     <string name="settings">Ajustes</string>
     <string name="choose_input">Entradas</string>
     <string name="connected">Conectado</string>
-    <string name="standby">En espera</string>
     <string name="not_connected">Sin dispositivo</string>
     <string name="live_tv">TV en vivo</string>
     <string name="no_inputs">No se encontraron entradas</string>
@@ -51,11 +50,8 @@
     <string name="animations_state">Animaciones: %1$s</string>
     <string name="advanced_effects">Efectos avanzados</string>
     <string name="advanced_effects_state">Efectos avanzados: %1$s</string>
-    <string name="open_on_start_label">Abrir al iniciar</string>
     <string name="open_on_start_state">Abrir al iniciar: %1$s</string>
     <string name="advanced_effects_warning">Eleva las tarjetas, amplía los iconos y suaviza los cambios de color. Puede aumentar el uso de memoria; depende del televisor.</string>
-    <string name="follow_theme">Seguir el tema (restablecer ajustes)</string>
-    <string name="follow_theme_hint">Usa el diseño y los efectos del tema actual o los valores integrados. Aplicar o restablecer un tema también borra estos ajustes.</string>
     <string name="tv_settings">Ajustes del televisor</string>
     <string name="on">Sí</string>
     <string name="off">No</string>
@@ -84,6 +80,7 @@
     <string name="library_hint_open">Pulsa para abrir · Mantén para opciones</string>
     <plurals name="library_app_count">
         <item quantity="one">%1$d aplicación</item>
+        <item quantity="many">%1$d aplicaciones</item>
         <item quantity="other">%1$d aplicaciones</item>
     </plurals>
     <string name="greeting_with_name">%1$s, %2$s</string>
@@ -92,9 +89,7 @@
     <string name="home_settings">Elegir inicio predeterminado</string>
     <string name="home_settings_help">Elige tu inicio original para dejar de usar Astra Launcher como inicio, o Astra Launcher para volver a él. El lanzador original tiene que estar activado y el televisor debe ofrecer un selector de inicio; si estaba desactivado, usa antes el script de restauración.</string>
     <string name="rows_below_dock_label">Filas debajo del dock</string>
-    <string name="wallpaper_label">Fondo</string>
     <string name="wallpaper_state">Fondo: %1$s</string>
-    <string name="wallpaper_none">Ninguno</string>
     <string name="wallpaper_applied">Fondo cambiado</string>
     <string name="wallpaper_theme_default">Predeterminado del tema</string>
     <string name="quick_picture">Imagen</string>
@@ -136,7 +131,7 @@
     <string name="race_sprint">Sprint</string>
     <string name="race_qualifying">Clasificación</string>
     <string name="race_race">Carrera</string>
-    <string name="race_practice_1_short">FP1</string>
+    <string tools:ignore="Typos" name="race_practice_1_short">FP1</string>
     <string name="race_practice_2_short">FP2</string>
     <string name="race_practice_3_short">FP3</string>
     <string name="race_sprint_qualifying_short">SQ</string>

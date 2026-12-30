@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Hebrew screensaver: right-aligned clock/date, RTL date text, LTR time numerals. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#FF000000">
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- The glow is its background; clock_wallpaper puts the picture in it, cropped like Home's. -->
     <ImageView
@@ -16,11 +13,16 @@
     <LinearLayout
         android:id="@+id/dreamContent"
         android:layoutDirection="rtl"
-        android:gravity="right"
+        android:gravity="start"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <TextView android:id="@+id/saverGreeting"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:fontFamily="@font/header_bold" android:letterSpacing="0.18"
+            android:textAllCaps="true" android:textColor="#BFFFFFFF" android:textSize="16sp"
+            android:layout_marginBottom="6dp" />
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -60,7 +62,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textDirection="rtl"
-            android:gravity="right"
+            android:gravity="start"
             android:format12Hour="@string/date_format"
             android:format24Hour="@string/date_format"
             android:textColor="#8CFFFFFF"
@@ -68,5 +70,9 @@
             android:fontFamily="@string/font_regular"
             android:letterSpacing="0.14"
             android:textAllCaps="true" />
+        <TextView android:id="@+id/saverWeather" style="@style/TopButton" android:fontFamily="@font/outfit_medium"
+            android:layout_marginStart="0dp" android:layout_marginTop="24dp"
+            android:focusable="false" android:clickable="false" android:visibility="gone"
+            android:paddingStart="20dp" android:paddingEnd="20dp" />
     </LinearLayout>
-</FrameLayout>
+</merge>

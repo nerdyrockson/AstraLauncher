@@ -16,6 +16,8 @@ import java.util.Random;
  * the callback runs on the main thread. The view takes no focus, clicks or accessibility, and allocates nothing
  * per frame.
  */
+// Created in code with runtime dependencies, never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 public final class SnowfallView extends View {
 
     private static final int[] CONFETTI = {0xFFFFC53D, 0xFFE8EEF7, 0xFFFF4D6D, 0xFF4DA3FF, 0xFF3DDC6A, 0xFFFFE28A};

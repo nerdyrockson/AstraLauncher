@@ -6,7 +6,6 @@
     <string name="settings">Ρυθμίσεις</string>
     <string name="choose_input">Είσοδοι</string>
     <string name="connected">Συνδεδεμένο</string>
-    <string name="standby">Σε αναμονή</string>
     <string name="not_connected">Χωρίς συσκευή</string>
     <string name="live_tv">Ζωντανή TV</string>
     <string name="no_inputs">Δεν βρέθηκαν είσοδοι</string>
@@ -53,19 +52,14 @@
     <string name="columns_label">Εφαρμογές ανά σειρά</string>
     <string name="rows_below_dock_label">Σειρές κάτω από τη γραμμή εφαρμογών</string>
     <string name="dock_opacity_label">Διαφάνεια γραμμής εφαρμογών</string>
-    <string name="wallpaper_label">Ταπετσαρία</string>
     <string name="wallpaper_state">Ταπετσαρία: %1$s</string>
-    <string name="wallpaper_none">Καμία</string>
     <string name="wallpaper_applied">Η ταπετσαρία άλλαξε</string>
     <string name="wallpaper_theme_default">Προεπιλογή θέματος</string>
     <string name="animations_state">Κινούμενα εφέ: %1$s</string>
     <string name="advanced_effects">Προηγμένα εφέ</string>
     <string name="advanced_effects_state">Προηγμένα εφέ: %1$s</string>
-    <string name="open_on_start_label">Άνοιγμα κατά την εκκίνηση</string>
     <string name="open_on_start_state">Άνοιγμα κατά την εκκίνηση: %1$s</string>
     <string name="advanced_effects_warning">Προσθέτει ανυψωμένα πλακίδια, μεγέθυνση εικονιδίων και ομαλές μεταβάσεις χρωμάτων. Μπορεί να αυξήσει τη χρήση μνήμης· η διαφορά εξαρτάται από την TV σας.</string>
-    <string name="follow_theme">Ακολούθηση θέματος (επαναφορά επιλογών TV)</string>
-    <string name="follow_theme_hint">Χρησιμοποιεί το τρέχον θέμα ή την ενσωματωμένη διάταξη και τις ρυθμίσεις κίνησης. Η εφαρμογή ή επαναφορά θέματος διαγράφει επίσης τις επιλογές που κάνατε στην TV.</string>
     <string name="tv_settings">Ρυθμίσεις TV</string>
     <string name="quick_picture">Εικόνα</string>
     <string name="quick_network">Δίκτυο</string>

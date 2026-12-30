@@ -34,7 +34,7 @@ final class LauncherUpdater {
     }
 
     void bind(TextView row) {
-        row.setText("Check for updates · v" + current.versionName);
+        row.setText(row.getContext().getString(R.string.update_version, current.versionName));
         row.setOnClickListener(v -> check());
     }
 

@@ -6,7 +6,6 @@
     <string name="settings">Nastavitve</string>
     <string name="choose_input">Vhodi</string>
     <string name="connected">Povezano</string>
-    <string name="standby">V pripravljenosti</string>
     <string name="not_connected">Ni povezane naprave</string>
     <string name="live_tv">TV v živo</string>
     <string name="no_inputs">Ni razpoložljivih vhodov</string>
@@ -54,19 +53,14 @@
     <string name="columns_label">Število aplikacij v vrstici</string>
     <string name="rows_below_dock_label">Vrstice pod priljubljenimi</string>
     <string name="dock_opacity_label">Neprosojnost ozadja priljubljenih</string>
-    <string name="wallpaper_label">Ozadje</string>
     <string name="wallpaper_state">Ozadje: %1$s</string>
-    <string name="wallpaper_none">Brez</string>
     <string name="wallpaper_applied">Ozadje je spremenjeno</string>
     <string name="wallpaper_theme_default">Privzeto ozadje teme</string>
     <string name="animations_state">Animacije: %1$s</string>
     <string name="advanced_effects">Napredni učinki</string>
     <string name="advanced_effects_state">Napredni učinki: %1$s</string>
-    <string name="open_on_start_label">Odpri ob zagonu</string>
     <string name="open_on_start_state">Odpri ob zagonu: %1$s</string>
     <string name="advanced_effects_warning">Doda učinek privzdignjene ploščice, povečavo ikone in gladke barvne prehode. Učinki lahko povečajo porabo pomnilnika, odvisno od televizorja.</string>
-    <string name="follow_theme">Uporabi nastavitve teme (ponastavi izbire)</string>
-    <string name="follow_theme_hint">Uporabi postavitev in animacije trenutne teme oziroma privzete nastavitve. Uveljavitev ali ponastavitev teme ponastavi tudi vaše ročno izbrane nastavitve zaganjalnika.</string>
     <string name="tv_settings">Sistemske nastavitve televizorja</string>
     <string name="quick_picture">Zaslon</string>
     <string name="quick_network">Omrežje</string>

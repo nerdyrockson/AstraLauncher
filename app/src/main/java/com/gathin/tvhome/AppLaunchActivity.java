@@ -8,6 +8,8 @@ import android.os.Bundle;
 
 /** Handles market://launch?id=<package> (Android TV Remote "launch app" by package name), which the
  *  stock launcher normally serves: opens the app's TV launch intent, then the phone launch intent. */
+// Intent router for market://launch links. It never presents a splash screen.
+@android.annotation.SuppressLint("CustomSplashScreen")
 public class AppLaunchActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {

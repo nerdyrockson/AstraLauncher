@@ -563,7 +563,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         sourcePanelExtra = cfg.sourcePanelExtra;
         coocaaSources = cfg.coocaaSources;
 
-        root = findViewById(R.id.root);
+        root = findViewById(android.R.id.content);
         root.setBackground(new BlueWaves(this));
         // root fills the window with an opaque colour (Config keeps background_color opaque), so the window's own
         // black under it is a second full-screen fill on every frame for nothing. The starting window still uses
@@ -2730,8 +2730,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         lp.topMargin = Math.round(4 * density);
         if (getResources().getBoolean(R.bool.rtl_menu_bar)) {
             // Date and clock flush right; the greeting stays left and follows the clock by translation.
-            lp.gravity = Gravity.RIGHT;
-            ((LinearLayout.LayoutParams) clockRow.getLayoutParams()).gravity = Gravity.RIGHT;
+            lp.gravity = Gravity.END;
+            ((LinearLayout.LayoutParams) clockRow.getLayoutParams()).gravity = Gravity.END;
         }
         clockColumn.addView(column, clockColumn.indexOfChild(clockRow) + 1, lp);
         // The column now wraps its texts, so they must wrap too: a match_parent TextView does not ask for a new
@@ -3225,7 +3225,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (vpnPill) updateVpnPill(vpn);
         TextView feedback=wifiFeedback.get();
         if(feedback!=null && feedback.isAttachedToWindow() && pendingWifi!=null && pendingWifi.equals(text)){
-            feedback.setText("Connected to "+pendingWifi);
+            feedback.setText(this.getString(R.string.connected_network, pendingWifi));
             pendingWifi=null;
         }
         ControlCenter center = networkPanel.get();
@@ -3456,7 +3456,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             row.setOnClickListener(v->joinWifi(ap,secure,center,popup));
             TextView detail=row.findViewById(R.id.status);
             detail.setVisibility(View.VISIBLE);
-            detail.setText((secure?"Secured":"Open")+"  ·  "+(ap.level>=-60?"Strong":ap.level>=-75?"Fair":"Weak"));
+            detail.setText(this.getString(R.string.setting_pair, getString(secure?R.string.wifi_state_secured:R.string.wifi_state_open), getString(ap.level>=-60?R.string.wifi_state_strong:ap.level>=-75?R.string.wifi_state_fair:R.string.wifi_state_weak)));
             if(seen.size()==5)break;
         }
         if(seen.isEmpty()) addInputRow(rows,null,R.drawable.ic_wifi,!enabled?"Turn on Wi-Fi":denied?"Location access needed":"Search for networks",-1,()->{center.leaveDetail();wifiSettings();});
@@ -3519,18 +3519,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     pendingWifi=ap.SSID;
                     wifiFeedback=new java.lang.ref.WeakReference<>(feedback);
                     password.getText().clear();
-                    feedback.setText("Auto-join requested. Approve if asked. Android may keep the current network.");
+                    feedback.setText(R.string.wifi_join_requested);
                     updateWifiLabel();
                 }else{
-                    feedback.setText("Auto-join unavailable. Select Android Wi-Fi settings below.");
+                    feedback.setText(R.string.wifi_join_unavailable);
                 }
             } catch(IllegalArgumentException e) {
                 if(secure){
                     password.setError("Check the Wi-Fi password");
                     password.requestFocus();
-                }else feedback.setText("Network unsupported. Use Android Wi-Fi settings.");
+                }else feedback.setText(R.string.wifi_join_unsupported);
             } catch(RuntimeException e) {
-                feedback.setText("Auto-join unavailable. Use Android Wi-Fi settings.");
+                feedback.setText(R.string.wifi_join_fallback);
             }
         });
         addInputRow(rows,null,R.drawable.ic_settings,"Android Wi-Fi settings",-1,()->{
@@ -4167,7 +4167,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         shade.setOnClickListener(v->popup.dismiss());
         shade.setFocusable(false);
         panel.setClickable(true);
-        int edge=getResources().getBoolean(R.bool.rtl_menu_bar)?Gravity.LEFT:Gravity.RIGHT;
+        int edge=getResources().getBoolean(R.bool.rtl_menu_bar)?Gravity.START:Gravity.END;
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(
                 Math.min(Math.round(326*density),root.getWidth()-Math.round(60*density)),
                 ViewGroup.LayoutParams.WRAP_CONTENT,Gravity.TOP|edge);

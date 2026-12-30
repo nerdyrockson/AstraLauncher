@@ -8,7 +8,6 @@
     <string name="settings">Setelan</string>
     <string name="choose_input">Input</string>
     <string name="connected">Terhubung</string>
-    <string name="standby">Siaga</string>
     <string name="not_connected">Tidak ada perangkat</string>
     <string name="live_tv">TV Langsung</string>
     <string name="no_inputs">Tidak ada input ditemukan</string>
@@ -34,19 +33,14 @@
     <string name="columns_label">App per baris</string>
     <string name="dock_opacity_label">Opasitas pita dock</string>
     <string name="rows_below_dock_label">Baris di bawah dock</string>
-    <string name="wallpaper_label">Wallpaper</string>
     <string name="wallpaper_state">Wallpaper: %1$s</string>
-    <string name="wallpaper_none">Tidak ada</string>
     <string name="wallpaper_applied">Wallpaper diubah</string>
     <string name="wallpaper_theme_default">Bawaan tema</string>
     <string name="animations_state">Animasi: %1$s</string>
     <string name="advanced_effects">Efek Lanjut</string>
     <string name="advanced_effects_state">Efek lanjut: %1$s</string>
-    <string name="open_on_start_label">Buka saat mulai</string>
     <string name="open_on_start_state">Buka saat mulai: %1$s</string>
     <string name="advanced_effects_warning">Menambah tile terangkat, zoom ikon, dan transisi warna yang halus. Dapat menambah penggunaan memori; perbedaan aktual tergantung TV Anda.</string>
-    <string name="follow_theme">Ikuti tema (atur ulang pilihan di TV)</string>
-    <string name="follow_theme_hint">Menggunakan tema saat ini atau pengaturan tata letak dan gerakan bawaan. Memasang atau mengatur ulang tema juga menghapus pilihan di TV Anda.</string>
     <string name="tv_settings">Setelan Sistem TV</string>
     <string name="quick_picture">Tampilan</string>
     <string name="quick_network">Jaringan</string>
@@ -100,7 +94,6 @@
     <string name="library_hint_add">Tekan untuk tambah ke Beranda · Tahan untuk opsi</string>
     <string name="library_hint_open">Tekan untuk buka · Tahan untuk opsi</string>
     <plurals name="library_app_count">
-        <item quantity="one">%1$d aplikasi</item>
         <item quantity="other">%1$d aplikasi</item>
     </plurals>
     <string name="greeting_with_name">%1$s, %2$s</string>

@@ -74,7 +74,7 @@ final class WeatherDetails extends Dialog {
             if(event.getAction()==KeyEvent.ACTION_UP)request.run();
             return true;
         });
-        View home=a.findViewById(R.id.root);
+        View home=a.findViewById(android.R.id.content);
         android.graphics.drawable.Drawable prior=home.getForeground();
         setOnShowListener(dialog->home.setForeground(new BlueWaves(a)));
         setOnDismissListener(dialog->home.setForeground(prior));
@@ -97,15 +97,15 @@ final class WeatherDetails extends Dialog {
             if(System.currentTimeMillis()-cache.getLong("when",0)>7200000)throw new Exception();
             String cached = cache.getString("details",null);
             JSONObject w=new JSONObject(cached==null ? "{}" : cached);
-            temperature.setText(Math.round(w.getDouble("temperature_2m"))+"°C");
-            conditions.setText(WeatherPill.region(getContext())+"  ·  "+description(w.getInt("weather_code")));
+            temperature.setText(getContext().getString(R.string.celsius, Math.round(w.getDouble("temperature_2m"))));
+            conditions.setText(getContext().getString(R.string.setting_pair, WeatherPill.region(getContext()), description(w.getInt("weather_code"))));
             values[0].setText(String.format(Locale.US,"%.1f m/s",w.getDouble("wind_speed_10m")));
-            values[1].setText(w.getInt("relative_humidity_2m")+"%");
+            values[1].setText(getContext().getString(R.string.humidity_percent, w.getInt("relative_humidity_2m")));
             values[2].setText(w.isNull("precipitation_probability")?w.getString("precipitation")+" mm":w.getInt("precipitation_probability")+"% chance");
-            values[3].setText(Math.round(w.getDouble("surface_pressure")*0.75006168)+" mmHg");
+            values[3].setText(getContext().getString(R.string.pressure_mmhg, Math.round(w.getDouble("surface_pressure")*0.75006168)));
             time=w.getString("time").substring(11,16);
         }catch(Exception e){if(!loading)failed=true;}
         String status=loading?"Updating…":failed?(time.isEmpty()?"Unavailable":"Cached "+time):time+" local";
-        footer.setText("Open-Meteo   ·   "+status+"   ·   OK to refresh   ·   Back to close");
+        footer.setText(getContext().getString(R.string.weather_footer, status));
     }
 }

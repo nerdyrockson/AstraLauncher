@@ -35,15 +35,60 @@ final class SettingsSidebar {
         return badge(host,size,color,path,6);
     }
     static Drawable badge(Activity host,int size,int color,String path,int radius){
-        Bitmap b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
-        Canvas c=new Canvas(b);c.scale(size/24f,size/24f);
-        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setShader(new LinearGradient(0,0,0,24,color,Color.rgb(Color.red(color)*3/4,Color.green(color)*3/4,Color.blue(color)*3/4),Shader.TileMode.CLAMP));
-        if(color!=0)c.drawRoundRect(0,0,24,24,radius,radius,p);
-        p.setShader(null);p.setColor(Color.WHITE);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.85f);
-        p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);
-        c.scale(.83f,.83f,12,12);c.drawPath(PathParser.createPathFromPathData(path),p);
-        Drawable icon=new BitmapDrawable(host.getResources(),b);icon.setBounds(0,0,size,size);return icon;
+        return new Glyph(size,color,path,radius);
+    }
+
+    /** Keep paths in the 24-unit design space until the view has its final bounds. */
+    private static final class Glyph extends Drawable {
+        private final Path path;
+        private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint background = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int size, radius;
+        private final boolean badge;
+
+        Glyph(int size, int color, String data, int radius) {
+            this.size = size;
+            this.radius = radius;
+            badge = color != 0;
+            path = PathParser.createPathFromPathData(data);
+            if (badge) {
+                int bottom = Color.rgb(Color.red(color)*3/4, Color.green(color)*3/4, Color.blue(color)*3/4);
+                background.setShader(new LinearGradient(0,0,0,24,color,bottom,Shader.TileMode.CLAMP));
+            }
+            stroke.setStyle(Paint.Style.STROKE);
+            stroke.setColor(Color.WHITE);
+            stroke.setStrokeWidth(1.85f);
+            stroke.setStrokeCap(Paint.Cap.ROUND);
+            stroke.setStrokeJoin(Paint.Join.ROUND);
+            setBounds(0,0,size,size);
+        }
+
+        @Override public int getIntrinsicWidth(){return size;}
+        @Override public int getIntrinsicHeight(){return size;}
+        @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
+        @Override public void setAlpha(int alpha){
+            stroke.setAlpha(alpha);
+            background.setAlpha(alpha);
+            invalidateSelf();
+        }
+        @Override public void setTint(int color){
+            if (stroke.getColor()!=color) { stroke.setColor(color); invalidateSelf(); }
+        }
+        @Override public void setColorFilter(ColorFilter filter){
+            stroke.setColorFilter(filter);
+            invalidateSelf();
+        }
+        @Override public void draw(Canvas canvas){
+            Rect bounds = getBounds();
+            float scale = Math.min(bounds.width(),bounds.height()) / 24f;
+            int save = canvas.save();
+            canvas.translate(bounds.exactCenterX()-12*scale,bounds.exactCenterY()-12*scale);
+            canvas.scale(scale,scale);
+            if (badge) canvas.drawRoundRect(0,0,24,24,radius,radius,background);
+            canvas.scale(.83f,.83f,12,12);
+            canvas.drawPath(path,stroke);
+            canvas.restoreToCount(save);
+        }
     }
     TextView text(String title,int size){
         TextView v=new TextView(host);v.setText(title);v.setTextSize(size);v.setTextColor(Color.WHITE);

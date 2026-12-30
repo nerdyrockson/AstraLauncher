@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#FF000000">
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Time-of-day backdrop, drawn once a minute (config.xml sky_intensity; 0 keeps it hidden). -->
     <com.gathin.tvhome.SkyView
@@ -37,7 +33,7 @@
         android:id="@+id/racePanel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="top|left"
+        android:layout_gravity="top|start"
         android:layout_marginStart="60dp"
         android:layout_marginTop="158dp"
         android:orientation="vertical"
@@ -206,7 +202,7 @@
                      right edge of these full-width lines instead of staying under the clock. -->
                 <TextView
                     android:id="@+id/greeting"
-                    android:gravity="left"
+                    android:gravity="start"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:singleLine="true"
@@ -273,7 +269,7 @@
                         <!-- Shamsi date ("27 Mehr 1405"), shown when shamsi_date is on. -->
                         <TextView
                             android:id="@+id/shamsiDate"
-                            android:gravity="left"
+                            android:gravity="start"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:singleLine="true"
@@ -287,7 +283,7 @@
 
                         <TextClock
                             android:id="@+id/date"
-                            android:gravity="left"
+                            android:gravity="start"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:singleLine="@bool/date_single_line"
@@ -305,7 +301,7 @@
                         <!-- Lunar date ("Lunar 13/9 · Year of the Horse"), shown when lunar_date is on. -->
                         <TextView
                             android:id="@+id/lunarDate"
-                            android:gravity="left"
+                            android:gravity="start"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
@@ -329,7 +325,7 @@
                 android:layout_width="wrap_content"
                 android:layout_below="@id/leftBlock"
                 android:layout_alignStart="@id/leftBlock"
-                android:gravity="left"
+                android:gravity="start"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:singleLine="true"
@@ -450,4 +446,4 @@
         android:layout_height="10dp"
         android:alpha="0"
         android:importantForAccessibility="no" />
-</FrameLayout>
+</merge>

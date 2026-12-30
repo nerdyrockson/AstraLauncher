@@ -72,7 +72,7 @@ final class SettingsMenu {
         int[] pos=new int[2];
         anchor.getLocationInWindow(pos);
         int y=Math.max(dp(24),Math.min(pos[1],anchor.getRootView().getHeight()-height-dp(24)));
-        popup.showAtLocation(anchor,Gravity.TOP|Gravity.LEFT,pos[0]+anchor.getWidth()-width,y);
+        popup.showAtLocation(anchor,Gravity.TOP|Gravity.START,pos[0]+anchor.getWidth()-width,y);
         rows.getChildAt(current>=0 && current<choices.length?current:0).requestFocus();
     }
 }
