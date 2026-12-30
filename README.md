@@ -8,7 +8,7 @@ A remote-first Home screen for Android TV and Google TV, written in Kotlin and b
 
 ### Home screen
 
-![Astra Home with Graphite Silk wallpaper, Now Playing, Continue Watching in Spotlight and the glass dock](docs/home-screen.png)
+![Astra Home with the connected Wi-Fi icon beside the weather pill, Now Playing, Continue Watching and the glass dock](docs/home-screen.png)
 
 ### Control Center
 
