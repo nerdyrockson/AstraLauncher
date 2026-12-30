@@ -8,24 +8,13 @@ import android.os.Build;
 import java.util.*;
 
 public final class Aurora {
-    public static Drawable render(Resources res,String pkg,String label,Drawable banner,Drawable icon,int color,boolean glass,boolean labeled){
+    public static Drawable render(Resources res,String pkg,String label,Drawable banner,Drawable icon,int color,boolean glass){
         Bitmap tile=Bitmap.createBitmap(320,180,Bitmap.Config.ARGB_8888);
         AppRepo.App app=new AppRepo.App(pkg,label,banner,icon,color);
         // Same small-span choice as Aura TV Tiles.forStyle. The launcher supplies the glass surface.
-        Tiles.Painter painter=glass?new AppLogo(app,HomeGrid.SMALL,false,true):AuroraTiles.forApp(app,HomeGrid.SMALL,labeled);
+        Tiles.Painter painter=glass?new AppLogo(app,HomeGrid.SMALL,false,true):AuroraTiles.forApp(app,HomeGrid.SMALL);
         Canvas canvas=new Canvas(tile);
         painter.paint(canvas,320,180);
-        if(labeled){
-            android.text.TextPaint ink=new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG|Paint.SUBPIXEL_TEXT_FLAG);
-            ink.setTypeface(res.getFont(com.gathin.tvhome.R.font.outfit_regular));
-            ink.setColor(0xfffafaff);
-            ink.setTextAlign(Paint.Align.CENTER);
-            ink.setTextSize(25);
-            float width=ink.measureText(label);
-            if(width>274)ink.setTextSize(Math.max(19,25*274/width));
-            String caption=android.text.TextUtils.ellipsize(label,ink,274,android.text.TextUtils.TruncateAt.END).toString();
-            canvas.drawText(caption,160,151,ink);
-        }
         return new BitmapDrawable(res,tile);
     }
 }

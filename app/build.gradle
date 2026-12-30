@@ -15,8 +15,8 @@ android {
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
         targetSdk 34
-        versionCode 43
-        versionName '3.9.25'
+        versionCode 44
+        versionName '3.9.26'
         // BOOT_LISTING=1 (build-and-install): builds BootListing enabled, for Hisense's Launch Management (#3304).
         manifestPlaceholders = [
             bootListing: providers.gradleProperty('bootListing').getOrElse('false'),

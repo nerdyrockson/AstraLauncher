@@ -6,6 +6,20 @@ import static org.junit.Assert.*;
 import java.util.*;
 
 public class LauncherRegressionTest {
+    @Test public void retiredPacksResolveToAvailableStyles(){
+        assertEquals(IconPack.AURORA,IconPack.resolve("FLUX",false));
+        assertEquals(IconPack.AURORA,IconPack.resolve("LABELED",false));
+        assertEquals(IconPack.SMOKED,IconPack.resolve("ICON_TEXT",false));
+        assertEquals(5,IconPack.values().length);
+    }
+
+    @Test public void dockMagnificationRespectsMotionSettings(){
+        assertEquals(1f,AppAdapter.tileScale(false,true,false,true),0f);
+        assertEquals(1.12f,AppAdapter.tileScale(true,true,true,true),0f);
+        assertEquals(1.10f,AppAdapter.tileScale(true,false,false,false),0f);
+        assertEquals(1.17f,AppAdapter.tileScale(true,true,false,true),0f);
+    }
+
     @Test public void legacyPackSelections(){
         assertEquals(IconPack.AURORA,IconPack.resolve(null,true));
         assertEquals(IconPack.ORIGINAL,IconPack.resolve(null,false));

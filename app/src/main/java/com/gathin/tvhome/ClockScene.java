@@ -43,6 +43,7 @@ final class ClockScene {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Random random = new Random();
     private final View content;
+    private final View shade;
     private final ClockRefresh clockRefresh;
     private final ImageView ambient;
     private final GradientDrawable glow;
@@ -92,9 +93,7 @@ final class ClockScene {
         content = root.findViewById(R.id.dreamContent);
         clockRefresh = new ClockRefresh(content);
         ambient = root.findViewById(R.id.dreamAmbient);
-        int level=dimLevel(root.getContext().getSharedPreferences(Config.SETTINGS_NAME,0));
-        android.widget.FrameLayout frame=(android.widget.FrameLayout)ambient.getParent();
-        frame.setForeground(new android.graphics.drawable.ColorDrawable(SHADE[level]));
+        shade = root.findViewById(R.id.saverShade);
         glow = new GradientDrawable();
         glow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         ambient.setBackground(glow);
@@ -106,6 +105,11 @@ final class ClockScene {
 
     private int driftStep;
     void start() {
+        // The system owns the content frame foreground and may replace it on window focus.
+        int level = dimLevel(shade.getContext().getSharedPreferences(Config.SETTINGS_NAME,0));
+        shade.setBackgroundColor(SHADE[level]);
+        shade.setVisibility(level == 0 ? View.GONE : View.VISIBLE);
+        shade.bringToFront();
         driftStep=0;
         content.setAlpha(0f);
         content.post(() -> {

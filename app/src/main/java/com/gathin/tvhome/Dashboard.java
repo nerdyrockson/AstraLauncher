@@ -11,8 +11,9 @@ import android.text.*;
 import android.view.*;
 import java.util.*;
 import java.util.concurrent.*;
-import java.net.*;
-import java.io.*;
+import android.media.MediaMetadata;
+import android.media.session.MediaSessionManager;
+import android.media.session.PlaybackState;
 
 // Created in code with runtime dependencies, never inflated from XML.
 @android.annotation.SuppressLint("ViewConstructor")
@@ -64,7 +65,7 @@ final class Dashboard extends View {
         split=style==WidgetStyle.SPLIT;
         spotlight=split || style==WidgetStyle.SPOTLIGHT;
         studio=style==WidgetStyle.STUDIO;
-        headers=new WidgetIcons(IconPack.read(a));media=new NowPlaying(this);liquid=Liquid.active(a);setFocusable(true);setContentDescription("Nuvio Continue Watching");
+        headers=new WidgetIcons(IconPack.read(a));media=new NowPlaying(this);liquid=Liquid.active(a);setFocusable(true);setContentDescription("Continue Watching");
 
     }
     static String value(Cursor c,String key){
@@ -72,30 +73,122 @@ final class Dashboard extends View {
     }
     static long number(Cursor c,String k){try{return Long.parseLong(value(c,k));}catch(Exception e){return 0;}}
     static class Item{
-        String title,uri,art,sub;long duration,position,weight;
+        String title,uri,art,sub,pkg;long duration,position,weight,recent;
+        boolean fromReader;
+        PendingIntent session;
+        String app="";
+        Item(){}
+        String detail(){return app.isEmpty()?sub:app+" · "+sub;}
+        String key(){return pkg+"\n"+title+"\n"+sub;}
         Item(Cursor c){
+            pkg=value(c,"package_name");
+            recent=number(c,"last_engagement_time_utc_millis");
             title=value(c,"title");uri=value(c,"intent_uri");art=value(c,"poster_art_uri");
+            if(art.isEmpty())art=value(c,"thumbnail_uri");
             duration=number(c,"duration_millis");position=number(c,"last_playback_position_millis");weight=number(c,"weight");
             String season=value(c,"season_display_number"),ep=value(c,"episode_display_number");
             sub=ep.isEmpty()?"Movie":"S"+season+" · E"+ep;
         }
     }
+    static final String EUTH="com.euthopiar";
     static final String SOURCE="continue_source";
     String source="";
-    String sourceLabel="Nuvio";
+    String sourceLabel="";
     static final class Feed {
         final String pkg,name;
         boolean recognized;
         long recent;
+        int sharedRows;
+        String status(){
+            int size=rows().size();
+            if(size>0)return pkg;
+            return sharedRows==0?"No shared videos or live session":"No resume entries in "+sharedRows+" TV listings";
+        }
+        static boolean partial(long position,long duration){
+            return position>0 && (duration<=0 || position<duration);
+        }
         final ArrayList<Item> previews=new ArrayList<>(),next=new ArrayList<>();
         Feed(String pkg,String name){
             this.pkg=pkg;this.name=name;
-            recognized=(pkg+" "+name).toLowerCase(Locale.ROOT).contains("nuvio");
+            recognized=EUTH.equals(pkg) || "com.google.android.youtube.tv".equals(pkg) || (pkg+" "+name).toLowerCase(Locale.ROOT).contains("nuvio");
         }
-        ArrayList<Item> rows(){return previews.isEmpty()?next:previews;}
+        static Feed choose(List<Feed> feeds,String pinned){
+            for(Feed f:feeds)if(f.pkg.equals(pinned))return f;
+            if(!pinned.isEmpty())return null;
+            Feed all=new Feed("","All apps");
+            List<ArrayList<Item>> groups=new ArrayList<>();
+            for(Feed f:feeds){
+                ArrayList<Item> rows=f.rows();
+                for(Item item:rows)item.app=f.name;
+                if(!rows.isEmpty())groups.add(rows);
+            }
+            // Interleave channels without timestamps so one long queue cannot bury another.
+            for(int i=0;;i++){
+                int before=all.next.size();
+                for(List<Item> group:groups)if(i<group.size())all.next.add(group.get(i));
+                if(all.next.size()==before)break;
+            }
+            return all;
+        }
+        ArrayList<Item> rows(){
+            Map<String,Item> unique=new LinkedHashMap<>();
+            for(Item item:previews)unique.putIfAbsent(item.key(),item);
+            for(Item item:next){
+                Item old=unique.putIfAbsent(item.key(),item);
+                if(old!=null){
+                    old.recent=Math.max(old.recent,item.recent);
+                    if(old.uri.isEmpty())old.uri=item.uri;
+                    if(old.art.isEmpty())old.art=item.art;
+                }
+            }
+            ArrayList<Item> rows=new ArrayList<>(unique.values());
+            rows.sort((a,b)->Long.compare(b.recent,a.recent));
+            return rows;
+        }
     }
     static Cursor read(Context ctx,String table){
         return ctx.getContentResolver().query(Uri.parse("content://android.media.tv/"+table),null,null,null,null);
+    }
+    static boolean resumeChannel(String key){
+        return key.contains("continuewatching") || key.contains("continuaguardare")
+                || key.contains("continuaaguardare") || key.contains("keepwatching")
+                || key.contains("resumewatching") || key.contains("watchnext")
+                || key.contains("seguirviendo") || key.contains("weitersehen")
+                || key.contains("reprendrelalecture");
+    }
+    // Never persist session metadata. A live session is a fallback for apps without a TV row.
+    private static void addSessions(Context ctx,Map<String,Feed> apps){
+        MediaSessionManager manager=ctx.getSystemService(MediaSessionManager.class);
+        if(manager==null)return;
+        try{
+            for(android.media.session.MediaController controller:manager.getActiveSessions(
+                    new ComponentName(ctx,PlaybackAccess.class))){
+                Feed f=apps.get(controller.getPackageName());
+                if(f==null || !f.next.isEmpty() || !f.previews.isEmpty())continue;
+                android.content.pm.ApplicationInfo info;
+                try{info=ctx.getPackageManager().getApplicationInfo(f.pkg,0);}
+                catch(android.content.pm.PackageManager.NameNotFoundException gone){continue;}
+                if(!f.recognized && info.category!=android.content.pm.ApplicationInfo.CATEGORY_VIDEO)continue;
+                PlaybackState state=controller.getPlaybackState();
+                MediaMetadata meta=controller.getMetadata();
+                if(state==null || meta==null || (state.getState()!=PlaybackState.STATE_PAUSED &&
+                        state.getState()!=PlaybackState.STATE_PLAYING))continue;
+                CharSequence title=meta.getDescription().getTitle();
+                if(TextUtils.isEmpty(title))continue;
+                Item video=new Item();
+                video.title=title.toString();
+                video.pkg=f.pkg;
+                video.position=Math.max(0,state.getPosition());
+                video.duration=meta.getLong(MediaMetadata.METADATA_KEY_DURATION);
+                video.sub="Active session";
+                video.uri="";
+                video.session=controller.getSessionActivity();
+                Uri icon=meta.getDescription().getIconUri();
+                video.art=icon==null?"":icon.toString();
+                video.recent=System.currentTimeMillis();
+                f.next.add(video);
+            }
+        }catch(SecurityException unavailable){ /* Notification access is optional. */ }
     }
     static List<Feed> feeds(Context ctx){
         Map<String,Feed> apps=new HashMap<>();
@@ -115,25 +208,35 @@ final class Dashboard extends View {
                 String title=value(c,"display_name").toLowerCase(Locale.ROOT);
                 if(id.contains("nuvio") || title.contains("nuvio"))f.recognized=true;
                 String key=(id+" "+title).replaceAll("[^a-z0-9]","");
-                if(key.contains("continuewatching") || title.contains("continua a guardare"))
+                if(resumeChannel(key))
                     channels.put(number(c,"_id"),f);
             }
-        }catch(Exception e){android.util.Log.w("NuvioRow","Channels unavailable",e);}
-        if(!channels.isEmpty())try(Cursor c=read(ctx,"preview_program")){
+        }catch(Exception e){android.util.Log.w("WatchRow","Channels unavailable",e);}
+        try(Cursor c=read(ctx,"preview_program")){
             while(c!=null && c.moveToNext()){
-                Feed f=channels.get(number(c,"channel_id"));
-                if(f!=null && f.pkg.equals(value(c,"package_name")) && !value(c,"title").isEmpty())
-                    f.previews.add(new Item(c));
+                Feed f=apps.get(value(c,"package_name"));
+                if(f==null)continue;
+                f.sharedRows++;
+                if(channels.get(number(c,"channel_id"))!=f &&
+                        !Feed.partial(number(c,"last_playback_position_millis"),number(c,"duration_millis")))continue;
+                if(!value(c,"title").isEmpty())f.previews.add(new Item(c));
             }
-        }catch(Exception e){android.util.Log.w("NuvioRow","Previews unavailable",e);}
+        }catch(Exception e){android.util.Log.w("WatchRow","Previews unavailable",e);}
         try(Cursor c=read(ctx,"watch_next_program")){
             while(c!=null && c.moveToNext()){
                 Feed f=apps.get(value(c,"package_name"));
-                if(f==null || value(c,"title").isEmpty())continue;
+                if(f==null)continue;
+                f.sharedRows++;
+                if(value(c,"title").isEmpty() || "0".equals(value(c,"browsable")))continue;
+                // Exclude watchlists and other recommendations.
+                long type=number(c,"watch_next_type");
+                if(type!=0 && type!=1)continue;
                 f.next.add(new Item(c));
                 f.recent=Math.max(f.recent,number(c,"last_engagement_time_utc_millis"));
             }
-        }catch(Exception e){android.util.Log.w("NuvioRow","Watch Next unavailable",e);}
+        }catch(Exception e){android.util.Log.w("WatchRow","Watch Next unavailable",e);}
+        addSessions(ctx,apps);
+        EuthReader.append(apps.get(EUTH));
         List<Feed> list=new ArrayList<>();
         for(Feed f:apps.values())if(f.recognized || !f.rows().isEmpty()){
             f.previews.sort((a,b)->Long.compare(b.weight,a.weight));
@@ -145,59 +248,132 @@ final class Dashboard extends View {
             .thenComparing(f->!APP.equals(f.pkg)).thenComparing(f->f.pkg));
         return list;
     }
-    static Feed choose(List<Feed> feeds,String pinned){
-        for(Feed f:feeds)if(f.pkg.equals(pinned))return f;
-        if(!pinned.isEmpty())return null;
-        for(Feed f:feeds)if(f.recognized)return f;
-        return null;
+    private boolean watching,observing;
+    private final Runnable reload=this::refreshWatching;
+    private final android.database.ContentObserver changes=new android.database.ContentObserver(
+            new Handler(Looper.getMainLooper())){
+        @Override public void onChange(boolean self){
+            if(!watching)return;
+            removeCallbacks(reload);
+            postDelayed(reload,500);
+        }
+    };
+    void clearReader(){
+        if(items.removeIf(item->item.fromReader)){
+            index=first=0;
+            setContentDescription("Continue Watching");
+            display();
+        }
+    }
+    void stop(){
+        watching=false;
+        clearReader();
+        version++;
+        removeCallbacks(reload);
+        if(observing)host.getContentResolver().unregisterContentObserver(changes);
+        observing=false;
+        media.stop();
     }
     void refresh(){
+        EuthReader.dashboard=new java.lang.ref.WeakReference<>(this);
+        watching=true;
+        if(!observing){
+            for(String table:new String[]{"channel","preview_program","watch_next_program"}){
+                try{
+                    host.getContentResolver().registerContentObserver(
+                        Uri.parse("content://android.media.tv/"+table),true,changes);
+                    observing=true;
+                }catch(SecurityException unavailable){ /* Refresh again on resume. */ }
+            }
+        }
         media.start();
+        refreshWatching();
+    }
+    void refreshWatching(){
+        if(!watching)return;
         int token=++version;
         pool.execute(()->{
             String pinned=host.getSharedPreferences(Config.SETTINGS_NAME,0).getString(SOURCE,"");
-            Feed feed=choose(feeds(host),pinned);
+            Feed feed=Feed.choose(feeds(host),pinned);
             ArrayList<Item> result=feed==null?new ArrayList<>():feed.rows();
             post(()->{
                 if(token!=version)return;
                 String pkg=feed==null?"":feed.pkg;
                 if(!source.equals(pkg))index=first=0;
+                else if(!items.isEmpty()){
+                    String key=items.get(index).key();
+                    for(int i=0;i<result.size();i++)if(result.get(i).key().equals(key)){index=i;break;}
+                }
                 source=pkg;
                 sourceLabel=feed==null?"":feed.name;
-                items=result;loaded=true;index=Math.max(0,Math.min(index,items.size()-1));first=Math.max(0,Math.min(first,index));
+                items=result;loaded=true;index=Math.max(0,Math.min(index,items.size()-1));first=Math.max(0,Math.min(first,items.size()-1));
                 display();
             });
         });
     }
     String emptyLabel(){
-        return source.isEmpty()?"Choose Continue Watching source":"Open "+sourceLabel;
+        return source.isEmpty()?"No shared videos":"No shared videos from "+sourceLabel;
     }
     void display(){
-        if(index<first)first=index;
-        if(index>=first+3)first=index-2;
-        first=Math.min(first,Math.max(0,items.size()-3));
+        scheduleAdvance();
+        int count=items.size();
+        if(count>0 && (index-first+count)%count>=3)first=index;
         if(!mediaFocus)setContentDescription(items.isEmpty()?emptyLabel():"Continue Watching, "+items.get(index).title);
         invalidate();
         for(int offset=0;offset<Math.min(3,items.size());offset++){
-            int i=spotlight?(index+offset)%items.size():first+offset;
+            int i=((spotlight?index:first)+offset)%items.size();
             String url=items.get(i).art;
             if(url.isEmpty()||images.get(url)!=null||!pending.add(url))continue;
             pool.execute(()->{
-                HttpURLConnection con=null;
                 try{
-                    URL u=new URL(url.replace("/t/p/original/","/t/p/w500/"));
-                    if(!"https".equals(u.getProtocol())||!"image.tmdb.org".equals(u.getHost()))return;
-                    con=(HttpURLConnection)u.openConnection();con.setConnectTimeout(5000);con.setReadTimeout(6000);
-                    BitmapFactory.Options opts=new BitmapFactory.Options();opts.inPreferredConfig=Bitmap.Config.RGB_565;
-                    try(InputStream in=con.getInputStream()){
-                        Bitmap b=BitmapFactory.decodeStream(in,null,opts);if(b!=null)images.put(url,b);
-                    }
-                }catch(Exception ignored){}finally{
-                    if(con!=null)con.disconnect();
+                    Uri uri=Uri.parse(url.replace("/t/p/original/","/t/p/w500/"));
+                    Bitmap poster=TrackData.artwork(host,uri,"","",0);
+                    if(poster!=null)images.put(url,poster);
+                }finally{
                     post(()->{pending.remove(url);invalidate();});
                 }
             });
         }
+    }
+    private final Runnable advance=()->{
+        if(canAdvance()){
+            if(getAlpha()>0)move(1,true);else scheduleAdvance();
+        }
+    };
+    private boolean canAdvance(){
+        return items.size()>1 && isShown() && hasWindowFocus() && !hasFocus()
+                && getWindowVisibility()==VISIBLE;
+    }
+    private void scheduleAdvance(){
+        removeCallbacks(advance);
+        if(canAdvance())postDelayed(advance,8000);
+    }
+    @Override public void onWindowFocusChanged(boolean focused){
+        super.onWindowFocusChanged(focused);
+        scheduleAdvance();
+    }
+    @Override protected void onFocusChanged(boolean gain,int direction,Rect previous){
+        super.onFocusChanged(gain,direction,previous);
+        scheduleAdvance();
+    }
+    @Override protected void onDetachedFromWindow(){
+        removeCallbacks(advance);
+        super.onDetachedFromWindow();
+    }
+    private void move(int step,boolean automatic){
+        int count=items.size();
+        if(spotlight && animatePaging){
+            long now=SystemClock.uptimeMillis();
+            page.cancel();
+            direction=step;
+            page.setDuration(automatic?380:now-lastMove<155 ? 95 : 195);
+            lastMove=now;
+            page.start();
+        }
+        index=(index+step+count)%count;
+        if(automatic)first=index;
+        else if((index-first+count)%count>=3)first=step<0?index:(index+count-2)%count;
+        display();
     }
     boolean handle(int k){
         if(mediaFocus)return media.key(k);
@@ -205,30 +381,30 @@ final class Dashboard extends View {
             int count=items.size();
             if(count<2)return true;
             int step=k==KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1;
-            if(spotlight && animatePaging){
-                long now=SystemClock.uptimeMillis();
-                page.cancel();
-                direction=step;
-                page.setDuration(now-lastMove<155 ? 95 : 195);
-                lastMove=now;
-                page.start();
-            }
-            index=(index+step+count)%count;
-            display();
+            move(step,false);
             return true;
         }
         if(k!=23&&k!=66&&k!=KeyEvent.KEYCODE_BUTTON_A)return false;
-        if(source.isEmpty()){
+        Item selected=items.isEmpty()?null:items.get(index);
+        String target=selected==null?"":selected.pkg;
+        if(target.isEmpty()){
             host.startActivity(new Intent(host,LauncherSettingsActivity.class));
             return true;
         }
         try{
-            Intent i=Intent.parseUri(items.get(index).uri,Intent.URI_INTENT_SCHEME);
-            if(i.getComponent()!=null&&!source.equals(i.getComponent().getPackageName()))throw new IllegalArgumentException();
-            i.setSelector(null);i.setPackage(source);host.startActivity(i);
+            if(selected.fromReader)EuthReader.requestFocus(selected.title);
+            if(selected.session!=null && target.equals(selected.session.getCreatorPackage())
+                    && (Build.VERSION.SDK_INT<31 || selected.session.isActivity())){
+                selected.session.send();
+                return true;
+            }
+            if(selected.uri.isEmpty())throw new ActivityNotFoundException();
+            Intent i=Intent.parseUri(selected.uri,Intent.URI_INTENT_SCHEME);
+            if(i.getComponent()!=null&&!target.equals(i.getComponent().getPackageName()))throw new IllegalArgumentException();
+            i.setSelector(null);i.setPackage(target);host.startActivity(i);
         }catch(Exception e){
-            Intent i=host.getPackageManager().getLeanbackLaunchIntentForPackage(source);
-            if(i==null)i=host.getPackageManager().getLaunchIntentForPackage(source);
+            Intent i=host.getPackageManager().getLeanbackLaunchIntentForPackage(target);
+            if(i==null)i=host.getPackageManager().getLaunchIntentForPackage(target);
             if(i!=null)try{host.startActivity(i);}catch(ActivityNotFoundException ignored){refresh();}
         }
         return true;
@@ -275,10 +451,10 @@ final class Dashboard extends View {
         int n=items.size(),count=Math.min(3,n),width=(553/count)-12;
         label(c,(index+1)+" / "+n,769,32,13,65,false);
         for(int k=0;k<count;k++){
-            Item item=items.get(first+k);
+            Item item=items.get((first+k)%n);
             int x=286+k*(width+12);
             artwork(c,item,x,50,width,154,15,true);
-            if(hasFocus()&&!mediaFocus&&first+k==index)
+            if(hasFocus()&&!mediaFocus&&(first+k)%n==index)
                 selector.render(c,x-3,47,x+width+3,207,18,1);
             if(item.duration>item.position){
                 String left=((item.duration-item.position+59999)/60000)+"m left";
@@ -296,7 +472,7 @@ final class Dashboard extends View {
                 }
             }
             label(c,title,x+12,154,15,width-24,true);
-            label(c,item.sub,x+12,175,13,width-24,false);
+            label(c,item.detail(),x+12,175,13,width-24,false);
             progressBar(c,item,x+12,187,width-24);
         }
     }
@@ -353,7 +529,7 @@ final class Dashboard extends View {
             }
         }
         label(c,title,290,108,26,296,true);
-        String detail=hero.sub;
+        String detail=hero.detail();
         if(hero.duration>hero.position)detail+="  ·  "+((hero.duration-hero.position+59999)/60000)+" min left";
         label(c,detail,291,131,14,290,false);
         c.restore();
@@ -361,7 +537,7 @@ final class Dashboard extends View {
         playMark.rewind();playMark.moveTo(304,163);playMark.lineTo(315,170);
         playMark.lineTo(304,177);playMark.close();
         p.setColor(0xff101521);c.drawPath(playMark,p);
-        label(c,hero.position>0?"Resume":"Play",335,175,16,112,true);
+        label(c,hero.uri.isEmpty()?"Open":hero.position>0?"Resume":"Play",335,175,16,112,true);
         progressBar(c,hero,292,198,274);
         if(n==1)return;
         box(c,766,16,65,24,12,0x99080c16);
@@ -385,7 +561,7 @@ final class Dashboard extends View {
         c.save();
         c.translate(12*offset,0);
         label(c,hero.title,289,159,23,width-36,true);
-        String detail=hero.sub;
+        String detail=hero.detail();
         if(hero.duration>hero.position)detail+="  ·  "+((hero.duration-hero.position+59999)/60000)+" min left";
         label(c,detail,290,181,14,width-38,false);
         c.restore();
@@ -400,7 +576,7 @@ final class Dashboard extends View {
             label(c,"Up next",646,34,18,176,true);
             artwork(c,next,636,47,200,105,14,false);
             label(c,next.title,643,175,16,186,true);
-            label(c,next.sub,643,195,13,186,false);
+            label(c,next.detail(),643,195,13,186,false);
             progressBar(c,next,646,139,180);
             return;
         }
@@ -409,13 +585,14 @@ final class Dashboard extends View {
             int y=12+(k-1)*102;
             poster(c,item,636,y,200,94,15,queueShade);
             label(c,item.title,648,y+55,15,176,true);
-            label(c,item.sub,648,y+73,13,176,false);
+            label(c,item.detail(),648,y+73,13,176,false);
             progressBar(c,item,648,y+81,176);
         }
 
     }
     @Override public void onVisibilityAggregated(boolean visible){
         super.onVisibilityAggregated(visible);
+        if(visible)scheduleAdvance();else removeCallbacks(advance);
         if(!visible && page!=null){page.cancel();offset=0;}
         if(!visible && media!=null)media.spin.pause();
         if(visible && studio)invalidate();
@@ -427,12 +604,13 @@ final class Dashboard extends View {
         if(spotlight && !items.isEmpty())drawSpotlight(c);
         headers.draw(c,false);
         label(c,"Continue Watching",316,34,19,358,true);
-        if(items.isEmpty()){label(c,loaded?emptyLabel():"Loading Nuvio…",291,116,17,460,true);}
+        if(items.isEmpty()){label(c,loaded?emptyLabel():"Loading…",291,116,17,460,true);}
         if(studio && !items.isEmpty()){drawStudio(c);return;}
         if(spotlight && !items.isEmpty())return;
         if(hasFocus()&&!mediaFocus&&!items.isEmpty())label(c,(index+1)+" / "+items.size(),771,33,13,65,false);
-        for(int i=first;i<Math.min(items.size(),first+3);i++){
-            Item a=items.get(i);int x=286+185*(i-first);
+        for(int k=0;k<Math.min(3,items.size());k++){
+            int i=(first+k)%items.size();
+            Item a=items.get(i);int x=286+185*k;
             RectF dst=watchBounds; dst.set(x,51,x+172,148);
             box(c,x,51,172,97,11,0x70051122);
             Bitmap b=images.get(a.art);
@@ -448,7 +626,7 @@ final class Dashboard extends View {
             box(c,x+8,137,156,4,2,0xaa122033);
             if(a.duration>0)box(c,x+8,137,156*Math.min(1,a.position/(float)a.duration),4,2,0xff8df2dd);
             label(c,a.title,x+1,174,15,171,true);
-            label(c,a.sub,x+1,196,13,83,false);
+            label(c,a.detail(),x+1,196,13,83,false);
             if(a.duration>a.position){
                 String left=((a.duration-a.position+59999)/60000)+"m left";
                 label(c,left,x+91,196,12,83,false);

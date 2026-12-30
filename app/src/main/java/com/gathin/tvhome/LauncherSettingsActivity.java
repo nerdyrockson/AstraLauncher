@@ -387,7 +387,7 @@ public final class LauncherSettingsActivity extends Activity {
     static final String SETUP="astra_setup";
     private static final int LAST_STEP=6;
     private static final String[] STYLES={"Liquid Glass","Frosted Glass","Soft Glass","Clear Reflective"};
-    private static final String[] PACKS={"Original","Aurora","Glass","Smoked Glass","Aurora Flux","Aurora Labels","Clear Liquid Glass"};
+    private static final String[] PACKS={"Original","Aurora","Glass","Smoked Glass","Clear Liquid Glass"};
     private SettingsSidebar sidebar;
     private SetupRail setupRail;
     private boolean wizard;
@@ -475,8 +475,7 @@ public final class LauncherSettingsActivity extends Activity {
             int color=Liquid.tone(0xff34499e);
             try{
                 art=com.gathin.tvhome.aurora.Aurora.render(getResources(),getPackageName(),"Astra Launcher",
-                    art,getDrawable(R.mipmap.astra_icon),color,pack==IconPack.CLEAR || pack==IconPack.GLASS || pack==IconPack.SMOKED || pack==IconPack.FLUX,pack==IconPack.LABELED);
-                if(pack==IconPack.FLUX)art=AuroraFlux.render(getResources(),getPackageName(),color,art);
+                    art,getDrawable(R.mipmap.astra_icon),color,pack.usesBareMark());
                 if(pack==IconPack.CLEAR)art=ClearGlass.render(getResources(),art);
                 if(pack==IconPack.SMOKED)art=SmokedGlass.render(getResources(),"Astra Launcher",art);
             }catch(RuntimeException ignored){art=getDrawable(R.drawable.astra_banner);}
@@ -737,14 +736,13 @@ public final class LauncherSettingsActivity extends Activity {
     private void chooseSource(){
         Dashboard.pool.execute(()->{
             List<Dashboard.Feed> feeds=Dashboard.feeds(this);
-            Dashboard.Feed auto=Dashboard.choose(feeds,"");
             String[] labels=new String[feeds.size()+1];
-            labels[0]="Automatic  \u00b7  "+(auto==null?"No Nuvio detected":auto.name);
+            labels[0]=getString(R.string.selection_automatic);
             String current=choices.getString(Dashboard.SOURCE,"");
             int selected=current.isEmpty()?0:-1;
             for(int i=0;i<feeds.size();i++){
                 Dashboard.Feed f=feeds.get(i);
-                labels[i+1]=f.name+"  ("+f.rows().size()+")\n"+f.pkg;
+                labels[i+1]=f.name+"  ("+f.rows().size()+")\n"+f.status();
                 if(current.equals(f.pkg))selected=i+1;
             }
             final int checked=selected;

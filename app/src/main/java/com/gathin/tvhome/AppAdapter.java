@@ -474,6 +474,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         if (isLibraryAt(position)) return;
         Holder h = (Holder) holder;
+        h.card.animate().cancel();
+        h.card.setTranslationX(0f);
         Entry e = items.get(position);
         if (e.kind == Entry.EMPTY) {
             // A free dock slot keeps its place in the row and the band, but shows nothing and takes no focus.
@@ -495,8 +497,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         h.inDock = dockKind;
         boolean focused = h.card.isFocused();   // a rebind after reload() can hit the focused tile
         h.name.setAlpha(focused ? 1f : restNameAlpha);
-        h.card.setScaleX(focused && animations ? focusScale() : 1f);
-        h.card.setScaleY(focused && animations ? focusScale() : 1f);
+        h.card.setScaleX(focused && animations ? focusScale(position) : 1f);
+        h.card.setScaleY(focused && animations ? focusScale(position) : 1f);
         h.card.setTranslationY(focused && advancedEffects ? Motion.lift(dockKind,ctx.getResources().getDisplayMetrics().density) : 0f);
         h.card.setTranslationZ(focused && advancedEffects ? 12f * ctx.getResources().getDisplayMetrics().density : 0f);
         h.banner.setScaleX(focused && advancedEffects && !pack.includesName() ? 1.035f : 1f);
@@ -506,8 +508,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 try{
                     Drawable badge=e.icon;
                     if(badge==null)try{badge=ctx.getPackageManager().getApplicationIcon(e.pkg);}catch(Exception ignored){}
-                    e.packedIcon=com.gathin.tvhome.aurora.Aurora.render(ctx.getResources(),e.pkg,e.label,e.banner,badge,ambientColorAt(position),pack==IconPack.CLEAR || pack==IconPack.GLASS || pack==IconPack.SMOKED || pack==IconPack.FLUX,pack==IconPack.LABELED);
-                    if(pack==IconPack.FLUX)e.packedIcon=AuroraFlux.render(ctx.getResources(),e.pkg,ambientColorAt(position),e.packedIcon);
+                    e.packedIcon=com.gathin.tvhome.aurora.Aurora.render(ctx.getResources(),e.pkg,e.label,e.banner,badge,ambientColorAt(position),pack.usesBareMark());
                     if(pack==IconPack.CLEAR)e.packedIcon=ClearGlass.render(ctx.getResources(),e.packedIcon);
                     if(pack==IconPack.SMOKED)e.packedIcon=SmokedGlass.render(ctx.getResources(),e.label,e.packedIcon);
                 }catch(RuntimeException ex){android.util.Log.w("Aurora","Original artwork for "+e.pkg,ex);}
@@ -707,8 +708,15 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return e.banner != null ? e.banner : e.icon;
     }
 
-    float focusScale() {
-        return !animations ? 1f : advancedEffects ? 1.12f : 1.10f;
+    float focusScale(int position) {
+        return tileScale(animations,advancedEffects,reducedMotion,
+                DockSlots.inDockRow(dockRow,singleRow,position,dockSize));
+    }
+
+    static float tileScale(boolean animate,boolean advanced,boolean reduced,boolean dock){
+        if(!animate)return 1f;
+        if(dock && !reduced)return 1.17f;
+        return advanced?1.12f:1.10f;
     }
 
     /** A vivid colour sampled from the app's banner (or icon), cached per entry; a card's accent when it set one. */
@@ -954,6 +962,27 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         // Match the glass selector's vertical offset.
         boolean inDock;
 
+        private void magnifyNeighbors(boolean active,float density){
+            if(!(itemView.getParent() instanceof RecyclerView))return;
+            RecyclerView grid=(RecyclerView)itemView.getParent();
+            int center=getBindingAdapterPosition();
+            if(center==RecyclerView.NO_POSITION)return;
+            for(int offset=-2;offset<=2;offset++){
+                if(offset==0 || center+offset<0)continue;
+                RecyclerView.ViewHolder vh=grid.findViewHolderForAdapterPosition(center+offset);
+                if(!(vh instanceof Holder))continue;
+                Holder neighbor=(Holder)vh;
+                View tile=neighbor.card;
+                if(!neighbor.inDock || tile.isFocused() || !tile.isShown())continue;
+                float weight=!active?0f:Math.abs(offset)==1?1f:.32f;
+                float scale=1f+.06f*weight;
+                float shift=Math.signum(vh.itemView.getLeft()-itemView.getLeft())*tile.getWidth()*.045f*weight;
+                tile.animate().scaleX(scale).scaleY(scale).translationX(shift)
+                        .translationY(-3f*density*weight).translationZ(0)
+                        .setDuration(active?165:120).setInterpolator(Motion.GLIDE).start();
+            }
+        }
+
         Holder(View v, TileListener listener, boolean animations, boolean advancedEffects,
                boolean reducedMotion, float restNameAlpha, boolean overshoot) {
             super(v);
@@ -993,7 +1022,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 view.animate().cancel();
                 banner.animate().cancel();
                 name.animate().cancel();
-                float scale = !animations ? 1f : advancedEffects ? 1.12f : 1.10f;
+                float scale = tileScale(animations,advancedEffects,reducedMotion,inDock);
+                if(inDock && animations && !reducedMotion) magnifyNeighbors(focused,density);
                 float s = focused ? scale : 1f;
                 if (!animations) {
                     view.setScaleX(1f);
@@ -1007,7 +1037,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 } else if (reducedMotion) {
                     // A short zoom with no hardware layer: building a layer for so short an animation costs more
                     // frames than it saves. The name just appears instead of fading.
-                    view.animate().scaleX(s).scaleY(s)
+                    view.animate().translationX(0f).scaleX(s).scaleY(s)
                             .translationY(focused && advancedEffects ? Motion.lift(inDock,density) : 0f)
                             .translationZ(focused && advancedEffects ? 12f * density : 0f)
                             .setDuration(focused ? Motion.REDUCED_MS : 60)
@@ -1019,7 +1049,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     // Only on focus: snapping it back to -6dp while it fades out would jump it up over the tile.
                     if (focused) name.setTranslationY(density * 4f);
                 } else {
-                    view.animate().scaleX(s).scaleY(s)
+                    view.animate().translationX(0f).scaleX(s).scaleY(s)
                             .translationY(focused && advancedEffects ? Motion.lift(inDock,density) : 0f)
                             .translationZ(focused && advancedEffects ? 12f * density : 0f)
                             .setDuration(focused ? 155 : 105)

@@ -1465,7 +1465,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onPause() {
         updates.pause();
         dismissSplash();
-        if(dashboard!=null)dashboard.media.stop();
+        if(dashboard!=null)dashboard.stop();
         WeatherPill.close(this);
         if(dockSnow!=null)dockSnow.running(false);
         if(christmasLights!=null)christmasLights.running(false);
@@ -2034,7 +2034,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         r.set(0, 0, card.getWidth(), card.getHeight());
         root.offsetDescendantRectToMyCoords(card, r);
         float pad = 6f * density;        // matches GlassView's glow inset
-        float scale = adapter.focusScale();
+        float scale = adapter.focusScale(position);
         float w = card.getWidth() * scale + 2 * pad;
         float h = card.getHeight() * scale + 2 * pad;
         float x = r.exactCenterX() - w / 2f;
@@ -2110,7 +2110,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         View card = vh == null ? null : vh.itemView.findViewById(R.id.card);
         if (card == null || card.getWidth() <= 0 || !card.isFocused()) return;
         float pad = 6f * density;
-        float scale = adapter.focusScale();
+        float scale = adapter.focusScale(pos);
         int w = (int) (card.getWidth() * scale + 2 * pad);
         int h = (int) (card.getHeight() * scale + 2 * pad);
         // The tile's rect, not only its width: the grid's top padding lands after the tile has its width, so a

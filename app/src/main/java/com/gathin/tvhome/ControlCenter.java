@@ -427,7 +427,15 @@ final class ControlCenter extends LinearLayout {
         final boolean sound;
         final android.media.AudioManager audio;
         final View home;
-        final boolean fixed;
+        boolean external;
+        int previous=-1;
+        final Runnable checkVolume=()->{
+            if(isAttachedToWindow() && isFocused() && previous>=0){
+                external=previous==currentVolume();
+                previous=-1;
+                refresh();
+            }
+        };
         final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
         final Drawable glyph;
         final int stream=android.media.AudioManager.STREAM_MUSIC;
@@ -439,17 +447,50 @@ final class ControlCenter extends LinearLayout {
             sound=volumeControl;
             audio=host.getSystemService(android.media.AudioManager.class);
             home=host.findViewById(android.R.id.content);
-            fixed=sound && (audio==null || audio.isVolumeFixed());
+
             glyph=SettingsSidebar.badge(host,dp(27),0,sound?OUTPUT:
                 "M12 2V5 M12 19V22 M2 12H5 M19 12H22 M5 5L7 7 M17 17L19 19 M5 19L7 17 M17 7L19 5 M12 7A5 5 0 1 1 11.99 7",12);
             setFocusable(true);
-            setOnClickListener(v->{editing=!fixed&&!editing; refresh();});
-            setOnFocusChangeListener((v,f)->{editing=false;refresh();});
+            setOnClickListener(v->{
+                if(sound && (fixed() || external)){
+                    try{
+                        host.startActivity(SystemSettings.intent(host,android.provider.Settings.ACTION_SOUND_SETTINGS));
+                        popup.dismiss();
+                    }catch(android.content.ActivityNotFoundException | SecurityException e){
+                        hint.setText(R.string.status_use_the_tv_volume_buttons);
+                    }
+                    return;
+                }
+                editing=!editing;
+                refresh();
+            });
+            setOnFocusChangeListener((v,f)->{
+                removeCallbacks(checkVolume);
+                previous=-1;
+                editing=external=false;
+                refresh();
+            });
+        }
+
+        int minimum(){
+            return android.os.Build.VERSION.SDK_INT>=28 ? audio.getStreamMinVolume(stream) : 0;
+        }
+
+        boolean fixed(){
+            return audio==null || audio.isVolumeFixed() || audio.getStreamMaxVolume(stream)<=minimum();
+        }
+
+        int currentVolume(){
+            return audio.isStreamMute(stream)?0:audio.getStreamVolume(stream);
         }
 
         void refresh(){
-            value=sound ? (fixed?1f:audio.getStreamVolume(stream)/(float)Math.max(1,audio.getStreamMaxVolume(stream))) : home.getAlpha();
-            String label=fixed?"Fixed volume":(sound?"Volume":"Home brightness")+"   "+Math.round(value*100)+"%   "+(editing?"↑ ↓  ·  OK to finish":"·  OK to adjust");
+            boolean locked=sound && (fixed() || external);
+            value=sound ? (audio==null?0f:Math.max(0,currentVolume()-minimum())/
+                (float)Math.max(1,audio.getStreamMaxVolume(stream)-minimum())) : home.getAlpha();
+            String label=locked?"TV volume  ·  OK for sound settings":
+                (sound?"Volume":"Home brightness")+"   "+Math.round(value*100)+"%   "+
+                (editing?"↑ ↓  ·  OK to finish":"·  OK to adjust");
             setContentDescription(label);
             if(isFocused())hint.setText(label);
             invalidate();
@@ -460,8 +501,22 @@ final class ControlCenter extends LinearLayout {
                 return super.onKeyDown(code,event);
             int direction=code==KeyEvent.KEYCODE_DPAD_UP?1:-1;
             if(sound){
-                try{audio.adjustStreamVolume(stream,direction,0);}
-                catch(SecurityException e){editing=false;hint.setText(R.string.status_use_the_tv_volume_buttons);return true;}
+                // Some HDMI routes accept adjustments but keep the local stream at full scale.
+                // Keep D-pad events inside the slider even when the receiver owns the level.
+                if(fixed())return true;
+                int before=currentVolume();
+                removeCallbacks(checkVolume);
+                previous=-1;
+                try{
+                    audio.adjustStreamVolume(stream,direction,android.media.AudioManager.FLAG_SHOW_UI);
+                    if(direction>0 ? before<audio.getStreamMaxVolume(stream) : before>minimum()){
+                        previous=before;
+                        postDelayed(checkVolume,400);
+                    }
+                    if(currentVolume()!=before)external=false;
+                }catch(SecurityException e){
+                    external=true;
+                }
             }else home.setAlpha(Math.min(1f,Math.max(.3f,home.getAlpha()+direction*.1f)));
             refresh();
             return true;

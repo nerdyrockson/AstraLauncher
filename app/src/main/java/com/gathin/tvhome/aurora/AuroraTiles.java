@@ -24,10 +24,6 @@ final class AuroraTiles {
     }
 
     static Tiles.Painter forApp(AppRepo.App app, int span) {
-        return forApp(app,span,false);
-    }
-
-    static Tiles.Painter forApp(AppRepo.App app,int span,boolean labeled) {
         Tiles.Painter mark = new AppLogo(app, span, true, true);
         return (c, w, h) -> {
             if (w <= 0 || h <= 0) return;
@@ -38,13 +34,7 @@ final class AuroraTiles {
             // Whisper-quiet natural top skylight thickness so tiles feel dimensional instead of flat.
             paint.setShader(new LinearGradient(0, 0, 0, h * 0.42f, 0x10FFF8F0, 0x00FFFFFF, Shader.TileMode.CLAMP));
             c.drawRect(0, 0, w, h * 0.42f, paint);
-            if(labeled){
-                int save=c.save();
-                c.translate(w*.095f, -h*.055f);
-                c.scale(.81f,.81f);
-                mark.paint(c,w,h);
-                c.restoreToCount(save);
-            } else mark.paint(c, w, h);
+            mark.paint(c, w, h);
         };
     }
 

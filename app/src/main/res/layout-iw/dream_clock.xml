@@ -75,4 +75,9 @@
             android:focusable="false" android:clickable="false" android:visibility="gone"
             android:paddingStart="20dp" android:paddingEnd="20dp" />
     </LinearLayout>
+    <!-- Keep this above the wallpaper, ambient glow and clock during every animation. -->
+    <View android:id="@+id/saverShade"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:importantForAccessibility="no" android:clickable="false"
+        android:focusable="false" android:visibility="gone" />
 </merge>

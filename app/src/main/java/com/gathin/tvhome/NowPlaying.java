@@ -15,7 +15,11 @@ final class NowPlaying {
     final MediaSessionManager manager;
     final ComponentName access;
     final Handler handler=new Handler(Looper.getMainLooper());
-    final MediaSessionManager.OnActiveSessionsChangedListener listener=this::choose;
+    final MediaSessionManager.OnActiveSessionsChangedListener listener=this::sessionsChanged;
+    private void sessionsChanged(List<MediaController> sessions){
+        choose(sessions);
+        view.refreshWatching();
+    }
     MediaController current;
     boolean listening,playing;
     int button=1;
@@ -53,8 +57,8 @@ final class NowPlaying {
     final Runnable tick=this::progress;
     final MediaController.Callback callback=new MediaController.Callback(){
         @Override public void onPlaybackStateChanged(PlaybackState s){sync();}
-        @Override public void onMetadataChanged(MediaMetadata m){update();}
-        @Override public void onSessionDestroyed(){sync();}
+        @Override public void onMetadataChanged(MediaMetadata m){update();view.refreshWatching();}
+        @Override public void onSessionDestroyed(){sync();view.refreshWatching();}
     };
     NowPlaying(Dashboard v){
         view=v;

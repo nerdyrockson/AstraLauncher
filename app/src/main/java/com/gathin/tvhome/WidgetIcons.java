@@ -31,13 +31,8 @@ final class WidgetIcons {
     private static void tint(Paint p,IconPack pack,boolean note,String weather,float offset){
         Shader.TileMode clamp=Shader.TileMode.CLAMP;
         boolean original=pack==IconPack.ORIGINAL;
-        boolean aurora=pack==IconPack.AURORA || pack==IconPack.LABELED;
-        if(pack==IconPack.FLUX){
-            int[] colors=weather!=null?new int[]{0xffffefa0,0xffffa26e,0xffff78bb}
-                    :note?new int[]{0xffffbff1,0xffff78cd,0xffbd9aff}
-                         :new int[]{0xffa4fff3,0xff53ecff,0xff89aaff};
-            p.setShader(new LinearGradient(3+offset,3+offset,23+offset,23+offset,colors,null,clamp));
-        }else if(pack==IconPack.CLEAR){
+        boolean aurora=pack==IconPack.AURORA;
+        if(pack==IconPack.CLEAR){
             p.setShader(new LinearGradient(0,offset,0,26+offset,ClearGlass.PEARL,null,clamp));
         }else if(pack==IconPack.GLASS){
             p.setShader(new LinearGradient(5+offset,2+offset,18+offset,24+offset,new int[]{0xffffffff,0xffc7e4ff,0xffffffff},null,clamp));
