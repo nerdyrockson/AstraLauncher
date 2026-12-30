@@ -2,7 +2,7 @@
 
 ![Astra Launcher](docs/banner.png)
 
-A remote-first Home screen for Android TV and Google TV, written in Kotlin and built on [CleanYourTV](https://github.com/Gathin23/cleanyourtv). This repository contains the standalone launcher module. TV Hub and the upstream device management scripts are separate projects.
+A remote-first Home screen for Android TV and Google TV, written in Java and built on [CleanYourTV](https://github.com/Gathin23/cleanyourtv). This repository contains the standalone launcher module. TV Hub and the upstream device management scripts are separate projects.
 
 ## Screenshots
 
@@ -90,9 +90,9 @@ Use Up and Down to browse the six settings sections. Press Right or OK to enter 
 
 ## Building from source
 
-The launcher and its JVM tests are written in Kotlin. Gradle uses the standard Android source directories [app/src/main/java](app/src/main/java/com/gathin/tvhome) and [app/src/test/java](app/src/test/java/com/gathin/tvhome) with Kotlin 2.0.21.
+The launcher and its JVM tests are written in Java. Gradle uses the standard Android source directories [app/src/main/java](app/src/main/java/com/gathin/tvhome) and [app/src/test/java](app/src/test/java/com/gathin/tvhome) with Java 17.
 
-[MainActivity.kt](app/src/main/java/com/gathin/tvhome/MainActivity.kt) handles startup, setup detection and Home intents. [HomeScreenActivity.kt](app/src/main/java/com/gathin/tvhome/HomeScreenActivity.kt) manages the Home layout, widgets and remote navigation. The Kotlin migration preserves the application ID, launcher activity and existing preference keys.
+[MainActivity.java](app/src/main/java/com/gathin/tvhome/MainActivity.java) handles startup, setup detection, Home intents, widgets and remote navigation.
 
 Use JDK 17, Android SDK Platform 34 and Build Tools 34.0.0. Set ANDROID_HOME to the SDK directory or open the repository root in Android Studio. Gradle 8.9 is included through the wrapper. The first build needs internet access to resolve dependencies.
 

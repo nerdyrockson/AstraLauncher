@@ -6,4 +6,3 @@ gradlew text eol=lf
 *.webp binary
 *.jpg binary
 *.ttf binary
-*.kt text linguist-language=Kotlin linguist-detectable=true

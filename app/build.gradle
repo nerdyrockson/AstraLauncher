@@ -1,5 +1,4 @@
 plugins {
-    id 'org.jetbrains.kotlin.android'
     id 'com.android.application'
 }
 
@@ -50,11 +49,11 @@ android {
 
     packagingOptions {
         resources {
-            excludes += ['META-INF/*.version', 'META-INF/*.kotlin_module', 'DebugProbesKt.bin']
+            // Kotlin metadata pulled in by AndroidX's dependencies. This launcher is plain Java and never reads it;
+            // leaving it out saves about 14 KB of every install.
+            excludes += ['kotlin/**', 'META-INF/*.version', 'META-INF/*.kotlin_module', 'DebugProbesKt.bin']
         }
     }
-
-    kotlinOptions { jvmTarget = '17' }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -65,7 +64,7 @@ android {
 dependencies {
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
-    // Test only (never in the APK): plain JVM tests for launcher logic and configuration parsing.
+    // Test only (never in the APK): plain JVM tests for the module card validators, src/test.
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'
 }
