@@ -16,12 +16,7 @@ The v3.9.23 panel takes inspiration from [GlassLauncher](https://github.com/lwrn
 
 Select a vertical slider with OK, adjust it with Up or Down, then press OK again. Brightness dims Astra Home for this session. Volume adjusts Android media volume on supported TVs.
 
-<details>
-<summary>Previous Control Center layout (v3.9.22)</summary>
-
-![Control Center open over Home with Wi-Fi, Bluetooth, playback controls and Audio output](docs/control-center.png)
-
-</details>
+![Astra Control Center over Home with Wi-Fi, Bluetooth, weather, brightness, volume and round shortcuts](docs/control-center.png)
 
 ### Launcher settings
 
