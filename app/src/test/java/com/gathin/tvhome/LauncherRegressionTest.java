@@ -6,6 +6,22 @@ import static org.junit.Assert.*;
 import java.util.*;
 
 public class LauncherRegressionTest {
+    @Test public void animationPresetsKeepClassicTimingAndSafeFallbacks(){
+        assertEquals(AnimationStyle.CLASSIC,AnimationStyle.resolve(null));
+        assertEquals(AnimationStyle.CLASSIC,AnimationStyle.resolve("unknown"));
+        for(AnimationStyle style:AnimationStyle.values())assertEquals(style,AnimationStyle.resolve(style.name()));
+        assertEquals(160,AnimationStyle.CLASSIC.ms(160));
+        assertTrue(AnimationStyle.SNAPPY.ms(160)<160);
+        assertTrue(AnimationStyle.SMOOTH.ms(160)>160);
+        assertTrue(AnimationStyle.SPRING.damping(false)<1f);
+    }
+    @Test public void screensaverTimeoutHonorsOffAndThemeDefaults(){
+        assertEquals(10,Config.chosenTimeout(-1,10));
+        assertEquals(7,Config.chosenTimeout(1441,7));
+        for(int minutes:new int[]{0,1,2,3,5,10,15,20,30,60,1440})
+            assertEquals(minutes,Config.chosenTimeout(minutes,10));
+    }
+
     @Test public void retiredPacksResolveToAvailableStyles(){
         assertEquals(IconPack.AURORA,IconPack.resolve("FLUX",false));
         assertEquals(IconPack.AURORA,IconPack.resolve("LABELED",false));

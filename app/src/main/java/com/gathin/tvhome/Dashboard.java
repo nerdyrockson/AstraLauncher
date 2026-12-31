@@ -47,6 +47,7 @@ final class Dashboard extends View {
     final NowPlaying media;
     boolean mediaFocus;
     boolean loaded;
+    private final AnimationStyle motion;
     private final boolean animatePaging;
     private final android.animation.ValueAnimator page = android.animation.ValueAnimator.ofFloat(1f,0f);
     private float offset;
@@ -56,7 +57,8 @@ final class Dashboard extends View {
     Dashboard(Activity a, boolean animatePaging){
         super(a);host=a;
         this.animatePaging=animatePaging;
-        page.setInterpolator(Motion.GLIDE);
+        motion=AnimationStyle.home(a,!animatePaging);
+        page.setInterpolator(motion.glide());
         page.addUpdateListener(anim -> {
             offset=direction*(1f-anim.getAnimatedFraction());
             invalidate();
@@ -366,7 +368,7 @@ final class Dashboard extends View {
             long now=SystemClock.uptimeMillis();
             page.cancel();
             direction=step;
-            page.setDuration(automatic?380:now-lastMove<155 ? 95 : 195);
+            page.setDuration(motion.ms(automatic?380:now-lastMove<155 ? 95 : 195));
             lastMove=now;
             page.start();
         }

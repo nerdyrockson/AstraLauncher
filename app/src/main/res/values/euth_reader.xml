@@ -1,4 +1,0 @@
-<resources>
-    <string name="euth_reader">Astra • Euthopiar Continue Watching</string>
-    <string name="euth_description">Reads visible Continue Watching titles and remaining time in Euthopiar. Keeps the latest row in memory for up to 10 minutes. Selecting a title requests focus without playing it. Disable to clear.</string>
-</resources>

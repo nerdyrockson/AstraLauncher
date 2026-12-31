@@ -21,6 +21,13 @@ final class Motion {
     static final android.view.animation.Interpolator RELEASE =
             new android.view.animation.PathInterpolator(.28f,.12f,.34f,1f);
 
+    static final android.view.animation.Interpolator SMOOTH =
+            new android.view.animation.PathInterpolator(.35f,.04f,.2f,1f);
+    static final android.view.animation.Interpolator SNAP =
+            new android.view.animation.PathInterpolator(.1f,.88f,.18f,1f);
+    static final android.view.animation.Interpolator BOUNCE =
+            new android.view.animation.PathInterpolator(.2f,.95f,.33f,1.32f);
+
     static float lift(boolean dock, float density) {
         return (dock ? -5f : -4f) * density;
     }

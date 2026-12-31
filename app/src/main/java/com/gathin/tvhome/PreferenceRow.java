@@ -51,7 +51,7 @@ public final class PreferenceRow extends TextView {
             int id=getId();
             if(id==R.id.wallpaperChoice || id==R.id.glassChoice || id==R.id.packChoice ||
                id==R.id.formatChoice || id==R.id.columnsChoice || id==R.id.rowsChoice ||
-               id==R.id.opacityChoice || id==R.id.saverBrightness || id==R.id.nowLayout ||
+               id==R.id.opacityChoice || id==R.id.animationStyle || id==R.id.saverTimeout || id==R.id.saverBrightness || id==R.id.nowLayout ||
                id==R.id.continueLayout || id==R.id.continueSource || id==R.id.openOnStartChoice){
                 brush.setStyle(Paint.Style.FILL);brush.setColor(0x33ffffff);
                 c.drawCircle(right-10*d,y,11*d,brush);

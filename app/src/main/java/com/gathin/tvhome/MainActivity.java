@@ -272,6 +272,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean settingsKeyPanel;
     private boolean settingsKeyClearTask;
     /** Calmer motion for weak GPUs (config.xml, reduced_motion): stiff spring, short fades, no replay. */
+    AnimationStyle motion=AnimationStyle.CLASSIC;
     private boolean reducedMotion;
     /** config.xml dock_row: the first row is a separate dock (band, parked low, top shelf) rather than plain grid. */
     private boolean dockRow;
@@ -537,6 +538,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         animations = cfg.animations;
         advancedEffects = cfg.animations && cfg.advancedEffects;
         reducedMotion = cfg.reducedMotion;
+        motion=AnimationStyle.home(this,reducedMotion);
         dockRow = cfg.dockRow;
         singleRow = cfg.singleRow;
         focusOvershoot = cfg.focusOvershoot;
@@ -742,7 +744,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     else dx = 0;
                     if (dx == 0) return false;
                     if (immediate || reducedMotion || !animations) parent.scrollBy(dx, 0);
-                    else parent.smoothScrollBy(dx, 0, Motion.GLIDE, 160);
+                    else parent.smoothScrollBy(dx, 0, motion.glide(), motion.ms(160));
                     return true;
                 }
                 if (dockRow && getPosition(child) < COLUMNS) return false;
@@ -758,7 +760,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 else dy = Math.min(top, bottom - limitBottom);
                 if (dy == 0) return false;
                 if (immediate || reducedMotion || !animations) parent.scrollBy(0, dy);
-                else parent.smoothScrollBy(0, dy, Motion.GLIDE, 160);
+                else parent.smoothScrollBy(0, dy, motion.glide(), motion.ms(160));
                 return true;
             }
         });
@@ -918,12 +920,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         for (SpringAnimation s : new SpringAnimation[]{springX, springY}) {
             if (reducedMotion) {
                 Motion.reduce(s);
-            } else if (!focusOvershoot) {
-                // Critically damped: glides straight onto the tile without swinging past it.
-                s.setSpring(new SpringForce().setStiffness(4100f).setDampingRatio(1f));
             } else {
-                s.setSpring(new SpringForce().setStiffness(3900f)
-                        .setDampingRatio(0.88f));
+                s.setSpring(new SpringForce().setStiffness(motion.stiffness(focusOvershoot))
+                        .setDampingRatio(motion.damping(focusOvershoot)));
             }
         }
 
@@ -1065,8 +1064,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     float size = focused ? 1.055f : 1f;
                     view.animate().scaleX(size).scaleY(size)
                             .translationY(focused && !reducedMotion ? -2*density : 0f)
-                            .setInterpolator(focused ? Motion.GLIDE : Motion.RELEASE)
-                            .setDuration(reducedMotion ? Motion.REDUCED_MS : focused ? 145 : 95).start();
+                            .setInterpolator(focused ? motion.focus(false) : Motion.RELEASE)
+                            .setDuration(reducedMotion ? Motion.REDUCED_MS : motion.ms(focused ? 145 : 95)).start();
                 });
             }
         }
@@ -2089,7 +2088,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             boolean scroll = !singleRow && Math.abs(dy) > (int) (8 * density);
             if (scroll) {
                 if (!animations || reducedMotion) grid.scrollBy(0, dy);
-                else grid.smoothScrollBy(0, dy, Motion.GLIDE, 160);
+                else grid.smoothScrollBy(0, dy, motion.glide(), motion.ms(160));
             }
             if (hero.getVisibility()!=View.GONE || ambientGlow || cinematic) showHero(position, scroll ? r.top - dy : r.top);
         } else {
@@ -4064,8 +4063,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             panel.setTranslationY((above ? 7 : -7) * density);
         }
         panel.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
-                .setDuration(reducedMotion ? Motion.REDUCED_MS : 165)
-                .setInterpolator(Motion.GLIDE).start();
+                .setDuration(reducedMotion ? Motion.REDUCED_MS : motion.ms(165))
+                .setInterpolator(motion.glide()).start();
     }
 
     private View addSeparator(LinearLayout rows) {

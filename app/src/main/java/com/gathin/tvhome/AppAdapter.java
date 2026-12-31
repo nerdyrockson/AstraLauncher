@@ -961,6 +961,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         final boolean overshoot;
         // Match the glass selector's vertical offset.
         boolean inDock;
+        final AnimationStyle motion;
 
         private void magnifyNeighbors(boolean active,float density){
             if(!(itemView.getParent() instanceof RecyclerView))return;
@@ -979,13 +980,14 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 float shift=Math.signum(vh.itemView.getLeft()-itemView.getLeft())*tile.getWidth()*.045f*weight;
                 tile.animate().scaleX(scale).scaleY(scale).translationX(shift)
                         .translationY(-3f*density*weight).translationZ(0)
-                        .setDuration(active?165:120).setInterpolator(Motion.GLIDE).start();
+                        .setDuration(motion.ms(active?165:120)).setInterpolator(motion.glide()).start();
             }
         }
 
         Holder(View v, TileListener listener, boolean animations, boolean advancedEffects,
                boolean reducedMotion, float restNameAlpha, boolean overshoot) {
             super(v);
+            motion=AnimationStyle.home(v.getContext(),reducedMotion);
             card = v.findViewById(R.id.card);
             cardBackground = card.getBackground();
             banner = v.findViewById(R.id.banner);
@@ -1052,16 +1054,16 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     view.animate().translationX(0f).scaleX(s).scaleY(s)
                             .translationY(focused && advancedEffects ? Motion.lift(inDock,density) : 0f)
                             .translationZ(focused && advancedEffects ? 12f * density : 0f)
-                            .setDuration(focused ? 155 : 105)
-                            .setInterpolator(!focused ? Motion.RELEASE : overshoot ? Motion.LIFT : Motion.GLIDE)
+                            .setDuration(motion.ms(focused ? 155 : 105))
+                            .setInterpolator(!focused ? Motion.RELEASE : motion.focus(overshoot))
                             .start();
                     if (advancedEffects) {
                         banner.animate().scaleX(focused && !includesName ? 1.035f : 1f).scaleY(focused && !includesName ? 1.035f : 1f)
-                                .setInterpolator(Motion.GLIDE).setDuration(focused ? 185 : 100).start();
+                                .setInterpolator(motion.glide()).setDuration(motion.ms(focused ? 185 : 100)).start();
                     }
                     name.animate().alpha(focused ? 1f : restNameAlpha)
                             .translationY(focused ? density * 4f : -density * 6f)
-                            .setInterpolator(Motion.GLIDE).setDuration(focused ? 145 : 80).start();
+                            .setInterpolator(motion.glide()).setDuration(motion.ms(focused ? 145 : 80)).start();
                 }
                 int pos = getBindingAdapterPosition();
                 if (focused && listener != null && pos != RecyclerView.NO_POSITION) {

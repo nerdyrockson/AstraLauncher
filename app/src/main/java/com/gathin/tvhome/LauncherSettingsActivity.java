@@ -42,6 +42,34 @@ public final class LauncherSettingsActivity extends Activity {
     private int columns;
     private int rowsBelowDock;
     private int dockOpacity;
+    private int saverMinutes;
+
+    private String timeoutLabel(int minutes) {
+        return minutes == 0 ? getString(R.string.saver_timeout_off)
+                : getResources().getQuantityString(R.plurals.saver_timeout_minutes, minutes, minutes);
+    }
+
+    private void chooseTimeout(View anchor) {
+        int[] times = {0, 1, 2, 3, 5, 10, 15, 20, 30, 60};
+        int selected = java.util.Arrays.binarySearch(times, saverMinutes);
+        if (selected < 0) {
+            // Preserve a custom duration supplied by a theme.
+            times = java.util.Arrays.copyOf(times, times.length + 1);
+            times[times.length - 1] = saverMinutes;
+            java.util.Arrays.sort(times);
+            selected = java.util.Arrays.binarySearch(times, saverMinutes);
+        }
+        final int[] options = times;
+        String[] labels = new String[options.length];
+        for (int i = 0; i < options.length; i++) labels[i] = timeoutLabel(options[i]);
+        menu(anchor, labels, selected, i -> {
+            if (saverMinutes == options[i]) return;
+            saverMinutes = options[i];
+            choices.edit().putInt(Config.IDLE_CLOCK_KEY, saverMinutes).apply();
+            changed();
+            refresh();
+        });
+    }
     private String clockFormat;
     private boolean animations;
     private boolean advancedEffects;
@@ -99,6 +127,7 @@ public final class LauncherSettingsActivity extends Activity {
         columns = config.columns;
         rowsBelowDock = config.rowsBelowDock;
         dockOpacity = config.dockOpacity;
+        saverMinutes = config.homeIdleClockMinutes;
         clockFormat = config.clockFormat;
         animations = config.animations;
         advancedEffects = config.animations && config.advancedEffects;
@@ -110,6 +139,16 @@ public final class LauncherSettingsActivity extends Activity {
         wallpaperChoice = findViewById(R.id.wallpaperChoice);
         wallpaperChoice.setOnClickListener(v -> showWallpaperPicker());
         animationsChoice = findViewById(R.id.animationsChoice);
+        findViewById(R.id.animationStyle).setOnClickListener(v -> {
+            AnimationStyle[] options=AnimationStyle.values();
+            String[] labels=new String[options.length];
+            for(int i=0;i<options.length;i++)labels[i]=options[i].label;
+            menu(v,labels,AnimationStyle.read(choices).ordinal(),i->{
+                choices.edit().putString(AnimationStyle.KEY,options[i].name()).apply();
+                changed();
+                refresh();
+            });
+        });
         animationsChoice.setOnClickListener(v -> {
             animations = !animations;
             if (!animations) advancedEffects = false;
@@ -143,13 +182,14 @@ public final class LauncherSettingsActivity extends Activity {
                 .setTitle("Restore theme defaults?")
                 .setMessage("This resets your wallpaper, name, city, widgets, clock, motion, seasonal effects and dock settings. Glass style and icon pack stay selected.")
                 .setNegativeButton("Cancel",null).setPositiveButton("Restore",(dialog,which)->{
-            choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
+            choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove(AnimationStyle.KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
-                    .remove(Config.DOCK_OPACITY_KEY).remove(NowPlaying.SPOTLIGHT).remove(NowPlaying.SPOTLIGHT+"_style").remove(Dashboard.SOURCE).remove(Dashboard.SPOTLIGHT).remove(Dashboard.SPOTLIGHT+"_style").remove("custom_greeting").remove("weather_city").remove("weather_region").remove("weather_coords").remove(DockSnow.KEY).remove(ChristmasLights.KEY).remove(AstraSplash.KEY).remove(ClockScene.DIM_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).apply();
+                    .remove(Config.DOCK_OPACITY_KEY).remove(NowPlaying.SPOTLIGHT).remove(NowPlaying.SPOTLIGHT+"_style").remove(Dashboard.SOURCE).remove(Dashboard.SPOTLIGHT).remove(Dashboard.SPOTLIGHT+"_style").remove("custom_greeting").remove("weather_city").remove("weather_region").remove("weather_coords").remove(DockSnow.KEY).remove(ChristmasLights.KEY).remove(AstraSplash.KEY).remove(Config.IDLE_CLOCK_KEY).remove(ClockScene.DIM_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).apply();
             Config current = Config.load(this);
             columns = current.columns;
             rowsBelowDock = current.rowsBelowDock;
             dockOpacity = current.dockOpacity;
+            saverMinutes = current.homeIdleClockMinutes;
             clockFormat = current.clockFormat;
             animations = current.animations;
             advancedEffects = current.animations && current.advancedEffects;
@@ -225,6 +265,7 @@ public final class LauncherSettingsActivity extends Activity {
         number(R.id.columnsChoice,"columns",new String[]{"4","5","6","7"},new int[]{4,5,6,7},()->columns,x->columns=x);
         number(R.id.rowsChoice,Config.ROWS_BELOW_DOCK_KEY,new String[]{"0","1","2","3"},new int[]{0,1,2,3},()->rowsBelowDock,x->rowsBelowDock=x);
         number(R.id.opacityChoice,Config.DOCK_OPACITY_KEY,new String[]{"100%","70%","50%","30%"},DOCK_OPACITIES,()->dockOpacity,x->dockOpacity=x);
+        findViewById(R.id.saverTimeout).setOnClickListener(this::chooseTimeout);
         findViewById(R.id.saverBrightness).setOnClickListener(v -> menu(v,ClockScene.LEVELS,ClockScene.dimLevel(choices),i->{
             choices.edit().putInt(ClockScene.DIM_KEY,i).apply();changed();refresh();
         }));
@@ -656,9 +697,7 @@ public final class LauncherSettingsActivity extends Activity {
             "Wi-Fi name and nearby networks   \u00b7   "+status(granted(LOCATION)),
             "Continue Watching   \u00b7   "+status(granted(LISTINGS)),
             "Now Playing   \u00b7   "+status(playbackAllowed()),
-            "Home button   \u00b7   "+status(enabledService(HomeKeyService.class)),
-            "App controls   \u00b7   "+status(enabledService(AppControlFocus.class)),
-            "Input button   \u00b7   "+status(enabledService(InputKeyService.class)),
+            getString(R.string.astra_access)+" · "+status(enabledService(HomeKeyService.class)),
             "Default Home app",
             "Android app info"
         };
@@ -682,17 +721,40 @@ public final class LauncherSettingsActivity extends Activity {
             catch(ActivityNotFoundException | SecurityException unavailable){showAccess(index);}
         }
     }
+    private void accessibilityOptions(){
+        boolean[] flags=HomeKeyService.features(this);
+        String[] items={"Input button",getString(R.string.control_name),"Euthopiar Continue Watching"};
+        AlertDialog dialog=new AlertDialog.Builder(this,R.style.GlassDialog)
+            .setTitle(R.string.astra_access)
+            .setMultiChoiceItems(items,flags,(d,i,on)->{
+                choices.edit().putBoolean(HomeKeyService.FEATURES[i],on).apply();
+                if(HomeKeyService.running!=null)HomeKeyService.running.applyFeatures();
+            })
+            .setNeutralButton("Details",(d,w)->{
+                String message=getString(R.string.home_key_description)+"\n\n"
+                        +getString(R.string.input_key_service_description)+"\n\n"
+                        +getString(R.string.control_description)+"\n\n"
+                        +getString(R.string.euth_access_details);
+                showGlass(new AlertDialog.Builder(this,R.style.GlassDialog)
+                        .setTitle(R.string.astra_access).setMessage(message)
+                        .setPositiveButton("Back",(info,button)->accessibilityOptions())
+                        .setOnCancelListener(info->accessibilityOptions()).create());
+            })
+            .setPositiveButton("Android accessibility",(d,w)->accessSettings(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),3))
+            .setNegativeButton("Back",(d,w)->showAccess(3))
+            .setOnCancelListener(d->showAccess(3)).create();
+        showGlass(dialog);
+        dialog.getListView().requestFocus();
+    }
     private void accessDetails(int i){
-        if(i==7){accessSettings(appInfo(),i);return;}
-        if(i==6){accessSettings(new Intent(Settings.ACTION_HOME_SETTINGS),i);return;}
-        String[] titles={"Location","TV listings","Notification access","Home button","App controls","Input button"};
+        if(i==5){accessSettings(appInfo(),i);return;}
+        if(i==4){accessSettings(new Intent(Settings.ACTION_HOME_SETTINGS),i);return;}
+        if(i==3){accessibilityOptions();return;}
+        String[] titles={"Location","TV listings","Notification access"};
         String[] help={
             "Precise location lets Android share the Wi-Fi network name and nearby networks. Weather uses the city you choose. Device location must also be on.",
             "Allow Astra to read TV listings for Continue Watching. Apps must also publish their viewing history to Android TV.",
             "Select Astra Launcher Now Playing. Android grants broad notification access. Astra uses this listener for media sessions, track details and playback controls.",
-            "Enable Home button only if you need remote redirection. This accessibility service can observe app changes and handle remote keys.",
-            "Enable Astra Launcher app controls to focus Force stop or Clear cache in TV Settings. This accessibility service can inspect the settings screen. You confirm each action.",
-            "Enable the Astra Launcher input service only for remotes that need input switching. This accessibility service can intercept remote keys."
         };
         String permission=i==0?LOCATION:LISTINGS;
         boolean ask=i<2 && !granted(permission);
@@ -706,8 +768,7 @@ public final class LauncherSettingsActivity extends Activity {
                             :new String[]{LISTINGS};
                     requestPermissions(keys,ACCESS_REQUEST+i);
                 }else if(i<2)accessSettings(appInfo(),i);
-                else if(i==2)accessSettings(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS),i);
-                else accessSettings(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),i);
+                else accessSettings(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS),i);
             });
         if(i==0)b.setNeutralButton("Device location",(d,w)->accessSettings(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS),i));
         showGlass(b.create());
@@ -730,7 +791,7 @@ public final class LauncherSettingsActivity extends Activity {
         if(code==5900){recreate();return;}
         if(code==HOME_PICK){showStep(false);return;}
         int i=code-ACCESS_REQUEST;
-        if(i>=0 && i<8)showAccess(i);
+        if(i>=0 && i<6)showAccess(i);
     }
 
     private void chooseSource(){
@@ -770,11 +831,15 @@ public final class LauncherSettingsActivity extends Activity {
         row(R.id.nowLayout, getString(R.string.label_nowlayout), WidgetStyle.read(choices,NowPlaying.SPOTLIGHT).label);
         row(R.id.continueLayout, getString(R.string.label_continuelayout), WidgetStyle.read(choices,Dashboard.SPOTLIGHT).label);
         refreshSelectors();
+        row(R.id.saverTimeout, getString(R.string.saver_timeout), timeoutLabel(saverMinutes));
         row(R.id.saverBrightness, getString(R.string.label_saverbrightness), ClockScene.LEVELS[ClockScene.dimLevel(choices)]);
         animationsChoice.setText(getString(R.string.animations_state,
                 getString(animations ? R.string.on : R.string.off)));
         advancedChoice.setText(getString(R.string.advanced_effects_state,
                 getString(advancedEffects ? R.string.on : R.string.off)));
+        row(R.id.animationStyle,"Animation style",AnimationStyle.read(choices).label);
+        findViewById(R.id.animationStyle).setEnabled(animations);
+        findViewById(R.id.animationStyle).setAlpha(animations?1f:.5f);
         advancedChoice.setEnabled(animations);
         advancedChoice.setAlpha(animations ? 1f : 0.5f);
         String wallpaperCurrent = choices.getString(Config.WALLPAPER_CHOICE_KEY, null);
@@ -787,9 +852,9 @@ public final class LauncherSettingsActivity extends Activity {
 
     private boolean hasOnTvChoices() {
         return choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
-                || choices.contains("animations") || choices.contains("advanced_effects")
+                || choices.contains(AnimationStyle.KEY) || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
-                || choices.contains(NowPlaying.SPOTLIGHT) || choices.contains(NowPlaying.SPOTLIGHT+"_style") || choices.contains(Dashboard.SOURCE) || choices.contains(Dashboard.SPOTLIGHT) || choices.contains(Dashboard.SPOTLIGHT+"_style") || choices.contains("custom_greeting") || choices.contains("weather_city") || choices.contains(DockSnow.KEY) || choices.contains(ChristmasLights.KEY) || choices.contains(AstraSplash.KEY) || choices.contains(ClockScene.DIM_KEY) || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);
+                || choices.contains(NowPlaying.SPOTLIGHT) || choices.contains(NowPlaying.SPOTLIGHT+"_style") || choices.contains(Dashboard.SOURCE) || choices.contains(Dashboard.SPOTLIGHT) || choices.contains(Dashboard.SPOTLIGHT+"_style") || choices.contains("custom_greeting") || choices.contains("weather_city") || choices.contains(DockSnow.KEY) || choices.contains(ChristmasLights.KEY) || choices.contains(AstraSplash.KEY) || choices.contains(Config.IDLE_CLOCK_KEY) || choices.contains(ClockScene.DIM_KEY) || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);
     }
 
     private void open(Intent intent) {

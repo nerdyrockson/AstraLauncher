@@ -61,4 +61,10 @@
     <string name="humidity_percent">%1$d%%</string>
     <string name="pressure_mmhg">%1$d mmHg</string>
     <string name="weather_footer">Open-Meteo   ·   %1$s   ·   OK to refresh   ·   Back to close</string>
+    <string name="saver_timeout">Start after</string>
+    <string name="saver_timeout_off">Off</string>
+    <plurals name="saver_timeout_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
 </resources>

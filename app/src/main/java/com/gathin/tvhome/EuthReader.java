@@ -1,7 +1,5 @@
 package com.gathin.tvhome;
 
-import android.accessibilityservice.AccessibilityService;
-import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -13,7 +11,9 @@ import java.util.Collections;
 import java.util.List;
 
 /** Only the last visible row. No storage, screenshots, background polling or networking. */
-public final class EuthReader extends AccessibilityService {
+final class EuthReader {
+    private final HomeKeyService host;
+    EuthReader(HomeKeyService host){this.host=host;}
     private static final long TTL=600_000L;
     private static volatile List<Card> visible=Collections.emptyList();
     private static volatile long expires;
@@ -53,7 +53,7 @@ public final class EuthReader extends AccessibilityService {
         Dashboard view=dashboard.get();
         if(view!=null)view.clearReader();
     }
-    @Override public void onAccessibilityEvent(AccessibilityEvent e){
+    void onAccessibilityEvent(AccessibilityEvent e){
         if(Dashboard.EUTH.equals(e.getPackageName()) && !queued){queued=true;handler.postDelayed(scan,250);}
     }
     private static String remaining(AccessibilityNodeInfo node,int depth){
@@ -68,7 +68,7 @@ public final class EuthReader extends AccessibilityService {
         return "";
     }
     private void readRow(){
-        AccessibilityNodeInfo root=getRootInActiveWindow();
+        AccessibilityNodeInfo root=host.getRootInActiveWindow();
         if(root==null || !Dashboard.EUTH.equals(root.getPackageName()))return;
         readSection(root,0);
     }
@@ -117,7 +117,5 @@ public final class EuthReader extends AccessibilityService {
             handler.postDelayed(expire,TTL);
         }
     }
-    @Override public void onInterrupt(){queued=false;handler.removeCallbacksAndMessages(null);clear();}
-    @Override public boolean onUnbind(Intent intent){onInterrupt();return super.onUnbind(intent);}
-    @Override public void onDestroy(){onInterrupt();super.onDestroy();}
+    void onInterrupt(){queued=false;handler.removeCallbacksAndMessages(null);clear();}
 }

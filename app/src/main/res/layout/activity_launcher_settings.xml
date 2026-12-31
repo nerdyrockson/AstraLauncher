@@ -25,6 +25,7 @@
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_time"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/formatChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_screensaver"/>
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/saverTimeout" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <com.gathin.tvhome.PreferenceRow android:id="@+id/saverBrightness" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
     </LinearLayout>
     <LinearLayout android:id="@+id/dockPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
@@ -50,6 +51,7 @@
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_motion"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/splashChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <com.gathin.tvhome.PreferenceRow android:id="@+id/animationsChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/animationStyle" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <com.gathin.tvhome.PreferenceRow android:id="@+id/advancedChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
     </LinearLayout>
     <LinearLayout android:id="@+id/systemPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">

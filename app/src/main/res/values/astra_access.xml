@@ -1,0 +1,5 @@
+<resources>
+    <string name="astra_access">Astra Launcher accessibility</string>
+    <string name="astra_access_help">Handles Home and remote shortcuts. In Astra settings you can enable Input switching, highlight app controls in TV Settings, and read visible Euthopiar titles for up to 10 minutes in memory. Android grants the service access to screen content and remote keys.</string>
+    <string name="euth_access_details">Euthopiar access reads only its visible Continue Watching row. Titles stay in memory for up to 10 minutes. Turning this option off clears them.</string>
+</resources>

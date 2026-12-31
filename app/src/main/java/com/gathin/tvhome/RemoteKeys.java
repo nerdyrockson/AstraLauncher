@@ -401,7 +401,7 @@ final class RemoteKeys {
             // Home's own fallback path (vendor keys only the focused window gets) has no global actions: a bound helper
             // performs them, so back, home, recents and sleep mapped to such a key are not swallowed.
             AccessibilityService service = ctx instanceof AccessibilityService ? (AccessibilityService) ctx
-                    : HomeKeyService.running != null ? HomeKeyService.running : InputKeyService.running;
+                    : HomeKeyService.running;
             if (service != null) service.performGlobalAction(global);
             return true;
         }

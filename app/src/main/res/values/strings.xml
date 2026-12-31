@@ -160,7 +160,7 @@
     <string name="clock_format_system">System</string>
     <string name="clock_format_12">12-hour</string>
     <string name="clock_format_24">24-hour</string>
-    <string name="control_name">Astra Launcher app controls</string>
+    <string name="control_name">App controls in TV Settings</string>
     <string name="control_description">Highlights Force stop or Clear cache in TV Settings when requested from Home. Press OK yourself to proceed.</string>
     <string name="home_wifi_connected">Wi-Fi connected</string>
     <string name="home_wifi_disconnected">Wi-Fi disconnected</string>

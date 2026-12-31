@@ -49,7 +49,8 @@ final class ServiceRepair {
             }
             List<ComponentName> recorded = new ArrayList<>();
             for (String service : prefs(context).getAll().keySet()) {
-                recorded.add(new ComponentName(context.getPackageName(), service));
+                if (HomeKeyService.class.getName().equals(service))
+                    recorded.add(new ComponentName(context.getPackageName(), service));
             }
             if (recorded.isEmpty()) return;
             // The list without our recorded helpers, then with all of them.

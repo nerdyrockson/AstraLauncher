@@ -177,7 +177,7 @@ final class ControlCenter extends LinearLayout {
             }
             if(motion){
                 float scale=focused?1.015f:1;
-                x.animate().scaleX(scale).scaleY(scale).setDuration(125).setInterpolator(Motion.GLIDE).start();
+                x.animate().scaleX(scale).scaleY(scale).setDuration(host.motion.ms(125)).setInterpolator(host.motion.focus(false)).start();
             }
         });
     }
@@ -603,8 +603,8 @@ final class ControlCenter extends LinearLayout {
         if(animate){
             setAlpha(0);
             if(!reduced)setTranslationX(dp(rtl?-18:18));
-            animate().alpha(1).translationX(0).setDuration(reduced?Motion.REDUCED_MS:165)
-                    .setInterpolator(Motion.GLIDE).start();
+            animate().alpha(1).translationX(0).setDuration(reduced?Motion.REDUCED_MS:host.motion.ms(165))
+                    .setInterpolator(host.motion.glide()).start();
         }
     }
     @Override protected void onDetachedFromWindow(){removeCallbacks(sync);super.onDetachedFromWindow();}

@@ -102,6 +102,52 @@ public class HomeKeyService extends AccessibilityService {
     private boolean steppingOut;
     /** The bound helper, so the opt-in broadcast can arm it without waiting for a new connection. */
     static HomeKeyService running;
+    static final String[] FEATURES={"astra_input","astra_app_focus","astra_euth"};
+    private final AppControlFocus controls=new AppControlFocus(this);
+    private final EuthReader reader=new EuthReader(this);
+    private InputKeyService input;
+    private boolean trackWindows,inputEnabled,focusEnabled,readerEnabled;
+
+    static boolean[] features(Context context){
+        android.content.SharedPreferences prefs=context.getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+        String old=Settings.Secure.getString(context.getContentResolver(),Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        boolean[] flags={false,true,false};
+        String[] former={"InputKeyService","AppControlFocus","EuthReader"};
+        for(int i=0;i<flags.length;i++){
+            if(!prefs.contains(FEATURES[i]) && old!=null){
+                ComponentName previous=new ComponentName(context.getPackageName(),"com.gathin.tvhome."+former[i]);
+                for(String part:old.split(":"))if(previous.equals(ComponentName.unflattenFromString(part))){
+                    prefs.edit().putBoolean(FEATURES[i],true).apply();
+                    break;
+                }
+            }
+            flags[i]=prefs.getBoolean(FEATURES[i],flags[i]);
+        }
+        return flags;
+    }
+    void applyFeatures(){
+        if(input==null)return;
+        boolean[] flags=features(this);
+        inputEnabled=flags[0];
+        focusEnabled=flags[1];
+        readerEnabled=flags[2];
+        if(focusEnabled)controls.connect();else controls.disconnect();
+        if(!readerEnabled)reader.onInterrupt();
+        AccessibilityServiceInfo info=getServiceInfo();
+        if(info==null)return;
+        info.eventTypes=trackWindows || focusEnabled || readerEnabled ? AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED : 0;
+        if(readerEnabled)info.eventTypes|=AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+                | AccessibilityEvent.TYPE_VIEW_FOCUSED | AccessibilityEvent.TYPE_VIEW_SCROLLED;
+        // Preserve the initial key filter without overriding gamepad passthrough.
+        if(gamepads==null && input.filtersKeys())info.flags|=AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+        setServiceInfo(info);
+    }
+    private void stopFeatures(){
+        controls.disconnect();
+        reader.onInterrupt();
+        input=null;
+        readerEnabled=focusEnabled=inputEnabled=false;
+    }
     /** true: Restart row opens com.android.tv.settings About page instead of GLOBAL_ACTION_POWER_DIALOG (#4932). */
     static boolean powerMenuViaSettings;
 
@@ -149,6 +195,7 @@ public class HomeKeyService extends AccessibilityService {
 
     @Override
     public void onDestroy() {
+        stopFeatures();
         if (running == this) running = null;
         handler.removeCallbacks(recheckRedirect);
         handler.removeCallbacks(stockHomeBack);
@@ -251,16 +298,9 @@ public class HomeKeyService extends AccessibilityService {
             screenOnReceiver = null;
             powerOnUntil = 0;
         }
-        // home_key_service.xml subscribes to no events, so the redirects ask for window changes only when one is on.
-        AccessibilityServiceInfo info = getServiceInfo();
-        if (info != null && (!stockHome.isEmpty() || !powerOnLiveTv.isEmpty() || watchFront)) {
-            info.eventTypes |= AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
-            // setServiceInfo() rewrites flags and drops the XML's flagRequestFilterKeyEvents, so a
-            // key_filter build that also uses a window-watching redirect loses key filtering (gear/app
-            // keys stop reaching the helper). Re-assert the filter flag here when key_filter is on.
-            if (config.keyFilter) info.flags |= AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
-            setServiceInfo(info);
-        }
+        input=new InputKeyService(this,config);
+        trackWindows=!stockHome.isEmpty() || !powerOnLiveTv.isEmpty() || watchFront;
+        applyFeatures();
         if (!stockHome.isEmpty() || !powerOnLiveTv.isEmpty()) probeAtBoot();
         armStandbyExit();
         holdAppKeys = RemoteKeys.parseHoldAppKeys(config.appKeys);
@@ -342,6 +382,7 @@ public class HomeKeyService extends AccessibilityService {
             redirectHomeKey(event);
             return false;
         }
+        if (inputEnabled && input!=null && input.handle(event)) return true;
         if (event.getKeyCode() != KeyEvent.KEYCODE_ALL_APPS) return false;
         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) openHome();
         return true;
@@ -350,6 +391,7 @@ public class HomeKeyService extends AccessibilityService {
     /** Unbound by Android: the user turned the helper off, so Home doesn't put it back (ServiceRepair). */
     @Override
     public boolean onUnbind(Intent intent) {
+        stopFeatures();
         RemoteKeys.release(this);
         if (repairRecord && !steppingOut) ServiceRepair.disconnected(this, getClass());
         return super.onUnbind(intent);
@@ -357,6 +399,10 @@ public class HomeKeyService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
+        if(readerEnabled && Dashboard.EUTH.equals(event.getPackageName())) reader.onAccessibilityEvent(event);
+        if(focusEnabled && event.getEventType()==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)
+            controls.onAccessibilityEvent(event);
+        if(!trackWindows)return;
         if (event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
         // app_keys "front:" entries: only activities count, so a toast or the volume bar doesn't change the app in front.
         if ((!frontAppKeys.isEmpty() || !frontAppScancodes.isEmpty())
@@ -648,5 +694,7 @@ public class HomeKeyService extends AccessibilityService {
 
     @Override
     public void onInterrupt() {
+        controls.onInterrupt();
+        reader.onInterrupt();
     }
 }
