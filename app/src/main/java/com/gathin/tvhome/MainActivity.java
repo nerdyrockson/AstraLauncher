@@ -150,8 +150,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     }
     private FrameLayout root;
-    private DockSnow dockSnow;
-    private ChristmasLights christmasLights;
+    private Fireworks fireworks;
     private Dashboard dashboard;
     private AstraSplash splash;
     private void dismissSplash(){
@@ -609,14 +608,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         final int homeOffset = cfg.rowsBelowDock == 0 && cfg.dockRow && !cfg.singleRow ? 20 : 0;
         panels.setMargins(Math.round(56*density),Math.round((122+homeOffset)*density),Math.round(56*density),0);
         root.addView(dashboard,panels);
-        if(prefs.getBoolean(ChristmasLights.KEY,true)){
-            christmasLights=new ChristmasLights(this,reducedMotion);
-            root.addView(christmasLights,new FrameLayout.LayoutParams(-1,Math.round(62*density)));
-            ((View)findViewById(R.id.leftBlock).getParent()).setTranslationY(21*density);
-            if(!BlueWaves.white(this)){
-                for(int id:new int[]{R.id.clock,R.id.ampm,R.id.date,R.id.greeting})
-                    ((TextView)findViewById(id)).setShadowLayer(3*density,0,density,0xc0221020);
-            }
+        if(prefs.getBoolean(Fireworks.KEY,true) && animations && !reducedMotion){
+            fireworks=new Fireworks(this);
+            root.addView(fireworks,root.indexOfChild(ambient)+1,new FrameLayout.LayoutParams(-1,-1));
         }
         dashboard.setOnKeyListener((v,k,e)->{
             if(e.getAction()!=KeyEvent.ACTION_DOWN)return false;
@@ -781,13 +775,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             public void onChildViewDetachedFromWindow(@NonNull View v) {
             }
         });
-        DockDecoration shelf=null;
-        if (dockRow) grid.addItemDecoration(shelf=new DockDecoration(COLUMNS, density, cinematic, cfg.alwaysShowNames, cfg.dockOpacity, cfg.dockGlass, cfg.dockEvenPadding, cfg.dockBand,
+        if (dockRow) grid.addItemDecoration(new DockDecoration(COLUMNS, density, cinematic, cfg.alwaysShowNames, cfg.dockOpacity, cfg.dockGlass, cfg.dockEvenPadding, cfg.dockBand,
                 singleRow, cfg.dockBandAll));
-        if(prefs.getBoolean(DockSnow.KEY,true) && !reducedMotion){
-            dockSnow=new DockSnow(this,grid,dashboard,shelf);
-            root.addView(dockSnow,new FrameLayout.LayoutParams(-1,-1));
-        }
         if (cfg.fadeRows) TopFade.attach(grid, 48 * density);
         // Reduced motion: the tiles are simply there, with no entrance (reloadApps skips it there too).
         if (animations && !reducedMotion) {
@@ -1241,8 +1230,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onResume() {
         super.onResume();
-        if(dockSnow!=null)dockSnow.running(true);
-        if(christmasLights!=null)christmasLights.running(true);
+        if(fireworks!=null)fireworks.running(true);
         WeatherPill.show(this,findViewById(R.id.btnWeather));
         if(dashboard!=null)dashboard.refresh();
         resumed = true;
@@ -1466,8 +1454,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         dismissSplash();
         if(dashboard!=null)dashboard.stop();
         WeatherPill.close(this);
-        if(dockSnow!=null)dockSnow.running(false);
-        if(christmasLights!=null)christmasLights.running(false);
+        if(fireworks!=null)fireworks.running(false);
         super.onPause();
         resumed = false;
         inFront = false;

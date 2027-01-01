@@ -73,10 +73,11 @@ final class LauncherUpdater {
     }
 
     static final class Release {
-        final String version, url, digest;
+        final String version, url, digest, notes;
         final long size;
 
-        Release(String version, String name, JSONObject asset) {
+        Release(String version, String name, JSONObject asset, String notes) {
+            this.notes=notes;
             this.version = version;
             url = "https://github.com/" + REPO + "/releases/download/v" + version + "/" + name;
             digest = asset == null ? "" : asset.optString("digest");
@@ -98,28 +99,28 @@ final class LauncherUpdater {
             throw new SecurityException();
         String version = tag.substring(1);
         String name = "AstraLauncher-" + version + ".apk";
+        String notes=ReleaseNotes.clean(release.optString("body",""));
         JSONArray assets = release.getJSONArray("assets");
         for (int i = 0; i < assets.length(); i++) {
             JSONObject asset = assets.getJSONObject(i);
-            if (name.equals(asset.getString("name"))) return new Release(version, name, asset);
+            if (name.equals(asset.getString("name"))) return new Release(version, name, asset, notes);
         }
-        return new Release(version, name, null);
+        return new Release(version, name, null, notes);
     }
 
     void check() {
         run("Checking GitHub for a stable release...", canceled -> {
             Release r = latest(canceled);
             boolean newer = ReleaseVersion.newer(r.version, current.versionName);
-            String summary = "Installed  v" + current.versionName + "\nGitHub  v" + r.version;
-            if (!official(current))
-                return () -> notice("Different signing key", summary +
-                        "\nThis build cannot install GitHub updates in place. Your settings are unchanged.");
-            if (!newer) return () -> notice("You're up to date", summary);
-            if (!r.ready()) return () -> notice("APK unavailable", "No verified release asset is available yet.");
-            return () -> host.showGlass(dialog("Update available", summary +
-                    "\nDownload from GitHub? Android will ask before installing.")
-                    .setNegativeButton("Later", null)
-                    .setPositiveButton("Download", (d,w) -> download(r.url, r.version, r.digest, r.size)).create());
+            boolean signed=official(current);
+            String status=!signed ? "Different signing key" : !newer ? "Up to date"
+                    : r.ready() ? "Update available" : "APK unavailable";
+            boolean allowed=signed && newer && r.ready();
+            String hint=!signed ? "This installation cannot update in place."
+                    : !newer ? "" : !r.ready() ? "No verified release asset is available yet."
+                    : "Android will ask before installing.";
+            return () -> new UpdateReview(host).show(r,current.versionName,status,hint,
+                    allowed ? () -> download(r.url,r.version,r.digest,r.size) : null);
         });
     }
 

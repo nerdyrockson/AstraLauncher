@@ -46,8 +46,7 @@
     </LinearLayout>
     <LinearLayout android:id="@+id/effectsPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_seasonal_effects"/>
-        <com.gathin.tvhome.PreferenceRow android:id="@+id/lightsChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
-        <com.gathin.tvhome.PreferenceRow android:id="@+id/snowChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
+        <com.gathin.tvhome.PreferenceRow android:id="@+id/fireworksChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:layout_marginBottom="3dp" android:fontFamily="@font/outfit_medium" android:textSize="15sp" android:textColor="#E0FFFFFF" android:text="@string/settings_motion"/>
         <com.gathin.tvhome.PreferenceRow android:id="@+id/splashChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />
         <com.gathin.tvhome.PreferenceRow android:id="@+id/animationsChoice" style="@style/SettingsRow" android:layout_marginTop="6dp" android:layout_height="49dp" />

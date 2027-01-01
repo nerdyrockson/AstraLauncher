@@ -107,12 +107,8 @@ public final class LauncherSettingsActivity extends Activity {
         LauncherUpdater updater = new LauncherUpdater(this);
         updater.bind(findViewById(R.id.updateChoice));
         HomeUpdates.bind(this, findViewById(R.id.autoUpdateChoice));
-        findViewById(R.id.snowChoice).setOnClickListener(v->{
-            choices.edit().putBoolean(DockSnow.KEY,!choices.getBoolean(DockSnow.KEY,true)).apply();
-            changed();refresh();
-        });
-        findViewById(R.id.lightsChoice).setOnClickListener(v->{
-            choices.edit().putBoolean(ChristmasLights.KEY,!choices.getBoolean(ChristmasLights.KEY,true)).apply();
+        findViewById(R.id.fireworksChoice).setOnClickListener(v->{
+            choices.edit().putBoolean(Fireworks.KEY,!choices.getBoolean(Fireworks.KEY,true)).apply();
             changed();refresh();
         });
         findViewById(R.id.setupChoice).setOnClickListener(v->startActivityForResult(
@@ -184,7 +180,7 @@ public final class LauncherSettingsActivity extends Activity {
                 .setNegativeButton("Cancel",null).setPositiveButton("Restore",(dialog,which)->{
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove(AnimationStyle.KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
-                    .remove(Config.DOCK_OPACITY_KEY).remove(NowPlaying.SPOTLIGHT).remove(NowPlaying.SPOTLIGHT+"_style").remove(Dashboard.SOURCE).remove(Dashboard.SPOTLIGHT).remove(Dashboard.SPOTLIGHT+"_style").remove("custom_greeting").remove("weather_city").remove("weather_region").remove("weather_coords").remove(DockSnow.KEY).remove(ChristmasLights.KEY).remove(AstraSplash.KEY).remove(Config.IDLE_CLOCK_KEY).remove(ClockScene.DIM_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).apply();
+                    .remove(Config.DOCK_OPACITY_KEY).remove(NowPlaying.SPOTLIGHT).remove(NowPlaying.SPOTLIGHT+"_style").remove(Dashboard.SOURCE).remove(Dashboard.SPOTLIGHT).remove(Dashboard.SPOTLIGHT+"_style").remove("custom_greeting").remove("weather_city").remove("weather_region").remove("weather_coords").remove(Fireworks.KEY).remove(AstraSplash.KEY).remove(Config.IDLE_CLOCK_KEY).remove(ClockScene.DIM_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).apply();
             Config current = Config.load(this);
             columns = current.columns;
             rowsBelowDock = current.rowsBelowDock;
@@ -820,8 +816,7 @@ public final class LauncherSettingsActivity extends Activity {
 
     private void refresh() {
         if(wizard){showStep(false);return;}
-        row(R.id.snowChoice, getString(R.string.label_snowchoice), (choices.getBoolean(DockSnow.KEY,true)?getString(R.string.on):getString(R.string.off)));
-        row(R.id.lightsChoice, getString(R.string.label_lightschoice), (choices.getBoolean(ChristmasLights.KEY,true)?getString(R.string.on):getString(R.string.off)));
+        row(R.id.fireworksChoice, getString(R.string.label_fireworks), (choices.getBoolean(Fireworks.KEY,true)?getString(R.string.on):getString(R.string.off)));
         String source=choices.getString(Dashboard.SOURCE,"");
         row(R.id.continueSource, getString(R.string.label_continuesource), (source.isEmpty()?getString(R.string.selection_automatic):source));
         String name=Config.load(this).greetingName;
@@ -854,7 +849,7 @@ public final class LauncherSettingsActivity extends Activity {
         return choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                 || choices.contains(AnimationStyle.KEY) || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
-                || choices.contains(NowPlaying.SPOTLIGHT) || choices.contains(NowPlaying.SPOTLIGHT+"_style") || choices.contains(Dashboard.SOURCE) || choices.contains(Dashboard.SPOTLIGHT) || choices.contains(Dashboard.SPOTLIGHT+"_style") || choices.contains("custom_greeting") || choices.contains("weather_city") || choices.contains(DockSnow.KEY) || choices.contains(ChristmasLights.KEY) || choices.contains(AstraSplash.KEY) || choices.contains(Config.IDLE_CLOCK_KEY) || choices.contains(ClockScene.DIM_KEY) || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);
+                || choices.contains(NowPlaying.SPOTLIGHT) || choices.contains(NowPlaying.SPOTLIGHT+"_style") || choices.contains(Dashboard.SOURCE) || choices.contains(Dashboard.SPOTLIGHT) || choices.contains(Dashboard.SPOTLIGHT+"_style") || choices.contains("custom_greeting") || choices.contains("weather_city") || choices.contains(Fireworks.KEY) || choices.contains(AstraSplash.KEY) || choices.contains(Config.IDLE_CLOCK_KEY) || choices.contains(ClockScene.DIM_KEY) || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);
     }
 
     private void open(Intent intent) {

@@ -54,7 +54,7 @@ To repeat setup, open **Control Center → Launcher settings → System → Setu
 
 ## Updating Astra
 
-Install the signed GitHub APK for v3.9.13 or later once. Open **Launcher settings → System → Check for updates** to check the latest stable GitHub release. Select **Download**, allow installs from Astra if prompted, then confirm the update in Android. If your TV blocks installation, use the ADB instructions on the release page.
+Install the signed GitHub APK for v3.9.13 or later once. Open **Launcher settings → System → Check for updates** to review the latest stable GitHub release. The **What’s new** panel shows the changelog even when you’re up to date. Use Up and Down to scroll. When an update is available, select **Download**, allow installs from Astra if prompted, then confirm the update in Android. If your TV blocks installation, use the ADB instructions on the release page.
 
 Starting with v3.9.14, enable **Launcher settings → System → Daily update checks** to check GitHub while Home is active. A new release shows a one-time notice and a red badge on Control Center. Open Control Center and choose **Update to v…** to review it. Downloads and installation still require confirmation.
 
@@ -80,7 +80,7 @@ Open **Control Center → Bluetooth** to view paired devices. Allow Nearby devic
 
 Christmas pine is the default wallpaper. Select **Launcher settings → Appearance → Wallpaper** to choose another background.
 
-Use Up and Down to browse the six settings sections. Press Right or OK to enter a section and Back to return to the sidebar. In **Launcher settings → Effects**, switch Christmas lights and falling snow on or off independently. Snow settles along the dock, and the header moves back up when the lights are off.
+Use Up and Down to browse the six settings sections. Press Right or OK to enter a section and Back to return to the sidebar. In **Launcher settings → Effects**, toggle **Fireworks** to launch colorful rockets behind the Home screen. The effect pauses when Home loses focus and stays off when animations are disabled or reduced motion is active.
 
 - Press Down from the dock to reach more apps. Hold OK on an app for its menu.
 - Choose Original, Spotlight or Studio independently for Now Playing and Continue Watching.

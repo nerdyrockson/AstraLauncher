@@ -39,8 +39,7 @@
     <string name="daily_status">Daily update checks · %1$s</string>
     <string name="update_version">Check for updates · v%1$s</string>
     <string name="setup_progress">STEP  %1$d OF %2$d</string>
-    <string name="label_snowchoice">Falling snow</string>
-    <string name="label_lightschoice">Christmas lights</string>
+    <string name="label_fireworks">Fireworks</string>
     <string name="selection_automatic">All compatible apps</string>
     <string name="label_continuesource">Continue Watching source</string>
     <string name="selection_hidden">Hidden</string>
