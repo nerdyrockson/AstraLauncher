@@ -12,15 +12,15 @@ A remote-first Home screen for Android TV and Google TV, written in Java and bui
 
 ### Control Center
 
-The v3.9.23 panel takes inspiration from [GlassLauncher](https://github.com/lwrnccena-ctrl/GlassLauncher). Open the gear for Launcher settings. The weather card switches to playback controls when a media session is available.
+The Control Center panel takes inspiration from [GlassLauncher](https://github.com/lwrnccena-ctrl/GlassLauncher). Open the gear for Launcher settings. The weather card switches to playback controls when a media session is available.
 
 Select a vertical slider with OK, adjust it with Up or Down, then press OK again. Brightness dims Astra Home for this session. Volume adjusts Android media volume on supported TVs.
 
-![Astra Control Center with Studio record artwork, playback controls and sharp shortcut icons over Home with Continue Watching](docs/control-center.png)
+![Astra Control Center with London weather, Wi-Fi, Bluetooth, brightness and volume controls over Home with Continue Watching](docs/control-center.png)
 
 ### Launcher settings
 
-![Astra Launcher Appearance settings with Graphite Silk wallpaper, Clear Reflective glass and the Aurora icon pack selected](docs/launcher-settings.png)
+![Astra Launcher Appearance settings with White waves wallpaper, Clear Reflective glass and the Aurora icon pack selected](docs/launcher-settings.png)
 
 Press **OK** on a row with a downward arrow to open its menu. Use **Up** and **Down** to browse. The checkmark identifies the saved choice. Press **OK** to save or **Back** to cancel.
 
@@ -34,7 +34,7 @@ Use the sidebar to jump to any of the seven steps. The progress strip shows wher
 
 | 2. Weather | 3. Wallpaper |
 | :---: | :---: |
-| ![Weather location set to London, England, UK](docs/setup/step-2.png) | ![Graphite Silk wallpaper preview](docs/setup/step-3.png) |
+| ![Weather location set to London, England, UK](docs/setup/step-2.png) | ![White waves wallpaper preview](docs/setup/step-3.png) |
 | **4. Glass style** | **5. Icon pack** |
 | ![Clear Reflective glass selected](docs/setup/step-4.png) | ![Aurora icon pack preview](docs/setup/step-5.png) |
 | **6. Permissions** | **7. Default Home** |
