@@ -56,6 +56,8 @@ To repeat setup, open **Control Center → Launcher settings → System → Setu
 
 Install the signed GitHub APK for v3.9.13 or later once. Open **Launcher settings → System → Check for updates** to review the latest stable GitHub release. The **What’s new** panel shows the changelog even when you’re up to date. Use Up and Down to scroll. When an update is available, select **Download**, allow installs from Astra if prompted, then confirm the update in Android. If your TV blocks installation, use the ADB instructions on the release page.
 
+![Astra Launcher v3.9.28 updater showing the scrollable changelog and Up to date status](docs/updater.png)
+
 Starting with v3.9.14, enable **Launcher settings → System → Daily update checks** to check GitHub while Home is active. A new release shows a one-time notice and a red badge on Control Center. Open Control Center and choose **Update to v…** to review it. Downloads and installation still require confirmation.
 
 Updates require the same package and signing key. Debug builds cannot switch to the GitHub key in place. Uninstalling clears launcher data. Keep a working fallback Home app.
