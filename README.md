@@ -10,6 +10,12 @@ A remote-first Home screen for Android TV and Google TV, written in Java and bui
 
 ![Astra Home with the connected Wi-Fi icon beside the weather pill, Now Playing, Continue Watching and the glass dock](docs/home-screen.png)
 
+### Clock screensaver
+
+Press **Back** on Home to start the screensaver, or let it start after your selected idle timeout.
+
+![Astra’s dimmed screensaver with a morning greeting for Alex, a large clock, the date and London weather](docs/screensaver.png)
+
 ### Control Center
 
 The Control Center panel takes inspiration from [GlassLauncher](https://github.com/lwrnccena-ctrl/GlassLauncher). Open the gear for Launcher settings. The weather card switches to playback controls when a media session is available.
